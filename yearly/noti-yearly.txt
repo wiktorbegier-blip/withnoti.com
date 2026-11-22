@@ -1,0 +1,88 @@
+THE YEARLY-DEAL CHECK
+
+For every "40% off if you pay for the year" this weekend. It does arithmetic on your own numbers; it is not financial advice.
+
+===========
+1. THE RULE
+===========
+
+Pay yearly at 40% off and you pay what 7.2 monthly payments cost (12 × 0.6 = 7.2).
+So the deal only wins if you're still using it 7.2 months later: bought 2026-11-27, that's 2027-07-03. July.
+
+Any deal: break-even months = 12 × (1 − the discount). Any prices: the yearly price ÷ the monthly price.
+
+===============================
+2. THE TABLE: BOUGHT 2026-11-27
+===============================
+
+Off twelve monthly payments   Break-even   Still using it on
+20%                           9.6 months   Sep 14, 2027
+25%                           9 months     Aug 27, 2027
+30%                           8.4 months   Aug 8, 2027
+35%                           7.8 months   Jul 21, 2027
+40%                           7.2 months   Jul 3, 2027
+45%                           6.6 months   Jun 14, 2027
+50%                           6 months     May 27, 2027
+55%                           5.4 months   May 9, 2027
+60%                           4.8 months   Apr 20, 2027
+65%                           4.2 months   Apr 2, 2027
+70%                           3.6 months   Mar 17, 2027
+
+Dates count whole months on the calendar, then the leftover fraction × 30 days (7.2 months: 7 months to Jun 27, plus 0.2 × 30 = 6 days). Only use it part of the year, like a sports season? Count the months you'd really pay for: they must beat the break-even months.
+
+=======================================
+3. FOUR QUESTIONS BEFORE YOU PAY YEARLY
+=======================================
+
+1. When did I last open it? If you can't remember, don't buy a year of it.
+2. Would I miss it next month? If not, cancel instead.
+3. 40% off what? Twelve monthly payments, the yearly price, or the first year only? What does it renew at?
+   - Off a yearly price that's already "two months free" ($15 a month, $150 a year): $150 × 0.6 = $90, and $90 ÷ $15 = 6 months. Break-even May 27, 2027: sooner than July.
+   - Off the first year only ($20 a month: 12 × $20 × 0.6 = $144), renewing at $264 because the price rises to $22 a month: year one still breaks even in July, but let it renew and two years cost $408, which only beats monthly if you're still using it 19.6 months in, around Jul 16, 2028.
+4. Can I get a refund, and until when? Write the last refund day down. No refund window: the money is gone the day you pay.
+
+=============
+4. THE PROMPT
+=============
+
+Paste it into any AI chat assistant and fill in the top lines.
+
+--- copy from here ---
+Today's date:
+My subscriptions (name, what I pay a month, next charge date):
+-
+Deals offered (exact wording, price for the year, what it renews at, refund terms):
+-
+
+Help me decide which of these deals to take, in four steps.
+
+1. Before any maths, ask me in one message, for each subscription:
+- When did you last open it? How many times in the last 30 days?
+- Would you miss it next month?
+- Will anything stop or pause it in the next 12 months (a season, a move, a switch, a plan limit)?
+In the same message, ask for any price I left out. Then wait.
+
+2. For each deal, every sum on its own line with its numbers (like "12 × $15 = $180"), checked before you write it:
+- twelve monthly payments
+- the deal's price for the year (if it gives one, use it)
+- what % off twelve monthly payments that really is
+- break-even months = the deal's price ÷ the monthly price
+- break-even date = today + those months (whole calendar months, then the leftover fraction × 30 days, rounded)
+- the months I'd really pay for in the next 12, from my answers
+- if it renews above twelve monthly payments, by how much
+
+3. Verdict: YEARLY, MONTHLY or CANCEL, one reason under 15 words.
+- CANCEL if I haven't opened it in 30 days or wouldn't miss it.
+- YEARLY if the months I'd pay for beat the break-even months.
+- MONTHLY otherwise.
+
+4. One reminder line each, every date with its year:
+- YEARLY, 7 days before it renews a year from today: "[date]: [name] renews [date] at $[price]. Still using it? If not, cancel or switch to monthly."
+- MONTHLY, 7 days before the first charge after I'd stop or pause it, else before the next charge: "[date]: [name] charges $[price] on [date]. Still using it? If not, cancel."
+- CANCEL, 7 days before the next charge: "[date]: cancel [name] before the [date] charge."
+A date already passed: write "today". Refund window given: add the last refund day (today + the window). Renewal price unknown: write "renewal price unknown, check it".
+
+Rules: use only my numbers; never invent one. Arithmetic only, not financial advice. Short lines, no praise.
+--- to here ---
+
+From NōTI. We built this check with Claude. Check each deal's terms before you pay.

@@ -1,0 +1,69 @@
+WHEN A CLIENT SAYS "I ASKED CHATGPT"
+
+Your client ran your price, plan or advice past a chatbot. They aren't attacking you; they're worried about money, time or being taken for a ride. Agree with the part it got right. Then add what only you know.
+
+
+THE FOUR LINES
+
+1. Thank them for asking you.
+   Not for checking: "smart move" is a pat on the head, and nobody listens once they feel foolish.
+
+2. Say what the chatbot got right.
+   Only what you'd sign your name to. Agreeing first shows you're not defensive.
+
+3. Say what it couldn't know.
+   It answered for the average client; you know this one. One or two facts, not a list.
+
+4. Give the real answer and one next step.
+   Settle the worry under the question; end on something they can say yes to.
+
+
+SIX EXAMPLES
+
+PRICE. "ChatGPT says a logo costs $300 to $500. You quoted $1,800."
+
+   Hi Sam, thanks for asking me. ChatGPT's right: a simple logo often costs $300 to $500. Yours includes three concepts and print-ready packaging files, so $1,800 stands. The logo alone would be $650. Want both in writing?
+
+TIMELINE. "ChatGPT says a kitchen remodel takes 4 to 6 weeks. You said 12."
+
+   Hi Dana, thanks for raising it. ChatGPT's right for a kitchen that keeps its layout. Yours moves the sink: new plumbing, and a permit that alone takes 3 weeks. So 12 is honest. Want the week-by-week plan?
+
+SCOPE. "ChatGPT says monthly bookkeeping should include payroll."
+
+   Hi Lee, thanks for asking. ChatGPT's right that many packages include payroll. Ours doesn't: your payroll company handles it, and you shouldn't pay twice. Adding it is $90 a month. Shall I set it up?
+
+TECHNICAL. "ChatGPT says this bug is a one-line fix."
+
+   Hi Alex, thanks for sending that. ChatGPT's right: the fix itself is one line. But that line runs your checkout, so I test every payment type first. Done Wednesday at the agreed $240. Okay to proceed?
+
+REFUND. "ChatGPT says most coaches refund within 30 days."
+
+   Hi Jamie, thanks for asking me. ChatGPT's right that many coaches do. Ours differs: unused sessions are refundable any time, and you've used 4 of 8. I can refund the other 4 ($240) by Friday, or you keep them. Which would you like?
+
+LEGAL-SOUNDING. "ChatGPT says I paid for the photos, so I can resell them."
+
+   Hi Morgan, thanks for asking me first. ChatGPT's right that you can use them for your business. Our agreement adds that reselling needs a separate license. I'm not a lawyer; your own adviser can tell you about the law, and I'll send them the contract.
+
+
+================================
+THE PROMPT
+================================
+
+Paste into any chat assistant; fill in the top six lines.
+
+--- copy from here ---
+My client's message:
+Their name and our history:
+What it got right (my words):
+What only I know about their case (what I saw, what we agreed, numbers):
+My answer and the next step:
+How I sound:
+
+Draft my reply: four short lines, one per step, 25 words max each:
+1. Thank them for asking me (no praise for checking).
+2. Say what the chatbot (by the name they used) got right: only what I wrote under "What it got right"; add no typical case or new number. If that line is empty, leave line 2 out.
+3. Say what it couldn't know: the one or two facts that make their case different.
+4. Give my answer so it settles their real worry, then one next step they can say yes to. A cheaper or faster option says what it leaves out.
+
+Rules: Warm and plain, in my voice; use their name. Never make them feel foolish or knock the chatbot or AI; the point is what only I know. Don't apologize for my price or policy. Use only my facts; if one is missing, write [brackets]. If my client's claim is about law, tax, health or money rules, give no legal or tax advice, stick to our agreement, and the last line keeps my next step, then points them to their own adviser. No list numbers, labels or colons. Reply with the message only.
+--- to here ---
