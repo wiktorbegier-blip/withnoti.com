@@ -625,17 +625,19 @@ body:not(.page-index) .site-head { position: relative; }
    (1.55 to 1), and it means one thing: Ōto made this, or it waits for a person's yes. */
 :root {
   --red: #ED1C24;
-  --oto-0: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='%23ED1C24'><circle cx='60' cy='76' r='38'/><rect x='34' y='10' width='52' height='13' rx='1.5'/></svg>");
-  --oto-1: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='%23ED1C24'><circle cx='60' cy='76' r='38'/><rect x='34' y='14' width='14' height='12' rx='1.5'/><rect x='53' y='14' width='14' height='12' rx='1.5'/><rect x='72' y='4' width='14' height='12' rx='1.5'/></svg>");
-  --oto-2: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='%23ED1C24'><circle cx='60' cy='76' r='38'/><path d='M34 8h52v22H75V20H34z'/></svg>");
-  --oto-3: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><circle cx='60' cy='76' r='38' fill='%23ED1C24'/><path d='M40 5l13 10-13 10M63 5l13 10-13 10' fill='none' stroke='%23ED1C24' stroke-width='7.5' stroke-linecap='round' stroke-linejoin='round'/></svg>");
-  --oto-4: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='%23ED1C24'><circle cx='60' cy='76' r='38'/><rect x='34' y='6' width='52' height='7' rx='1'/><rect x='34' y='18' width='52' height='7' rx='1'/></svg>");
-  --oto-5: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><circle cx='60' cy='76' r='38' fill='%23ED1C24'/><path d='M40 15l12 10 26-21' fill='none' stroke='%23ED1C24' stroke-width='7.5' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+  --oto-0: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><circle cx='60' cy='76' r='38' fill='%23ED1C24'/><rect x='34' y='10' width='52' height='13' rx='1.5' fill='%23ED1C24'/><path fill='%23FFFFFF' d='M46.0 66h8v7.0a4.0 4.0 0 0 1-8 0zM66.0 66h8v7.0a4.0 4.0 0 0 1-8 0z'/></svg>");
+  --oto-1: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><circle cx='60' cy='78' r='37' fill='none' stroke='%23ED1C24' stroke-width='6'/><circle cx='60' cy='78' r='25' fill='%23ED1C24'/><rect x='36' y='18' width='12' height='9' rx='1' fill='%23ED1C24'/><rect x='54' y='12' width='12' height='15' rx='1' fill='%23ED1C24'/><rect x='72' y='4' width='12' height='23' rx='1' fill='%23ED1C24'/><path fill='%23FFFFFF' d='M48.0 70h7v6.5a3.5 3.5 0 0 1-7 0zM65.0 70h7v6.5a3.5 3.5 0 0 1-7 0z'/></svg>");
+  --oto-2: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><path fill='%23ED1C24' d='M30 42H74L96 64V108Q96 114 90 114H30Q24 114 24 108V48Q24 42 30 42Z'/><path fill='%23A0141B' d='M74 42V60Q74 64 78 64H96Z'/><path fill='%23ED1C24' d='M34 8h52v22H75V20H34z'/><path fill='%23FFFFFF' d='M44.0 76h8v7.0a4.0 4.0 0 0 1-8 0zM64.0 76h8v7.0a4.0 4.0 0 0 1-8 0z'/></svg>");
+  --oto-3: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><path fill='%23ED1C24' stroke='%23ED1C24' stroke-width='8' stroke-linejoin='round' d='M22 46L102 78L22 110L34 78Z'/><path d='M38 6l13 10-13 10M60 6l13 10-13 10' fill='none' stroke='%23ED1C24' stroke-width='7.5' stroke-linecap='round' stroke-linejoin='round'/><path fill='%23FFFFFF' d='M39.0 68h7v6.5a3.5 3.5 0 0 1-7 0zM54.0 68h7v6.5a3.5 3.5 0 0 1-7 0z'/></svg>");
+  --oto-4: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><rect x='12' y='48' width='96' height='64' rx='11' fill='%23ED1C24'/><rect x='12' y='60' width='96' height='11' fill='%23A0141B'/><rect x='34' y='6' width='52' height='7' rx='1' fill='%23ED1C24'/><rect x='34' y='18' width='52' height='7' rx='1' fill='%23ED1C24'/><path fill='%23FFFFFF' d='M46.0 82h8v7.0a4.0 4.0 0 0 1-8 0zM66.0 82h8v7.0a4.0 4.0 0 0 1-8 0z'/></svg>");
+  --oto-5: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><path fill='%23ED1C24' stroke='%23ED1C24' stroke-width='12' stroke-linejoin='round' d='M60 42L102 110H18Z'/><path d='M40 15l12 10 26-21' fill='none' stroke='%23ED1C24' stroke-width='7.5' stroke-linecap='round' stroke-linejoin='round'/><path fill='%23FFFFFF' d='M48.0 82h7v6.5a3.5 3.5 0 0 1-7 0zM65.0 82h7v6.5a3.5 3.5 0 0 1-7 0z'/></svg>");
 }
 ::selection { background: var(--red); color: #fff; }
 input, textarea { caret-color: var(--red); }
 
 /* The agents are one family: Ōto (0) and his scouts Scope (1), Offer (2), Relay (3), Money (4), Start (5).
+   Since 2026-12-03 evening (Wiktor: they "look almost the same") each scout has its own body for its role:
+   Scope a ring that listens, Offer a page, Relay a dart, Money a card, Start a peak; all red, all with the eyes and a line.
    The same red dot; the line above it tells them apart. People stay initials on a pale disc. */
 .av:not(.av-h) { border-radius: 0; box-shadow: none; background: var(--oto-0) center / contain no-repeat; }
 .av:not(.av-h)::after { content: none; }
@@ -756,9 +758,32 @@ input, textarea { caret-color: var(--red); }
 .rating__todo { font-style: normal; font-size: 12px; padding: 2px 8px; border-radius: 3px; box-shadow: 0 0 0 1px var(--line); color: var(--text-soft); }
 .close .rating { margin-top: 18px; }
 
-/* ---- make it yours: the visitor's name and a brand colour, tried on the preview (2026-12-03) ---- */
-@property --brand { syntax: '<color>'; inherits: true; initial-value: #2A3EF4; }
-@property --brand-soft { syntax: '<color>'; inherits: true; initial-value: #9fbeff; }
+/* ---- the configurator, 2026-12-03 evening: the industry first, the brand design as a finished example ---- */
+.industry { margin: 0 0 22px; padding: 0; border: 0; min-width: 0; }
+.industry legend { padding: 0; margin-bottom: 12px; font: 400 clamp(21px, 1.9vw, 27px)/1.1 var(--serif); letter-spacing: -.015em; }
+.industry__picks { display: flex; flex-wrap: wrap; gap: 8px; }
+.industry__picks label { position: relative; cursor: pointer; }
+.industry__picks input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.industry__picks span { display: block; padding: 10px 14px; border-radius: 999px; background: rgba(255, 255, 255, .05); box-shadow: inset 0 0 0 1px var(--line); font: 500 14px/1.2 var(--sans); transition: background-color .2s ease, box-shadow .2s ease, color .2s ease; }
+.industry__picks label:hover span { background: rgba(255, 255, 255, .1); }
+.industry__picks input:checked + span { background: #fff; color: var(--ink, #0E0F28); box-shadow: none; }
+.industry__picks input:focus-visible + span { outline: 2px solid #fff; outline-offset: 3px; }
+.industry__note { margin-top: 12px; font-size: 14px; line-height: 1.45; color: var(--text-soft); max-width: 52ch; }
+.opt.is-rec .opt__text b::after { content: "For you"; display: inline-block; margin-left: 8px; padding: 3px 7px; border-radius: 3px; vertical-align: 2px; background: rgba(255, 255, 255, .14); font: 500 11px/1 var(--sans); letter-spacing: .01em; color: #fff; }
+.opt.is-rec:has(input:checked) .opt__text b::after { background: rgba(255, 255, 255, .24); }
+
+/* what the same jobs cost from the tools people know, for a team of 10 */
+.instead { margin-top: 14px; padding: 14px 16px; border-radius: 8px; background: rgba(255, 255, 255, .05); box-shadow: inset 0 0 0 1px var(--line); }
+.instead__h { font-size: 14px; color: var(--text-soft); }
+.instead__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px 16px; margin: 10px 0 12px; }
+.instead__list li { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; color: rgba(255, 255, 255, .9); }
+.instead s, .opt__rep s, .total__instead s { color: var(--text-soft); text-decoration-color: var(--red); text-decoration-thickness: 1.5px; font-feature-settings: "tnum"; }
+.instead__sum { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px 16px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 15px; }
+.instead__sum s { font-size: 17px; }
+.instead__sum b { font: 400 22px/1 var(--serif); letter-spacing: -.01em; color: #fff; }
+.total__instead { margin-top: 4px; font-size: 14px; color: var(--text-soft); }
+
+/* make it yours */
 .mine { display: grid; gap: 8px; margin-top: 8px; padding: 14px 16px 16px; border-radius: 10px; background: rgba(255, 255, 255, .05); box-shadow: 0 0 0 1px var(--line); }
 .mine label { font: 500 14px/1.3 var(--sans); }
 .mine input { width: 100%; height: 46px; padding: 0 14px; border: 1px solid var(--line); border-radius: 4px; background: rgba(0, 0, 0, .35); color: #fff; font: 400 16px/1 var(--sans); }
@@ -767,31 +792,92 @@ input, textarea { caret-color: var(--red); }
 .opt--once .opt__price { text-align: right; color: #fff; }
 .opt--once .opt__price small { display: block; margin-top: 5px; font: 400 12px/1 var(--sans); color: var(--text-soft); }
 .opt--once:has(input:checked) .opt__price small { color: rgba(255, 255, 255, .86); }
-.swatches { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 8px; padding: 12px 16px; border-radius: 10px; background: rgba(255, 255, 255, .05); box-shadow: 0 0 0 1px var(--line); font-size: 14px; color: var(--text-soft); }
-.swatches span { margin-right: auto; }
-.swatch { width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: var(--c, linear-gradient(135deg, #2A3EF4 50%, #9fbeff 50%)); box-shadow: 0 0 0 2px #0E0F28, 0 0 0 3px rgba(255, 255, 255, .25); cursor: pointer; transition: transform .2s var(--ease), box-shadow .2s ease; }
-.swatch:hover { transform: scale(1.12); }
-.swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px #0E0F28, 0 0 0 4px #fff; }
-.swatch:focus-visible { outline: 2px solid #fff; outline-offset: 6px; }
 .total__once { margin-top: 4px; font: 500 14px/1.3 var(--sans); color: #fff; }
+.watch { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 8px; padding: 10px 16px; border: 0; border-radius: 10px; background: rgba(255, 255, 255, .05); box-shadow: inset 0 0 0 1px var(--line); color: #fff; font: 500 14px/1.2 var(--sans); text-align: left; cursor: pointer; }
+.watch:hover { background: rgba(255, 255, 255, .1); }
+.watch:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.watch__play { flex: none; width: 26px; height: 26px; border-radius: 50%; background: #fff; position: relative; }
+.watch__play::after { content: ""; position: absolute; left: 10px; top: 8px; border-style: solid; border-width: 5px 0 5px 8px; border-color: transparent transparent transparent var(--ink, #0E0F28); }
+.watch__len { margin-left: auto; color: var(--text-soft); font-feature-settings: "tnum"; }
+.film-dialog { width: min(1100px, 94vw); padding: 0; border: 0; border-radius: 12px; background: #000; color: #fff; box-shadow: 0 40px 120px rgba(0, 0, 0, .7); }
+.film-dialog::backdrop { background: rgba(0, 0, 0, .78); backdrop-filter: blur(6px); }
+.film-dialog video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; }
+.film-dialog p { padding: 14px 18px 18px; font-size: 14px; color: var(--text-soft); max-width: 70ch; }
+.film-dialog__close { position: absolute; top: 12px; right: 12px; padding: 8px 12px; border: 0; border-radius: 6px; background: rgba(0, 0, 0, .6); color: #fff; font: 500 13px/1 var(--sans); cursor: pointer; }
+.w--film .w__film { margin-top: 8px; border-radius: 5px; overflow: hidden; aspect-ratio: 16 / 9; background: #000; }
+.w--film video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.studio__grid--one { grid-template-columns: minmax(0, 1fr); }
+.studio__grid--one .work { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; }
+@media (max-width: 1020px) { .studio__grid--one .work { grid-template-columns: minmax(0, 1fr); } }
 
-.app { position: relative; transition: --brand .5s ease, --brand-soft .5s ease; }
+/* the preview's own name and address, and a moment when it is set up for an industry */
+.app { position: relative; }
 .app__brand { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 16px; }
 .app__brand span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.app__logo { display: none; flex: none; width: 22px; height: 22px; border-radius: 6px; place-items: center; background: var(--brand); color: var(--brand-ink, #fff); font: 500 12px/1 var(--sans); }
-.app.is-branded .app__logo { display: inline-grid; }
+.app__logo { display: none; flex: none; width: 24px; height: 24px; place-items: center; font: 600 12px/1 var(--sans); }
 .app__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 .app__head .app__title { margin-bottom: 0; }
-.app__cta { flex: none; padding: 7px 11px; border-radius: 5px; background: var(--blue); color: var(--brand-ink, #fff); font: 500 12px/1 var(--sans); white-space: nowrap; }
-.app.is-branded { --blue: var(--brand); --sky: var(--brand-soft); background: linear-gradient(180deg, color-mix(in srgb, var(--brand) 26%, #0d1030) 0%, color-mix(in srgb, var(--brand) 6%, #0a0c25) 100%); box-shadow: 0 0 0 1px color-mix(in srgb, var(--brand-soft) 34%, transparent), inset 0 1px 0 rgba(255, 255, 255, .1), 0 40px 110px color-mix(in srgb, var(--brand) 40%, transparent); }
-.app.is-branded .app__bar { box-shadow: inset 0 3px 0 var(--brand); }
-.app.is-branded .app__nav li.is-here { background: color-mix(in srgb, var(--brand) 30%, transparent); box-shadow: inset 2px 0 0 var(--brand); }
-.app.is-branded .w { border-color: color-mix(in srgb, var(--brand-soft) 26%, transparent); }
-.app.is-branded .w--add { border-color: var(--brand-soft); background: linear-gradient(180deg, color-mix(in srgb, var(--brand) 50%, transparent), color-mix(in srgb, var(--brand) 12%, transparent) 85%); box-shadow: 0 0 34px color-mix(in srgb, var(--brand) 45%, transparent); }
-.app.is-branded .app__support, .app.is-branded .bubble, .app.is-branded .pin:not(.pin--b) { color: var(--brand-ink, #fff); }
-.app.is-branded .url.is-new { color: var(--brand-soft); box-shadow: 0 0 0 2px var(--brand-soft); }
+.app__cta { flex: none; padding: 7px 11px; border-radius: 5px; background: var(--blue); color: #fff; font: 500 12px/1 var(--sans); white-space: nowrap; }
+.app__example { display: none; padding: 4px 9px; border-radius: 3px; font-size: 11px; white-space: nowrap; }
 @media (prefers-reduced-motion: no-preference) {
-  .app.is-reskin::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--brand-soft) 40%, transparent) 50%, transparent 65%); transform: translateX(-100%); animation: reskin .8s var(--ease); }
+  .app.is-preset .app__nav li[data-base], .app.is-preset .w[data-base] { animation: preset-in .55s var(--ease) backwards; }
+  .app.is-preset .w[data-base="1"] { animation-delay: .06s; } .app.is-preset .w[data-base="2"] { animation-delay: .12s; }
+  @keyframes preset-in { from { opacity: 0; transform: translateY(8px); } }
+  .app.is-reskin::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .5) 50%, transparent 65%); transform: translateX(-100%); animation: reskin .8s var(--ease); }
   @keyframes reskin { to { transform: translateX(100%); } }
 }
-@media (max-width: 700px) { .swatch { width: 38px; height: 38px; } .swatches span { flex-basis: 100%; } }
+
+/* The brand design, as a finished example: a light, sharp-edged system in a sample brand's green and brass,
+   its own typeface and mark, a contour motif and its own voice. What our studio changes for a customer:
+   type, colour, shape, mark, motif and voice, on top of the same platform. */
+.app.is-branded {
+  --paper: #F3F4F0; --ink: #14231C; --ink-soft: rgba(20, 35, 28, .62); --line-ink: rgba(20, 35, 28, .12); --ice: #E4E9E2; --sky: #1F5A45; --blue: #1F5A45;
+  --bd-brass: #C08A3E; --bd-deep: #14231C; --bd-face: "Avenir Next", Futura, "Century Gothic", "Segoe UI", system-ui, sans-serif;
+  background: #F3F4F0; color: var(--ink); border-radius: 6px; font-family: var(--bd-face);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .25), 0 40px 110px rgba(31, 90, 69, .5), 0 0 0 10px rgba(192, 138, 62, .0);
+}
+.app.is-branded .app__bar { background: var(--bd-deep); border-bottom-color: transparent; }
+.app.is-branded .dots i { background: rgba(255, 255, 255, .25); }
+.app.is-branded .url { background: rgba(255, 255, 255, .08); box-shadow: none; color: rgba(255, 255, 255, .78); }
+.app.is-branded .url.is-new { color: #fff; box-shadow: 0 0 0 1.5px var(--bd-brass); }
+.app.is-branded .app__example { display: inline-block; background: var(--bd-brass); color: var(--bd-deep); font-weight: 600; }
+.app.is-branded .app__support { background: rgba(255, 255, 255, .12); color: #fff; }
+.app.is-branded .app__nav { background: var(--bd-deep); border-right: 0; color: #E9EDE6; }
+.app.is-branded .app__brand { font: 600 15px/1.15 var(--bd-face); letter-spacing: .01em; color: #fff; }
+.app.is-branded .app__brand span { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.app.is-branded .app__logo { display: inline-grid; border-radius: 50%; background: var(--bd-brass); color: var(--bd-deep); }
+.app.is-branded .app__nav li { color: rgba(233, 237, 230, .66); border-radius: 0; }
+.app.is-branded .app__nav li.is-here { background: rgba(255, 255, 255, .07); color: #fff; box-shadow: inset 2px 0 0 var(--bd-brass); }
+.app.is-branded .app__nav li.add { color: #E3BE84; }
+.app.is-branded .app__badge { color: rgba(233, 237, 230, .5); }
+.app.is-branded .app__main { background: radial-gradient(circle at 100% 0, transparent 0 40px, rgba(31, 90, 69, .07) 40px 41px, transparent 41px 62px, rgba(31, 90, 69, .07) 62px 63px, transparent 63px 86px, rgba(31, 90, 69, .06) 86px 87px, transparent 87px 112px, rgba(31, 90, 69, .05) 112px 113px, transparent 113px) top right / 260px 180px no-repeat; }
+.app.is-branded .app__title { font: 500 26px/1.1 var(--bd-face); letter-spacing: -.02em; }
+.app.is-branded .app__cta { border-radius: 999px; background: var(--sky); color: #fff; padding: 8px 14px; }
+.app.is-branded .w { border-radius: 2px; border-color: rgba(20, 35, 28, .1); background: #fff; box-shadow: 0 1px 0 rgba(20, 35, 28, .05); }
+.app.is-branded .w__label { text-transform: none; letter-spacing: 0; color: var(--ink-soft); }
+.app.is-branded .w__big { font: 500 27px/1 var(--bd-face); letter-spacing: -.02em; color: var(--ink); }
+.app.is-branded .w--add { border-color: rgba(31, 90, 69, .5); background: #fff; box-shadow: inset 0 3px 0 var(--bd-brass); }
+.app.is-branded .w--add .w__label { color: var(--sky); }
+.app.is-branded .w--ghost { background: transparent; border-color: rgba(20, 35, 28, .2); }
+.app.is-branded .bars i { background: var(--sky); }
+.app.is-branded .bars i:nth-child(4) { background: var(--bd-brass); }
+.app.is-branded .bubble { background: var(--sky); }
+.app.is-branded .w--yours .w__big { color: var(--bd-brass); }
+@media (max-width: 700px) { .app.is-branded .app__example { display: none; } }
+
+/* the moment the brand arrives: the new look opens out from the logo, the old one sinks away */
+::view-transition-group(brand-app) { animation-duration: 1.05s; }
+::view-transition-old(brand-app) { animation: brand-old 1.05s cubic-bezier(.6, 0, .2, 1) both; }
+::view-transition-new(brand-app) { animation: brand-new 1.05s cubic-bezier(.7, 0, .15, 1) both; }
+.vt-unbrand::view-transition-new(brand-app) { animation-name: brand-new-back; }
+@keyframes brand-old { 0% { transform: none; filter: none; } 100% { transform: scale(.97); filter: blur(5px) brightness(.55); } }
+@keyframes brand-new { 0% { clip-path: circle(0 at 9% 9%); filter: brightness(1.9) saturate(.3); } 55% { filter: brightness(1.15) saturate(.9); } 100% { clip-path: circle(150% at 9% 9%); filter: none; } }
+@keyframes brand-new-back { 0% { clip-path: circle(0 at 92% 92%); } 100% { clip-path: circle(150% at 92% 92%); } }
+@media (prefers-reduced-motion: no-preference) {
+  .app.is-branded .w { animation: brand-rise .7s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(.25s + var(--wi, 0) * 50ms); }
+  .app.is-branded .w[data-base="1"] { --wi: 1; } .app.is-branded .w[data-base="2"] { --wi: 2; }
+  .app.is-branded .w--add { --wi: 3; }
+  .app.is-branded .app__logo { animation: brand-mark .8s cubic-bezier(.2, .8, .2, 1) .2s backwards; }
+  @keyframes brand-rise { from { opacity: 0; transform: translateY(14px); } }
+  @keyframes brand-mark { from { transform: scale(0) rotate(-90deg); } }
+}

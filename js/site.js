@@ -168,11 +168,13 @@ if (sheet) {
 }
 
 // ---- the configurator ----
-// The price list is in the page (data-price on each add-on). Two rules live here, both a founders' decision:
-// three or more add-ons take BUNDLE_OFF off the add-ons, and a year paid up front costs YEAR_MONTHS months.
+// The price list is in the page (data-price on each add-on, data-once on one-off work, data-instead on what the same
+// job costs bought from a known tool for a team of 10). Two rules live here, both a founders' decision: three or more
+// add-ons take BUNDLE_OFF off the add-ons, and a year paid up front costs YEAR_MONTHS months.
 const boxes = $$('.opt input[type="checkbox"]');
 if (boxes.length) {
   const CORE = 399, BUNDLE_AT = 3, BUNDLE_OFF = 0.10, YEAR_MONTHS = 10;
+  const CORE_INSTEAD = 875; // HubSpot, DocuSign, Calendly, Asana and QuickBooks for a team of 10 (the core card lists them)
   const totalEl = $('#total');
   const sumEl = $('.total__sum');
   const line = $('#plan-line');
@@ -181,16 +183,39 @@ if (boxes.length) {
   const url = $('#url');
   const formPlan = $('#form-plan');
   const planField = $('#plan-field');
+  const industryField = $('#industry-field');
   const bills = $$('.billing button');
   const onceLine = $('#once-line');
-  // Make it yours: the visitor's own name and a brand colour, tried on the preview.
+  const insteadLine = $('#instead-line');
   const app = $('.app');
-  const swatches = $$('.swatch');
-  const brandBox = boxes.find((b) => b.dataset.key === 'brand');
-  const whiteBox = boxes.find((b) => b.dataset.key === 'white');
-  const usd = (v) => `$${v.toLocaleString('en-US')}`;
-  let slug = 'youragency';
-  let tone = null; // the colour last picked
+  const usd = (v) => `$${v.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+  const box = (key) => boxes.find((b) => b.dataset.key === key);
+
+  // What a business of each kind uses most, and how its own system would read. A choice only sets things up:
+  // every add-on stays on the list, and the visitor can switch any of them on or off.
+  const INDUSTRIES = {
+    agency: { name: 'agencies and studios', who: 'Your agency', example: 'Ridgeway Studio', slug: 'youragency', addons: ['co', 'proof', 'time'],
+      nav: ['Today', 'Pipeline', 'Proposals', 'Projects', 'Clients', 'Money', 'Reports'],
+      w: [['Needs you', '2', 'A proposal, a question'], ['Pipeline', '$64,200', '5 open deals'], ['Unpaid', '$3,100', 'Reminder sent']] },
+    consulting: { name: 'consultants and coaches', who: 'Your practice', example: 'Ridgeway Partners', slug: 'yourpractice', addons: ['flows', 'lead', 'reviews'],
+      nav: ['Today', 'Enquiries', 'Proposals', 'Engagements', 'Clients', 'Money', 'Reports'],
+      w: [['Needs you', '2', 'A renewal, a question'], ['Calls booked', '6', 'This week'], ['Retainers', '$18,600', 'A month, recurring']] },
+    trades: { name: 'trades and home services', who: 'Your company', example: 'Ridgeway Builders', slug: 'yourcompany', addons: ['co', 'cap', 'lead', 'reviews'],
+      nav: ['Today', 'Enquiries', 'Quotes', 'Jobs', 'Schedule', 'Customers', 'Money'],
+      w: [['Needs you', '3', 'Two quotes, one extra'], ['Quotes out', '$41,800', '9 waiting for a yes'], ['Jobs this week', '12', 'Two crews']] },
+    architecture: { name: 'architects and engineers', who: 'Your practice', example: 'Ridgeway Architects', slug: 'yourpractice', addons: ['co', 'time', 'cap', 'proof'],
+      nav: ['Today', 'Leads', 'Fee proposals', 'Projects', 'Stages', 'Clients', 'Money'],
+      w: [['Needs you', '2', 'A fee proposal, a variation'], ['In proposal', '$96,500', '4 projects'], ['Invoiced', '$38,200', 'This month']] },
+    events: { name: 'events and hospitality', who: 'Your company', example: 'Ridgeway Events', slug: 'yourevents', addons: ['flows', 'co', 'lead'],
+      nav: ['Today', 'Enquiries', 'Proposals', 'Events', 'Suppliers', 'Clients', 'Money'],
+      w: [['Needs you', '4', 'Two menus, two contracts'], ['Coming up', '7', 'Events in 30 days'], ['Deposits due', '$12,400', 'Reminders sent']] },
+    other: { name: 'your business', who: 'Your business', example: 'Ridgeway & Co', slug: 'yourbusiness', addons: [],
+      nav: ['Today', 'Pipeline', 'Proposals', 'Projects', 'Clients', 'Money', 'Reports'],
+      w: [['Needs you', '2', 'A proposal, a question'], ['Pipeline', '$64,200', '5 open deals'], ['Unpaid', '$3,100', 'Reminder sent']] },
+  };
+  let industry = null;
+  const manual = new Set(); // add-ons the visitor switched themselves: a later industry choice leaves them alone
+  let typed = ''; // the visitor's own business name, if they gave one
   let yearly = false;
   let shown = CORE;
   let raf = 0;
@@ -209,21 +234,52 @@ if (boxes.length) {
     sumEl.classList.remove('is-bump'); void sumEl.offsetWidth; sumEl.classList.add('is-bump');
   }
 
-  function setUrl() { url.textContent = whiteBox?.checked ? `portal.${slug}.com` : `${slug}.noti.app`; }
-  // The preview takes the colour (null puts the standard look back). The colours travel as custom properties on the preview only.
-  function paint(sw) {
+  // The preview: its name, address and opening screen follow the industry, the visitor's name and the brand switch.
+  const branded = () => Boolean(box('brand')?.checked);
+  function dress() {
+    const ind = INDUSTRIES[industry] || INDUSTRIES.agency;
+    const slug = (typed.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '').slice(0, 24)) || (branded() ? ind.example.toLowerCase().replace(/[^a-z]+/g, '') : ind.slug);
+    const name = typed || (branded() ? ind.example : ind.who);
+    const brandName = $('#brand-name'), logo = $('.app__logo');
+    if (brandName) brandName.textContent = name;
+    if (logo) logo.textContent = name.charAt(0).toUpperCase();
+    url.textContent = box('white')?.checked ? `portal.${slug}.com` : `${slug}.noti.app`;
+    $$('.app__nav li[data-base]').forEach((li, i) => { li.textContent = ind.nav[i] || ''; });
+    $$('.w[data-base]').forEach((w) => {
+      const [label, big, sub] = ind.w[Number(w.dataset.base)];
+      $('.w__label', w).textContent = label;
+      const b = $('.w__big', w); b.textContent = '';
+      if (big.startsWith('$')) { const c = document.createElement('span'); c.className = 'cur'; c.textContent = '$'; b.append(c, big.slice(1)); } else b.textContent = big;
+      $('.w__sub', w).textContent = sub;
+    });
+    const title = $('.app__title');
+    if (title) title.textContent = branded() ? title.dataset.brand : title.dataset.plain;
+  }
+
+  // The brand design: the preview turns into a finished example of a branded platform. Where the browser can,
+  // the new look opens out from the logo (a view transition); elsewhere it changes with a sweep of light.
+  function brandSwap(on) {
     if (!app) return;
-    if (sw) tone = sw;
-    app.classList.toggle('is-branded', Boolean(sw));
-    for (const s of swatches) s.setAttribute('aria-pressed', String(sw ? s === sw : !s.dataset.brand));
-    for (const [prop, key] of [['--brand', 'brand'], ['--brand-soft', 'soft'], ['--brand-ink', 'ink']]) { if (sw) app.style.setProperty(prop, sw.dataset[key]); else app.style.removeProperty(prop); }
-    app.classList.remove('is-reskin'); void app.offsetWidth; app.classList.add('is-reskin');
+    const apply = () => { app.classList.toggle('is-branded', on); dress(); };
+    if (calm) { apply(); return; }
+    if (!document.startViewTransition) { apply(); app.classList.remove('is-reskin'); void app.offsetWidth; app.classList.add('is-reskin'); return; }
+    app.style.viewTransitionName = 'brand-app';
+    document.documentElement.classList.toggle('vt-unbrand', !on);
+    const vt = document.startViewTransition(apply);
+    vt.finished.finally(() => { app.style.viewTransitionName = ''; document.documentElement.classList.remove('vt-unbrand'); });
+  }
+
+  // The example film plays in the preview while its add-on is on.
+  function filmWidget(on) {
+    const v = $('.w--film video');
+    if (!v) return;
+    if (on) { if (!v.src) v.src = v.dataset.src; if (!calm) v.play().catch(() => {}); } else v.pause();
   }
 
   function update(changed) {
     const on = boxes.filter((b) => b.checked);
-    // A custom feature is described here and quoted by us, and a one-off job (the brand design) is paid once:
-    // neither has a monthly price, so neither is counted as an add-on.
+    // A custom feature is quoted by us, and one-off work (the brand design, the film) is paid once:
+    // none of them has a monthly price, so none is counted as an add-on.
     const priced = on.filter((b) => !('quoted' in b.dataset) && !('once' in b.dataset));
     const quoted = on.some((b) => 'quoted' in b.dataset);
     const once = on.filter((b) => 'once' in b.dataset);
@@ -234,13 +290,15 @@ if (boxes.length) {
     const monthly = CORE + addons - off;
     const perMonth = yearly ? Math.round(monthly * YEAR_MONTHS / 12) : monthly;
     const saved = (CORE + addons) - perMonth;
+    const instead = CORE_INSTEAD + on.reduce((sum, b) => sum + Number(b.dataset.instead || 0), 0);
 
     if (changed) {
       const key = changed.dataset.key;
       for (const el of $$(`[data-show="${key}"]`)) { el.classList.remove('is-on'); if (changed.checked) { void el.offsetWidth; el.classList.add('is-on'); } }
       for (const el of $$(`[data-hide="${key}"]`)) el.classList.toggle('is-off', changed.checked);
-      if (key === 'white') { setUrl(); url.parentElement.classList.toggle('is-new', changed.checked); }
-      if (key === 'brand') paint(changed.checked ? (tone || swatches.find((s) => s.dataset.brand) || null) : null);
+      if (key === 'white') { dress(); url.parentElement.classList.toggle('is-new', changed.checked); }
+      if (key === 'brand') brandSwap(changed.checked);
+      if (key === 'film') filmWidget(changed.checked);
     }
     count(perMonth);
     // The empty places in the preview fill up as add-ons arrive.
@@ -248,8 +306,9 @@ if (boxes.length) {
     $$('.w--ghost').forEach((g, i) => g.classList.toggle('is-gone', i < filled));
 
     line.textContent = (n === 0 ? 'The core' : `The core + ${n} add-on${n === 1 ? '' : 's'}`) + (quoted ? ' + a custom feature, quoted' : '') + (yearly ? `. $${monthly * YEAR_MONTHS} billed yearly` : '');
-    const onceText = onceSum ? `${once.map((b) => b.dataset.name.toLowerCase()).join(', ')}${brandBox?.checked && tone ? ` (${tone.dataset.tone})` : ''}, ${usd(onceSum)} once` : '';
+    const onceText = onceSum ? `${once.map((b) => b.dataset.name.toLowerCase()).join(' and ')}, ${usd(onceSum)} once` : '';
     if (onceLine) { onceLine.hidden = !onceSum; onceLine.textContent = onceSum ? `+ ${onceText}` : ''; }
+    if (insteadLine) { insteadLine.textContent = 'The same tools bought separately: '; const s = document.createElement('s'); s.textContent = `${usd(Math.round(instead))} a month`; insteadLine.append(s); }
     save.hidden = saved <= 0;
     if (saved > 0) save.textContent = `You save $${saved} a month`;
     const left = BUNDLE_AT - n;
@@ -261,38 +320,77 @@ if (boxes.length) {
 
     const names = priced.map((b) => b.dataset.name);
     const terms = yearly ? `$${monthly * YEAR_MONTHS} a year` : `$${monthly} a month`;
-    if (formPlan) formPlan.textContent = (n === 0 ? `Your plan: the core. ${terms}` : `Your plan: the core + ${names.join(', ')}. ${terms}`) + (onceSum ? `. Plus ${onceText}` : '') + (quoted ? '. Plus a custom feature, quoted separately' : '');
+    const forWhom = industry ? ` (${INDUSTRIES[industry].name})` : '';
+    if (formPlan) formPlan.textContent = (n === 0 ? `Your plan${forWhom}: the core. ${terms}` : `Your plan${forWhom}: the core + ${names.join(', ')}. ${terms}`) + (onceSum ? `. Plus ${onceText}` : '') + (quoted ? '. Plus a custom feature, quoted separately' : '');
     if (planField) planField.value = ['core', ...on.map((b) => b.dataset.key), yearly ? 'yearly' : 'monthly'].join(',');
+    if (industryField) industryField.value = industry || '';
   }
-  for (const b of boxes) b.addEventListener('change', () => update(b));
+
+  // Choosing an industry switches on its add-ons (and off those it switched on for an earlier choice), marks them,
+  // and dresses the preview. What the visitor switched by hand stays as they left it.
+  const note = $('#industry-note');
+  function pickIndustry(key) {
+    const ind = INDUSTRIES[key];
+    if (!ind) return;
+    industry = key;
+    for (const b of boxes) {
+      const k = b.dataset.key, rec = ind.addons.includes(k);
+      b.closest('.opt')?.classList.toggle('is-rec', rec);
+      if (manual.has(k) || 'once' in b.dataset || 'quoted' in b.dataset) continue;
+      if (b.checked !== rec) { b.checked = rec; update(b); }
+    }
+    dress();
+    if (app && !calm) { app.classList.remove('is-preset'); void app.offsetWidth; app.classList.add('is-preset'); }
+    if (note) {
+      const picked = ind.addons.map((k) => box(k)?.dataset.name).filter(Boolean);
+      note.textContent = picked.length
+        ? `Switched on for ${ind.name}: ${picked.join(', ')}. Switch any off, or add more below.`
+        : 'Start with the core and add what you need from the list below.';
+    }
+    update(null);
+  }
+  for (const r of $$('.industry input[name="industry"]')) r.addEventListener('change', () => pickIndustry(r.value));
+
+  for (const b of boxes) b.addEventListener('change', () => { manual.add(b.dataset.key); update(b); });
   for (const b of bills) b.addEventListener('click', () => {
     yearly = b.dataset.bill === 'year';
     for (const x of bills) { const on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-pressed', String(on)); }
     update(null);
   });
   update(null);
-  // A colour is the choice: picking one switches the brand design on, the standard look switches it off.
-  for (const s of swatches) s.addEventListener('click', () => {
-    const wants = Boolean(s.dataset.brand);
-    if (wants) tone = s;
-    if (brandBox && brandBox.checked !== wants) { brandBox.checked = wants; update(brandBox); } else { paint(wants ? s : null); update(null); }
-  });
+
   // Their own name on the preview, in its address, and waiting in the form below.
-  const mine = $('#mine-name'), brandName = $('#brand-name'), logo = $('.app__logo'), business = $('.ea-form [name="business"]');
+  const mine = $('#mine-name'), business = $('.ea-form [name="business"]');
   if (mine) mine.addEventListener('input', () => {
-    const name = mine.value.trim().slice(0, 40);
-    slug = name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '').slice(0, 24) || 'youragency';
-    if (brandName) brandName.textContent = name || 'Your agency';
-    if (logo) logo.textContent = (name || 'Y').charAt(0).toUpperCase();
-    setUrl();
-    if (business && (!business.value || business.value === business.dataset.auto)) { business.value = name; business.dataset.auto = name; }
+    typed = mine.value.trim().slice(0, 40);
+    dress();
+    if (business && (!business.value || business.value === business.dataset.auto)) { business.value = typed; business.dataset.auto = typed; }
   });
   // What the visitor wrote about their own feature travels with the plan.
   const customText = $('#custom-text'), customField = $('#custom-field');
   if (customText && customField) customText.addEventListener('input', () => { customField.value = customText.value.trim().slice(0, 600); });
-  // A link can carry a plan: ?plan=co,time,proof switches those add-ons on (for ads and for sharing).
-  const asked = new URLSearchParams(location.search).get('plan');
-  if (asked) for (const key of asked.split(',')) { const b = boxes.find((x) => x.dataset.key === key.trim()); if (b && !b.checked) { b.checked = true; update(b); } }
+
+  // A link can carry an industry and a plan: ?industry=trades&plan=co,time switches those on (for ads and for sharing).
+  const q = new URLSearchParams(location.search);
+  const askedIndustry = q.get('industry');
+  if (askedIndustry && INDUSTRIES[askedIndustry]) { const r = $(`.industry input[value="${askedIndustry}"]`); if (r) r.checked = true; pickIndustry(askedIndustry); }
+  const asked = q.get('plan');
+  if (asked) for (const key of asked.split(',')) { const b = box(key.trim()); if (b && !b.checked) { b.checked = true; manual.add(b.dataset.key); update(b); } }
+}
+
+// ---- the example film ----
+const filmDialog = $('#film-dialog');
+if (filmDialog) {
+  const v = $('video', filmDialog);
+  for (const b of $$('[data-watch]')) b.addEventListener('click', () => {
+    if (!v.src) v.src = v.dataset.src;
+    if (typeof filmDialog.showModal === 'function') filmDialog.showModal(); else filmDialog.setAttribute('open', '');
+    v.play().catch(() => {});
+  });
+  const close = () => { v.pause(); filmDialog.close?.(); filmDialog.removeAttribute('open'); };
+  $('[data-close]', filmDialog)?.addEventListener('click', close);
+  filmDialog.addEventListener('click', (e) => { if (e.target === filmDialog) close(); });
+  filmDialog.addEventListener('close', () => v.pause());
 }
 
 // ---- on a phone the running total rides at the bottom while the configurator is on screen ----
@@ -332,7 +430,7 @@ if (brief) {
       if (el.type === 'radio') { if (!brief.elements[el.name].value) return 'Choose one to go on.'; }
       else if (el.type === 'checkbox') { if (!el.checked) return 'Tick the box so we may read your answers and reply.'; }
       else if (!el.value.trim()) return 'We need this one to prepare the call.';
-      else if (el.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value.trim())) return 'That email address does not look right.';
+      else if (el.type === 'email' && !/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(el.value.trim())) return 'That email address does not look right.';
     }
     return '';
   }
@@ -404,6 +502,8 @@ if (brief) {
       try {
         const res = await fetch(brief.dataset.intake, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
         const got = await res.json().catch(() => ({}));
+        // a brief the inbox refuses for what is in it is said plainly, so the visitor can put it right and send again
+        if (res.status === 400 && got.error) { send.disabled = false; send.textContent = 'Send the brief'; err.textContent = got.error; err.hidden = false; return; }
         if (res.status !== 201 || !got.ok) throw new Error(got.error || 'It did not go through.');
         return finish('Thank you. Your brief is with us.', `Your reference is ${got.ref}. We read every brief ourselves and reply within two working days.`, text);
       } catch {
