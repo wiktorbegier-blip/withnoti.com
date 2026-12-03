@@ -308,7 +308,7 @@ body:not(.page-index) .site-head { position: relative; }
 .status { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; color: rgba(255, 255, 255, .86); margin-bottom: clamp(14px, 1.8vw, 24px); }
 .status__dot { width: 8px; height: 8px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px rgba(255, 255, 255, .22); }
 .hero__side { display: flex; align-items: center; gap: 20px 32px; flex-wrap: wrap; }
-.hero .display { font-size: clamp(36px, 5.4vw, 84px); } .hero .display .line { display: block; } /* three lines since 2026-12-03 ("Not another CRM. ..."): a size that stays clear of the cards */
+.hero .display .line { display: block; } /* one line per phrase ("One app." / "Cancel the rest.", 2026-12-03) */
 .hero__sub { font-size: clamp(17px, 1.35vw, 20px); line-height: 1.4; max-width: 27ch; }
 .hero__caption { position: absolute; left: var(--pad); bottom: 14px; font-size: 12px; color: rgba(255, 255, 255, .72); }
 .hero__actions { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
