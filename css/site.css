@@ -795,6 +795,7 @@ input, textarea { caret-color: var(--red); }
 .instead__sum s { font-size: 17px; }
 .instead__sum b { font: 400 22px/1 var(--serif); letter-spacing: -.01em; color: #fff; }
 .total__instead { margin-top: 4px; font-size: 14px; color: var(--text-soft); }
+.instead__with { margin-top: 10px; font-size: 13.5px; color: var(--text-soft); }
 
 /* make it yours */
 .opt--once .opt__price { text-align: right; color: #fff; }

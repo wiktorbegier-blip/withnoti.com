@@ -174,7 +174,8 @@ if (sheet) {
 const boxes = $$('.opt input[type="checkbox"]');
 if (boxes.length) {
   const CORE = 399, BUNDLE_AT = 3, BUNDLE_OFF = 0.10, YEAR_MONTHS = 10;
-  const CORE_INSTEAD = 875; // HubSpot, DocuSign, Calendly, Asana and QuickBooks for a team of 10 (the core card lists them)
+  const CORE_INSTEAD = 735; // HubSpot, DocuSign, Calendly and Asana for a team of 10 (the core card lists them). QuickBooks left on
+  // 2026-12-03 on Wiktor's question ("isnt that an accounting software"): NōTI works with accounting, it does not replace it.
   const totalEl = $('#total');
   const sumEl = $('.total__sum');
   const line = $('#plan-line');
