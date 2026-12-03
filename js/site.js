@@ -215,7 +215,6 @@ if (boxes.length) {
   };
   let industry = null;
   const manual = new Set(); // add-ons the visitor switched themselves: a later industry choice leaves them alone
-  let typed = ''; // the visitor's own business name, if they gave one
   let yearly = false;
   let shown = CORE;
   let raf = 0;
@@ -234,12 +233,12 @@ if (boxes.length) {
     sumEl.classList.remove('is-bump'); void sumEl.offsetWidth; sumEl.classList.add('is-bump');
   }
 
-  // The preview: its name, address and opening screen follow the industry, the visitor's name and the brand switch.
+  // The preview: its name, address and opening screen follow the industry and the brand switch.
   const branded = () => Boolean(box('brand')?.checked);
   function dress() {
     const ind = INDUSTRIES[industry] || INDUSTRIES.agency;
-    const slug = (typed.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '').slice(0, 24)) || (branded() ? ind.example.toLowerCase().replace(/[^a-z]+/g, '') : ind.slug);
-    const name = typed || (branded() ? ind.example : ind.who);
+    const slug = branded() ? ind.example.toLowerCase().replace(/[^a-z]+/g, '') : ind.slug;
+    const name = branded() ? ind.example : ind.who;
     const brandName = $('#brand-name'), logo = $('.app__logo');
     if (brandName) brandName.textContent = name;
     if (logo) logo.textContent = name.charAt(0).toUpperCase();
@@ -359,13 +358,6 @@ if (boxes.length) {
   });
   update(null);
 
-  // Their own name on the preview, in its address, and waiting in the form below.
-  const mine = $('#mine-name'), business = $('.ea-form [name="business"]');
-  if (mine) mine.addEventListener('input', () => {
-    typed = mine.value.trim().slice(0, 40);
-    dress();
-    if (business && (!business.value || business.value === business.dataset.auto)) { business.value = typed; business.dataset.auto = typed; }
-  });
   // What the visitor wrote about their own feature travels with the plan.
   const customText = $('#custom-text'), customField = $('#custom-field');
   if (customText && customField) customText.addEventListener('input', () => { customField.value = customText.value.trim().slice(0, 600); });
@@ -522,16 +514,55 @@ if (brief) {
   show(brief.elements.kind.value ? 1 : 0, false);
 }
 
-// ---- the early-access form ----
-// On this computer it sends nothing. Online it is a letter: the visitor's own email opens with the request written out.
+// ---- the free-demo form ----
+// On this computer it sends nothing. Online it goes to our own inbox route when the page was built with one ("intake"),
+// otherwise as a letter in the visitor's own email ("mail"); if the route does not answer, the letter is the way out.
 const form = $('.ea-form[data-mode]');
-if (form) form.addEventListener('submit', (e) => {
-  e.preventDefault();
-  const note = $('.ea-form__note', form); if (note) note.hidden = false;
-  if (form.dataset.mode !== 'mail') return;
-  const value = (name) => (form.elements[name]?.value ?? '').trim();
-  const plan = ($('#form-plan')?.textContent ?? '').replace(/^Your plan:\s*/, '').trim();
-  const wanted = $('.opt input[data-quoted]')?.checked ? (value('custom_feature') || 'not described yet') : '';
-  const body = ['Early access request', '', `Business: ${value('business')}`, `Work email: ${value('email')}`, `Plan: ${plan}`, ...(wanted ? [`Custom feature to quote: ${wanted}`] : []), '', 'I agree that NōTI may contact me about early access.'].join('\n');
-  window.location.href = `mailto:${form.dataset.mail}?subject=${encodeURIComponent(`Early access: ${value('business')}`)}&body=${encodeURIComponent(body)}`;
-});
+if (form) {
+  const tz = $('#tz-field', form);
+  try { if (tz) tz.value = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { /* no time zone to tell */ }
+  const note = $('.ea-form__note', form), button = $('button[type="submit"]', form), label = button?.textContent ?? '';
+  const say = (t) => { if (note) { note.hidden = false; note.textContent = t; } };
+  const done = (title, line) => {
+    const box = document.createElement('div'), h = document.createElement('p'), p = document.createElement('p');
+    box.className = 'ea-done'; box.setAttribute('role', 'status'); h.className = 'ea-done__title';
+    h.textContent = title; p.textContent = line; box.append(h, p);
+    form.replaceChildren(box);
+  };
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const value = (name) => (form.elements[name]?.value ?? '').trim();
+    const plan = ($('#form-plan')?.textContent ?? '').replace(/^Your plan[^:]*:\s*/, '').trim();
+    const wanted = $('.opt input[data-quoted]')?.checked ? (value('custom_feature') || 'not described yet') : '';
+    const answers = { request: 'Free demo call' };
+    if (value('times')) answers.times = value('times');
+    if (value('timezone')) answers.timezone = value('timezone');
+    if (value('industry')) answers.industry = value('industry');
+    if (wanted) answers.custom_feature = wanted;
+    const data = {
+      kind: 'early-access', contact: { name: value('name'), email: value('email'), company: value('business'), site: '' },
+      answers, plan, consent: true, consent_text: ($('.check span', form)?.textContent ?? '').trim().replace(/\s+/g, ' '), hp: value('hp'),
+    };
+    const text = ['Free demo request', '', `Name: ${data.contact.name}`, `Business: ${data.contact.company}`, `Work email: ${data.contact.email}`,
+      `When: ${answers.times || 'not said'}${answers.timezone ? ` (${answers.timezone})` : ''}`, `Plan: ${plan}`, ...(wanted ? [`Custom feature to quote: ${wanted}`] : []), '', `Agreed to: ${data.consent_text}`].join('\n');
+    const byMail = () => { window.location.href = `mailto:${form.dataset.mail}?subject=${encodeURIComponent(`Free demo: ${data.contact.company}`)}&body=${encodeURIComponent(text)}`; };
+    const first = data.contact.name.split(/\s+/)[0];
+    if (form.dataset.mode === 'intake') {
+      button.disabled = true; button.textContent = 'Sending';
+      try {
+        const res = await fetch(form.dataset.intake, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
+        const got = await res.json().catch(() => ({}));
+        // a request the inbox refuses for what is in it is said plainly, so the visitor can put it right and send again
+        if (res.status === 400 && got.error) { button.disabled = false; button.textContent = label; say(got.error); return; }
+        if (res.status !== 201 || !got.ok) throw new Error(got.error || 'It did not go through.');
+        return done(`Thank you${first ? `, ${first}` : ''}. Your demo is requested.`, `Your reference is ${got.ref}. We email you within two working days with a time that suits you.`);
+      } catch {
+        button.disabled = false; button.textContent = label;
+        byMail();
+        return say(`Our inbox did not answer, so your email opened with the request in it. Press send there. If nothing opened, write to ${form.dataset.mail}.`);
+      }
+    }
+    if (form.dataset.mode === 'mail') { byMail(); if (note) note.hidden = false; return; }
+    if (note) note.hidden = false;
+  });
+}

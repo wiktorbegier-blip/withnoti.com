@@ -549,6 +549,19 @@ body:not(.page-index) .site-head { position: relative; }
 .ea-form .check { grid-template-columns: 20px 1fr; align-items: start; font-weight: 400; color: var(--ink-soft); line-height: 1.4; }
 .ea-form .check input { width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--blue); }
 .ea-form__note { font-size: 14px; color: var(--ink-soft); }
+.ea-form label i { font-style: normal; font-weight: 400; color: var(--ink-soft); }
+/* the free-demo form once it is sent: the reference takes the form's place */
+.ea-done { display: grid; gap: 10px; padding-block: 8px; }
+.ea-done__title { font: 300 clamp(26px, 2.4vw, 34px)/1.1 var(--serif); color: var(--ink); }
+.ea-done p:not(.ea-done__title) { font: 400 16px/1.5 var(--sans); color: var(--ink-soft); }
+/* the privacy notice */
+.notice__body { max-width: 68ch; }
+.notice__date { margin-top: 12px; font-size: 14px; }
+.notice h2 { margin-top: 44px; font: 400 clamp(22px, 2vw, 28px)/1.2 var(--serif); color: #fff; }
+.notice p, .notice li { margin-top: 12px; font: 400 17px/1.6 var(--sans); color: var(--text-soft); }
+.notice ul { padding-left: 1.1em; }
+.notice li b { color: #fff; font-weight: 500; }
+.notice a { color: #fff; }
 .signature { display: none; }
 
 /* ---- plain pages ---- */
@@ -784,11 +797,6 @@ input, textarea { caret-color: var(--red); }
 .total__instead { margin-top: 4px; font-size: 14px; color: var(--text-soft); }
 
 /* make it yours */
-.mine { display: grid; gap: 8px; margin-top: 8px; padding: 14px 16px 16px; border-radius: 10px; background: rgba(255, 255, 255, .05); box-shadow: 0 0 0 1px var(--line); }
-.mine label { font: 500 14px/1.3 var(--sans); }
-.mine input { width: 100%; height: 46px; padding: 0 14px; border: 1px solid var(--line); border-radius: 4px; background: rgba(0, 0, 0, .35); color: #fff; font: 400 16px/1 var(--sans); }
-.mine input:focus { outline: 2px solid #fff; outline-offset: 1px; }
-.mine input::placeholder { color: rgba(255, 255, 255, .42); }
 .opt--once .opt__price { text-align: right; color: #fff; }
 .opt--once .opt__price small { display: block; margin-top: 5px; font: 400 12px/1 var(--sans); color: var(--text-soft); }
 .opt--once:has(input:checked) .opt__price small { color: rgba(255, 255, 255, .86); }

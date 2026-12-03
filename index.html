@@ -29,7 +29,7 @@
       <a href="./#configure">Build your plan</a>
       <a href="./#custom">Custom builds</a>
     </nav>
-    <a class="btn btn--small site-head__cta" href="./#early-access">Get early access</a>
+    <a class="btn btn--small site-head__cta" href="./#early-access">Book a free demo</a>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
   </div>
 </header>
@@ -113,7 +113,7 @@
     <div class="hero__side">
       <p class="hero__sub"><span class="wm">Ōto</span> drafts it from your price list. You approve. Your client signs and pays on their phone.</p>
       <div class="hero__actions">
-        <a class="btn btn--light" href="#early-access">Get early access</a>
+        <a class="btn btn--light" href="#early-access">Book a free demo</a>
         <a class="link link--light" href="#configure">Build your plan</a>
       </div>
       <p class="rating"><span class="rating__stars" style="--fill: 98%" aria-hidden="true">★★★★★</span><b>4.9</b><span>from 134 reviews</span></p>
@@ -215,7 +215,7 @@
 
 <dialog class="film-dialog" id="film-dialog" aria-label="An example onboarding film">
   <video controls muted playsinline preload="none" data-src="./films/onboarding-example.mp4" poster="./films/onboarding-example.jpg"></video>
-  <p>An example: the onboarding film for a sample brand. Yours is made in your brand, with your steps and your people.</p>
+  <p>Our own welcome film, as an example. Yours is made in your brand, with your steps and your people. Names and figures in it are example data.</p>
   <button type="button" class="film-dialog__close" data-close aria-label="Close">Close</button>
 </dialog>
 
@@ -262,12 +262,8 @@
 
         <fieldset class="group group--mine">
           <legend>Make it yours</legend>
-          <div class="mine">
-            <label for="mine-name">Your business name</label>
-            <input type="text" id="mine-name" maxlength="40" autocomplete="organization" placeholder="Type it and watch the preview">
-          </div>
-          <label class="opt opt--once"><input type="checkbox" data-key="brand" data-price="0" data-once="490" data-name="Custom brand design"><span class="switch" aria-hidden="true"></span><span class="opt__text"><b>Custom brand design</b><i>Our studio designs the platform in your brand: type, colour, logo, client portal, proposals and emails. Switch it on to see an example.</i></span><span class="opt__price">$490<small>once</small></span></label>
-          <label class="opt opt--once"><input type="checkbox" data-key="film" data-price="0" data-once="2500" data-name="Onboarding film"><span class="switch" aria-hidden="true"></span><span class="opt__text"><b>Onboarding film</b><i>A short film in your brand that welcomes every new client and shows how you work. It plays in their portal.</i></span><span class="opt__price">$2,500<small>once</small></span></label>
+          <label class="opt opt--once"><input type="checkbox" data-key="brand" data-price="0" data-once="99" data-name="Custom brand"><span class="switch" aria-hidden="true"></span><span class="opt__text"><b>Custom brand</b><i>Your logo, colours and typeface on the platform, the client portal, proposals and emails. Fill in a short brand form and we set it up. Switch it on to see an example.</i></span><span class="opt__price">$99<small>once</small></span></label>
+          <label class="opt opt--once"><input type="checkbox" data-key="film" data-price="0" data-once="790" data-name="Onboarding film"><span class="switch" aria-hidden="true"></span><span class="opt__text"><b>Onboarding film</b><i>A short film in your brand that welcomes every new client and shows how you work. It plays in their portal.</i></span><span class="opt__price">$790<small>once</small></span></label>
           <button type="button" class="watch" data-watch><span class="watch__play" aria-hidden="true"></span>Watch an example film<span class="watch__len">0:24</span></button>
           <label class="opt"><input type="checkbox" data-key="white" data-price="49" data-name="White label"><span class="switch" aria-hidden="true"></span><span class="opt__text"><b>White label</b><i>Your domain. Our name gone.</i></span><span class="opt__price">+$49</span></label>
         </fieldset>
@@ -411,7 +407,7 @@
     <div class="faq__list">
       <details>
         <summary><span>Can I use <span class="wm">NōTI</span> today?</span></summary>
-        <p>Not yet. It is in development. Join the early-access list and we will show you the product on a call and tell you when your place opens.</p>
+        <p>Not yet. It is in development. Book a free demo: we show you the product on a call, set up for your business, and tell you when your place opens.</p>
       </details>
       <details>
         <summary><span>Who is <span class="wm">Ōto</span>?</span></summary>
@@ -436,20 +432,24 @@
 <section class="close" id="early-access">
   <div class="wrap close__grid">
     <div>
-      <h2 class="display display--close">See it run your own client journey.</h2>
-      <p class="close__sub">A 30-minute call. We reply within two working days.</p>
+      <h2 class="display display--close">Book a free demo.</h2>
+      <p class="close__sub">30 minutes on a call. We set <span class="wm">NōTI</span> up for your business while you watch: your services, your prices, your first offer. Free, with nothing to buy.</p>
       <p class="rating"><span class="rating__stars" style="--fill: 98%" aria-hidden="true">★★★★★</span><b>4.9</b><span>from 134 reviews</span></p>
     </div>
-    <form class="ea-form" action="mailto:contact@withnoti.com?subject=Early%20access" method="post" enctype="text/plain" data-mode="mail" data-mail="contact@withnoti.com">
+    <form class="ea-form" action="mailto:contact@withnoti.com?subject=Free%20demo" method="post" enctype="text/plain" data-mail="contact@withnoti.com" data-mode="mail">
       <p class="ea-form__plan" id="form-plan">Your plan: the core, $399 a month</p>
       <input type="hidden" name="plan" id="plan-field" value="core">
       <input type="hidden" name="industry" id="industry-field" value="">
       <input type="hidden" name="custom_feature" id="custom-field" value="">
-      <label>Work email<input type="email" name="email" autocomplete="email" required></label>
-      <label>Business name<input type="text" name="business" autocomplete="organization" required></label>
-      <label class="check"><input type="checkbox" name="consent" required><span>I agree that <span class="wm">NōTI</span> may contact me about early access. See the <a href="./privacy/">privacy notice</a>.</span></label>
-      <button class="btn" type="submit">Get early access</button>
-      <p class="ea-form__note" role="status" hidden>Your email opens with the request filled in. If nothing opens, write to <a href="mailto:contact@withnoti.com">contact@withnoti.com</a>.</p>
+      <label>Your name<input type="text" name="name" autocomplete="name" maxlength="200" required></label>
+      <label>Work email<input type="email" name="email" autocomplete="email" maxlength="200" required></label>
+      <label>Business name<input type="text" name="business" autocomplete="organization" maxlength="200" required></label>
+      <label><span>When suits you? <i>(days and times)</i></span><input type="text" name="times" maxlength="300" placeholder="Tuesday or Wednesday afternoon"></label>
+      <input type="hidden" name="timezone" id="tz-field" value="">
+      <label class="hp" aria-hidden="true">Leave this empty<input type="text" name="hp" tabindex="-1" autocomplete="off"></label>
+      <label class="check"><input type="checkbox" name="consent" required><span>I agree that <span class="wm">NōTI</span> may contact me about this demo. See the <a href="./privacy/">privacy notice</a>.</span></label>
+      <button class="btn" type="submit">Book my free demo</button>
+      <p class="ea-form__note" role="status" hidden>Your email opens with the request filled in. Press send there. If nothing opens, write to <a href="mailto:contact@withnoti.com">contact@withnoti.com</a>.</p>
     </form>
     <div class="signature" aria-hidden="true"></div>
   </div>
@@ -466,7 +466,7 @@
       <h2>Product</h2>
       <a href="./#demo">Demo</a>
       <a href="./#configure">Build your plan</a>
-      <a href="./#early-access">Early access</a>
+      <a href="./#early-access">Free demo</a>
     </nav>
     <nav aria-label="Studio">
       <h2>Studio</h2>
