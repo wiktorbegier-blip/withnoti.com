@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start a brief · NōTI</title>
+<meta name="description" content="Ten short questions about your business and what you need. Your answers shape the first call.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#2A3EF4">
+<link rel="preload" href="../fonts-trial/SeasonMix-TRIAL-Regular.otf" as="font" type="font/otf" crossorigin>
+<style>
+@font-face { font-family: "Season Mix"; src: url("../fonts-trial/SeasonMix-TRIAL-Light.otf") format("opentype"); font-weight: 300; font-style: normal; font-display: swap; }
+@font-face { font-family: "Season Mix"; src: url("../fonts-trial/SeasonMix-TRIAL-Regular.otf") format("opentype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Season Mix"; src: url("../fonts-trial/SeasonMix-TRIAL-Medium.otf") format("opentype"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Skandia"; src: url("../fonts-trial/SkandiaTrialSN-Light.otf") format("opentype"); font-weight: 300; font-style: normal; font-display: swap; unicode-range: U+0000-014B, U+014E-10FFFF; }
+@font-face { font-family: "Skandia"; src: url("../fonts-trial/SkandiaTrialSN-Book.otf") format("opentype"); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+0000-014B, U+014E-10FFFF; }
+@font-face { font-family: "Skandia"; src: url("../fonts-trial/SkandiaTrialSN-Medium.otf") format("opentype"); font-weight: 500; font-style: normal; font-display: swap; unicode-range: U+0000-014B, U+014E-10FFFF; }
+@font-face { font-family: "Skandia"; src: url("../fonts-trial/SkandiaTrialSN-Bold.otf") format("opentype"); font-weight: 700; font-style: normal; font-display: swap; unicode-range: U+0000-014B, U+014E-10FFFF; }
+</style>
+<link rel="stylesheet" href="../css/site.css">
+</head>
+<body class="page-brief">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+  <div class="wrap site-head__row">
+    <a class="logo" href="../" aria-label="NōTI, home"></a>
+    <nav class="site-nav" id="site-nav" aria-label="Main">
+      <a href="../#demo">Demo</a>
+      <a href="../#configure">Build your plan</a>
+      <a href="../#custom">Custom builds</a>
+      <a href="../#films">Films</a>
+    </nav>
+    <a class="btn btn--small site-head__cta" href="../#early-access">Get early access</a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+  </div>
+</header>
+
+<main id="main">
+<section class="brief">
+  <div class="wrap brief__grid">
+    <aside class="brief__side">
+      <svg class="oto-face" viewBox="0 0 120 120" role="img" aria-label="Ōto, the assistant in NōTI">
+        <mask id="oto-eyes"><rect width="120" height="120" fill="#fff"/><g class="oto-face__eyes"><path d="M44.2 56.8h7.6v9.7a3.8 3.8 0 0 1-7.6 0zM68.2 56.8h7.6v9.7a3.8 3.8 0 0 1-7.6 0z"/></g></mask>
+        <rect class="oto-face__line" x="37" y="17" width="46" height="9" rx="1.1"/>
+        <circle cx="60" cy="72" r="36" mask="url(#oto-eyes)"/>
+      </svg>
+      <h1 class="title">Tell us what you need.</h1>
+      <p class="brief__lead">Ten short questions, about five minutes. Your answers go to the two founders and to <span class="wm">Ōto</span>, our AI assistant, who prepares the first call.</p>
+      <p class="brief__count" aria-live="polite"><span id="brief-now">1</span> of <span id="brief-all">10</span></p>
+    </aside>
+
+    <form class="brief__form" action="mailto:contact@withnoti.com?subject=Brief" method="post" enctype="text/plain" data-mail="contact@withnoti.com" data-mode="mail" novalidate>
+      <div class="brief__bar" aria-hidden="true"><i></i></div>
+
+      <fieldset class="q" data-auto>
+        <legend>What can we make for you?</legend>
+        <div class="picks picks--cards">
+          <label><input type="radio" name="kind" value="custom-build" required><span><b>A platform or tool</b>Software built around how your business works.</span></label>
+          <label><input type="radio" name="kind" value="film"><span><b>A film or animation</b>A launch film, an ad, a product demo.</span></label>
+          <label><input type="radio" name="kind" value="unsure"><span><b>Not sure yet</b>Tell us the problem. We will say what fits.</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="q">
+        <legend>What does your business do?</legend>
+        <textarea name="business" rows="3" maxlength="800" required placeholder="We are a ..."></textarea>
+        <p class="q__sub">How many people work in it?</p>
+        <div class="picks">
+          <label><input type="radio" name="team" value="Just me"><span>Just me</span></label>
+          <label><input type="radio" name="team" value="2 to 5"><span>2 to 5</span></label>
+          <label><input type="radio" name="team" value="6 to 15"><span>6 to 15</span></label>
+          <label><input type="radio" name="team" value="16 to 50"><span>16 to 50</span></label>
+          <label><input type="radio" name="team" value="Over 50"><span>Over 50</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="q">
+        <legend>What made you look for this now?</legend>
+        <p class="q__hint">If we could fix one thing first, what would it be?</p>
+        <textarea name="why_now" rows="4" maxlength="1200" required></textarea>
+      </fieldset>
+
+      <fieldset class="q" data-for="build">
+        <legend>What costs you the most time or money today?</legend>
+        <p class="q__hint">Name up to three. Add how often each one happens.</p>
+        <input type="text" name="pain_1" maxlength="300" required placeholder="1. For example: quotes take two days to write, every week">
+        <input type="text" name="pain_2" maxlength="300" placeholder="2.">
+        <input type="text" name="pain_3" maxlength="300" placeholder="3.">
+      </fieldset>
+
+      <fieldset class="q" data-for="film">
+        <legend>What is the film for?</legend>
+        <div class="picks">
+          <label><input type="checkbox" name="film_for" value="A launch"><span>A launch</span></label>
+          <label><input type="checkbox" name="film_for" value="An ad"><span>An ad</span></label>
+          <label><input type="checkbox" name="film_for" value="An explainer"><span>An explainer</span></label>
+          <label><input type="checkbox" name="film_for" value="A product demo"><span>A product demo</span></label>
+          <label><input type="checkbox" name="film_for" value="A meeting or pitch"><span>A meeting or pitch</span></label>
+        </div>
+        <p class="q__sub">What should people do after watching it?</p>
+        <textarea name="film_goal" rows="3" maxlength="800" required></textarea>
+      </fieldset>
+
+      <fieldset class="q" data-for="build">
+        <legend>Which tools do you use today?</legend>
+        <p class="q__hint">For clients, projects, quotes, payments and messages. A rough monthly cost for each helps.</p>
+        <textarea name="tools" rows="4" maxlength="1200"></textarea>
+      </fieldset>
+
+      <fieldset class="q" data-for="film">
+        <legend>Where will it be shown, and how long should it run?</legend>
+        <div class="picks">
+          <label><input type="checkbox" name="film_where" value="Website"><span>Website</span></label>
+          <label><input type="checkbox" name="film_where" value="Social media"><span>Social media</span></label>
+          <label><input type="checkbox" name="film_where" value="Paid ads"><span>Paid ads</span></label>
+          <label><input type="checkbox" name="film_where" value="Events"><span>Events</span></label>
+          <label><input type="checkbox" name="film_where" value="Sales meetings"><span>Sales meetings</span></label>
+        </div>
+        <p class="q__sub">Length</p>
+        <div class="picks">
+          <label><input type="radio" name="film_length" value="Under 30 seconds"><span>Under 30 seconds</span></label>
+          <label><input type="radio" name="film_length" value="30 to 60 seconds"><span>30 to 60 seconds</span></label>
+          <label><input type="radio" name="film_length" value="1 to 2 minutes"><span>1 to 2 minutes</span></label>
+          <label><input type="radio" name="film_length" value="Not sure"><span>Not sure</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="q">
+        <legend>If this works, what is different in three months?</legend>
+        <p class="q__hint">A number is best: hours saved, clients won, invoices paid on time.</p>
+        <textarea name="outcome" rows="4" maxlength="1200"></textarea>
+      </fieldset>
+
+      <fieldset class="q">
+        <legend>Who decides on this, and who will work with it day to day?</legend>
+        <textarea name="people" rows="3" maxlength="800"></textarea>
+      </fieldset>
+
+      <fieldset class="q">
+        <legend>Is there a date it has to be ready by?</legend>
+        <div class="picks">
+          <label><input type="radio" name="deadline" value="No fixed date"><span>No fixed date</span></label>
+          <label><input type="radio" name="deadline" value="Within a month"><span>Within a month</span></label>
+          <label><input type="radio" name="deadline" value="In 1 to 3 months"><span>In 1 to 3 months</span></label>
+          <label><input type="radio" name="deadline" value="In 3 to 6 months"><span>In 3 to 6 months</span></label>
+        </div>
+        <p class="q__sub">What is driving the date?</p>
+        <input type="text" name="deadline_why" maxlength="300">
+      </fieldset>
+
+      <fieldset class="q">
+        <legend>Which range fits what you had in mind?</legend>
+        <p class="q__hint">In US dollars, for the whole project. It tells us what to propose, nothing more.</p>
+        <div class="picks">
+          <label><input type="radio" name="budget" value="Under 3,000"><span>Under $3,000</span></label>
+          <label><input type="radio" name="budget" value="3,000 to 7,000"><span>$3,000 to 7,000</span></label>
+          <label><input type="radio" name="budget" value="7,000 to 15,000"><span>$7,000 to 15,000</span></label>
+          <label><input type="radio" name="budget" value="Above 15,000"><span>Above $15,000</span></label>
+          <label><input type="radio" name="budget" value="Not sure yet"><span>Not sure yet</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="q q--contact">
+        <legend>Where do we reach you?</legend>
+        <div class="q__pair">
+          <label>Your name<input type="text" name="name" autocomplete="name" maxlength="200" required></label>
+          <label>Work email<input type="email" name="email" autocomplete="email" maxlength="200" required></label>
+          <label>Business name<input type="text" name="company" autocomplete="organization" maxlength="200"></label>
+          <label><span>Website <i>(if you have one)</i></span><input type="text" name="site" autocomplete="url" maxlength="200" inputmode="url"></label>
+        </div>
+        <label class="hp" aria-hidden="true">Leave this empty<input type="text" name="hp" tabindex="-1" autocomplete="off"></label>
+        <label class="check"><input type="checkbox" name="consent" required><span>I agree that NōTI may use these answers to prepare a call and contact me about this request. See the <a href="../privacy/">privacy notice</a>.</span></label>
+      </fieldset>
+
+      <p class="brief__error" role="alert" hidden></p>
+      <div class="brief__nav">
+        <button type="button" class="link link--light" data-back hidden>Back</button>
+        <button type="button" class="btn btn--light" data-next hidden>Next</button>
+        <button type="submit" class="btn btn--light" data-send>Send the brief</button>
+      </div>
+      <p class="brief__key">Enter goes on. We do not add you to a mailing list.</p>
+    </form>
+
+    <div class="brief__done" hidden>
+      <h2 class="title" id="brief-done-title"></h2>
+      <p class="brief__lead" id="brief-done-note"></p>
+      <details class="brief__copy">
+        <summary>The brief you sent</summary>
+        <pre></pre>
+        <button type="button" class="btn btn--small" data-copy>Copy it</button>
+      </details>
+      <a class="link link--light" href="../">Back to the site</a>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer class="site-foot">
+  <div class="wrap site-foot__grid">
+    <div class="site-foot__brand">
+      <a class="logo logo--foot" href="../" aria-label="NōTI, home"></a>
+      <p>AI Systems</p>
+    </div>
+    <nav aria-label="Product">
+      <h2>Product</h2>
+      <a href="../#demo">Demo</a>
+      <a href="../#configure">Build your plan</a>
+      <a href="../#early-access">Early access</a>
+    </nav>
+    <nav aria-label="Studio">
+      <h2>Studio</h2>
+      <a href="../#custom">Custom builds</a>
+      <a href="../#films">Films</a>
+      <a href="../brief/">Start a brief</a>
+    </nav>
+    <nav aria-label="Contact">
+      <h2>Contact</h2>
+      <a href="mailto:contact@withnoti.com">contact@withnoti.com</a>
+      <a href="../privacy/">Privacy</a>
+    </nav>
+  </div>
+  <div class="wrap site-foot__legal">
+    <p>NōTI is a trading name.</p>
+    <p>© 2026 NōTI</p>
+    
+  </div>
+</footer>
+
+<script src="../js/site.js" defer></script>
+</body>
+</html>
