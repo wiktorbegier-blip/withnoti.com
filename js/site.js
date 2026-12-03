@@ -524,25 +524,63 @@ if (form) {
   try { if (tz) tz.value = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { /* no time zone to tell */ }
   const note = $('.ea-form__note', form), button = $('button[type="submit"]', form), label = button?.textContent ?? '';
   const say = (t) => { if (note) { note.hidden = false; note.textContent = t; } };
-  const done = (title, line) => {
+  const done = (title, line, extra = []) => {
     const box = document.createElement('div'), h = document.createElement('p'), p = document.createElement('p');
     box.className = 'ea-done'; box.setAttribute('role', 'status'); h.className = 'ea-done__title';
-    h.textContent = title; p.textContent = line; box.append(h, p);
+    h.textContent = title; p.textContent = line; box.append(h, p, ...extra);
     form.replaceChildren(box);
+  };
+
+  // ---- Picking a time (asked by Wiktor on 2026-12-03). The free times come from our own server, in UTC, and are shown in
+  // the visitor's own time zone. Without them (mail mode, or the server not answering) the plain "When suits you?" stays.
+  const pick = $('.slot-pick', form), timesField = $('.times-field', form);
+  const zone = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { return ''; } })();
+  const dayKey = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' });
+  const dayName = new Intl.DateTimeFormat(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+  const timeName = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' });
+  const longName = new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+  let slots = [], chosen = '', day = '', picking = false;
+  const button$ = (cls, text, on) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = text; b.addEventListener('click', on); return b; };
+  const drawSlots = () => {
+    const days = [...new Set(slots.map((t) => dayKey.format(new Date(t))))];
+    if (!days.length) { picking = false; pick.hidden = true; timesField.hidden = false; return; }
+    if (!days.includes(day)) day = days[0];
+    if (!slots.includes(chosen)) chosen = '';
+    $('.slot-days', pick).replaceChildren(...days.map((d) => { const first = slots.find((t) => dayKey.format(new Date(t)) === d); const b = button$('slot-day', dayName.format(new Date(first)), () => { day = d; drawSlots(); }); b.setAttribute('aria-pressed', String(d === day)); return b; }));
+    $('.slot-times', pick).replaceChildren(...slots.filter((t) => dayKey.format(new Date(t)) === day).map((t) => { const b = button$('slot-time', timeName.format(new Date(t)), () => { chosen = t; drawSlots(); }); b.setAttribute('aria-pressed', String(t === chosen)); return b; }));
+    $('.slot-zone', pick).textContent = zone || 'your computer\'s clock';
+    picking = true; pick.hidden = false; timesField.hidden = true;
+  };
+  $('.slot-none', form)?.addEventListener('click', () => { picking = false; chosen = ''; pick.hidden = true; timesField.hidden = false; $('input', timesField)?.focus(); });
+  if (pick && form.dataset.mode === 'intake' && form.dataset.slots) {
+    fetch(form.dataset.slots).then((r) => (r.ok ? r.json() : Promise.reject())).then((d) => { slots = Array.isArray(d.slots) ? d.slots.filter((t) => typeof t === 'string') : []; drawSlots(); }).catch(() => { /* the plain field stays */ });
+  }
+  // A calendar file for the visitor's own calendar, made here: nothing is fetched for it.
+  const calendarLink = (start, minutes, link) => {
+    const stamp = (t) => new Date(t).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''), t = Date.parse(start);
+    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//NoTI//Demo//EN', 'BEGIN:VEVENT', `UID:${t}-${Math.random().toString(36).slice(2)}@withnoti.com`, `DTSTAMP:${stamp(Date.now())}`, `DTSTART:${stamp(t)}`, `DTEND:${stamp(t + minutes * 60000)}`,
+      'SUMMARY:Free demo with NōTI', ...(link ? [`URL:${link}`, `LOCATION:${link}`] : []), 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
+    const a = document.createElement('a');
+    a.className = 'ea-done__cal'; a.textContent = 'Add it to your calendar'; a.download = 'noti-demo.ics';
+    a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+    return a;
   };
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const value = (name) => (form.elements[name]?.value ?? '').trim();
     const plan = ($('#form-plan')?.textContent ?? '').replace(/^Your plan[^:]*:\s*/, '').trim();
     const wanted = $('.opt input[data-quoted]')?.checked ? (value('custom_feature') || 'not described yet') : '';
+    if (picking && !chosen) { say('Pick a time, or choose "None of these work for me".'); return; }
     const answers = { request: 'Free demo call' };
-    if (value('times')) answers.times = value('times');
+    if (picking && chosen) answers.times = `${longName.format(new Date(chosen))} (${zone || 'visitor\'s clock'})`;
+    else if (value('times')) answers.times = value('times');
     if (value('timezone')) answers.timezone = value('timezone');
     if (value('industry')) answers.industry = value('industry');
     if (wanted) answers.custom_feature = wanted;
     const data = {
       kind: 'early-access', contact: { name: value('name'), email: value('email'), company: value('business'), site: '' },
       answers, plan, consent: true, consent_text: ($('.check span', form)?.textContent ?? '').trim().replace(/\s+/g, ' '), hp: value('hp'),
+      ...(picking && chosen ? { slot: chosen } : {}),
     };
     const text = ['Free demo request', '', `Name: ${data.contact.name}`, `Business: ${data.contact.company}`, `Work email: ${data.contact.email}`,
       `When: ${answers.times || 'not said'}${answers.timezone ? ` (${answers.timezone})` : ''}`, `Plan: ${plan}`, ...(wanted ? [`Custom feature to quote: ${wanted}`] : []), '', `Agreed to: ${data.consent_text}`].join('\n');
@@ -555,7 +593,15 @@ if (form) {
         const got = await res.json().catch(() => ({}));
         // a request the inbox refuses for what is in it is said plainly, so the visitor can put it right and send again
         if (res.status === 400 && got.error) { button.disabled = false; button.textContent = label; say(got.error); return; }
+        // the time went to someone else a moment ago: the free times as they are now, and nothing was kept
+        if (res.status === 409) { button.disabled = false; button.textContent = label; slots = Array.isArray(got.slots) ? got.slots : []; chosen = ''; drawSlots(); say(got.error || 'That time was just taken. Please pick another.'); return; }
         if (res.status !== 201 || !got.ok) throw new Error(got.error || 'It did not go through.');
+        if (got.call) {
+          const link = /^https:\/\//.test(got.call.link || '') ? got.call.link : '';
+          const join = document.createElement('p');
+          if (link) { join.append('Join here at that time: '); const a = document.createElement('a'); a.href = link; a.textContent = link.replace(/^https:\/\//, ''); a.rel = 'noopener'; join.append(a); } else join.textContent = 'We email you the link to join.';
+          return done(`Thank you${first ? `, ${first}` : ''}. Your call is booked.`, `${longName.format(new Date(got.call.start))}, your time, for ${got.call.minutes} minutes. Your reference is ${got.ref}.`, [join, calendarLink(got.call.start, got.call.minutes, link)]);
+        }
         return done(`Thank you${first ? `, ${first}` : ''}. Your demo is requested.`, `Your reference is ${got.ref}. We email you within two working days with a time that suits you.`);
       } catch {
         button.disabled = false; button.textContent = label;

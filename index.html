@@ -108,7 +108,7 @@
   <div class="wrap hero__foot">
     <div>
       <p class="status"><span class="status__dot" aria-hidden="true"></span>Early access is open</p>
-      <h1 class="display"><span class="line">Not another CRM.</span> From call to paid, in&nbsp;one&nbsp;place.</h1>
+      <h1 class="display"><span class="line">Not another CRM.</span> <span class="line">From call to paid,</span> in&nbsp;one&nbsp;place.</h1>
     </div>
     <div class="hero__side">
       <p class="hero__sub">One login instead of HubSpot, Calendly, DocuSign and Asana. <span class="wm">Ōto</span> drafts the offer before you hang up.</p>
@@ -445,7 +445,13 @@
       <label>Your name<input type="text" name="name" autocomplete="name" maxlength="200" required></label>
       <label>Work email<input type="email" name="email" autocomplete="email" maxlength="200" required></label>
       <label>Business name<input type="text" name="business" autocomplete="organization" maxlength="200" required></label>
-      <label><span>When suits you? <i>(days and times)</i></span><input type="text" name="times" maxlength="300" placeholder="Tuesday or Wednesday afternoon"></label>
+      <div class="slot-pick" hidden>
+        <p class="slot-pick__h">Pick a time <i>(shown in your time zone, <b class="slot-zone"></b>)</i></p>
+        <div class="slot-days" role="group" aria-label="Day"></div>
+        <div class="slot-times" role="group" aria-label="Time"></div>
+        <button type="button" class="slot-none">None of these work for me</button>
+      </div>
+      <label class="times-field"><span>When suits you? <i>(days and times)</i></span><input type="text" name="times" maxlength="300" placeholder="Tuesday or Wednesday afternoon"></label>
       <input type="hidden" name="timezone" id="tz-field" value="">
       <label class="hp" aria-hidden="true">Leave this empty<input type="text" name="hp" tabindex="-1" autocomplete="off"></label>
       <label class="check"><input type="checkbox" name="consent" required><span>I agree that <span class="wm">NōTI</span> may contact me about this demo. See the <a href="./privacy/">privacy notice</a>.</span></label>

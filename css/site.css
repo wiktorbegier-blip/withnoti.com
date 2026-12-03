@@ -308,7 +308,7 @@ body:not(.page-index) .site-head { position: relative; }
 .status { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; color: rgba(255, 255, 255, .86); margin-bottom: clamp(14px, 1.8vw, 24px); }
 .status__dot { width: 8px; height: 8px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px rgba(255, 255, 255, .22); }
 .hero__side { display: flex; align-items: center; gap: 20px 32px; flex-wrap: wrap; }
-.hero .display { font-size: clamp(40px, 5.4vw, 84px); } .hero .display .line { display: block; } /* three lines since 2026-12-03 ("Not another CRM. ..."): a size that stays clear of the cards */
+.hero .display { font-size: clamp(36px, 5.4vw, 84px); } .hero .display .line { display: block; } /* three lines since 2026-12-03 ("Not another CRM. ..."): a size that stays clear of the cards */
 .hero__sub { font-size: clamp(17px, 1.35vw, 20px); line-height: 1.4; max-width: 27ch; }
 .hero__caption { position: absolute; left: var(--pad); bottom: 14px; font-size: 12px; color: rgba(255, 255, 255, .72); }
 .hero__actions { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
@@ -796,6 +796,18 @@ input, textarea { caret-color: var(--red); }
 .instead__sum s { font-size: 17px; }
 .instead__sum b { font: 400 22px/1 var(--serif); letter-spacing: -.01em; color: #fff; }
 .total__instead { margin-top: 4px; font-size: 14px; color: var(--text-soft); }
+.slot-pick { display: grid; gap: 10px; }
+.slot-pick[hidden], .times-field[hidden] { display: none; }
+.slot-pick__h { font: 500 14px/1.3 var(--sans); color: var(--ink); }
+.slot-pick__h i { font-style: normal; font-weight: 400; color: var(--ink-soft); }
+.slot-days { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+.slot-times { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
+.slot-day, .slot-time { padding: 11px 12px; border: 1px solid var(--line-ink); border-radius: 2px; background: var(--paper); color: var(--ink); font: 500 14px/1 var(--sans); white-space: nowrap; cursor: pointer; font-feature-settings: "tnum"; }
+.slot-day:hover, .slot-time:hover { border-color: var(--blue); }
+.slot-day[aria-pressed="true"], .slot-time[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+.slot-none { justify-self: start; padding: 2px 0; border: 0; background: none; color: var(--ink-soft); font: 400 14px/1.3 var(--sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.ea-done__cal { justify-self: start; margin-top: 4px; color: var(--blue); font: 500 16px/1.4 var(--sans); text-decoration: underline; text-underline-offset: 3px; }
+.ea-done p a { color: var(--blue); }
 .instead__with { margin-top: 10px; font-size: 13.5px; color: var(--text-soft); }
 
 /* make it yours */
