@@ -588,26 +588,34 @@ if (form) {
     const first = data.contact.name.split(/\s+/)[0];
     if (form.dataset.mode === 'intake') {
       button.disabled = true; button.textContent = 'Sending';
+      // Only the sending is inside the try: once the inbox has kept the request, nothing on this page may open the email
+      // as well (a second request) or say the inbox did not answer (independent review, 2026-12-03).
+      let res, got;
       try {
-        const res = await fetch(form.dataset.intake, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
-        const got = await res.json().catch(() => ({}));
-        // a request the inbox refuses for what is in it is said plainly, so the visitor can put it right and send again
-        if (res.status === 400 && got.error) { button.disabled = false; button.textContent = label; say(got.error); return; }
-        // the time went to someone else a moment ago: the free times as they are now, and nothing was kept
-        if (res.status === 409) { button.disabled = false; button.textContent = label; slots = Array.isArray(got.slots) ? got.slots : []; chosen = ''; drawSlots(); say(got.error || 'That time was just taken. Please pick another.'); return; }
-        if (res.status !== 201 || !got.ok) throw new Error(got.error || 'It did not go through.');
-        if (got.call) {
-          const link = /^https:\/\//.test(got.call.link || '') ? got.call.link : '';
-          const join = document.createElement('p');
-          if (link) { join.append('Join here at that time: '); const a = document.createElement('a'); a.href = link; a.textContent = link.replace(/^https:\/\//, ''); a.rel = 'noopener'; join.append(a); } else join.textContent = 'We email you the link to join.';
-          return done(`Thank you${first ? `, ${first}` : ''}. Your call is booked.`, `${longName.format(new Date(got.call.start))}, your time, for ${got.call.minutes} minutes. Your reference is ${got.ref}.`, [join, calendarLink(got.call.start, got.call.minutes, link)]);
-        }
-        return done(`Thank you${first ? `, ${first}` : ''}. Your demo is requested.`, `Your reference is ${got.ref}. We email you within two working days with a time that suits you.`);
+        res = await fetch(form.dataset.intake, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
+        got = await res.json().catch(() => ({}));
+        if (!got || typeof got !== 'object') got = {};
+        if (![201, 400, 409].includes(res.status) || (res.status === 201 && !got.ok)) throw new Error(got.error || 'It did not go through.');
       } catch {
         button.disabled = false; button.textContent = label;
         byMail();
         return say(`Our inbox did not answer, so your email opened with the request in it. Press send there. If nothing opened, write to ${form.dataset.mail}.`);
       }
+      // a request the inbox refuses for what is in it is said plainly, so the visitor can put it right and send again
+      if (res.status === 400) { button.disabled = false; button.textContent = label; say(got.error || 'Please check the form and send it again.'); return; }
+      // the time went to someone else a moment ago: the free times as they are now, and nothing was kept
+      if (res.status === 409) { button.disabled = false; button.textContent = label; slots = Array.isArray(got.slots) ? got.slots.filter((t) => typeof t === 'string') : []; chosen = ''; drawSlots(); say(got.error || 'That time was just taken. Please pick another.'); return; }
+      const ref = typeof got.ref === 'string' ? got.ref : '';
+      const start = got.call && typeof got.call.start === 'string' ? Date.parse(got.call.start) : NaN;
+      if (Number.isFinite(start)) {
+        const minutes = Number.isInteger(got.call.minutes) ? got.call.minutes : 30;
+        const link = typeof got.call.link === 'string' && /^https:\/\//.test(got.call.link) ? got.call.link : '';
+        const join = document.createElement('p');
+        if (link) { join.append('Join here at that time: '); const a = document.createElement('a'); a.href = link; a.textContent = link.replace(/^https:\/\//, ''); a.rel = 'noopener'; join.append(a); } else join.textContent = 'We email you the link to join.';
+        let cal = null; try { cal = calendarLink(got.call.start, minutes, link); } catch { /* the booking stands without the calendar file */ }
+        return done(`Thank you${first ? `, ${first}` : ''}. Your call is booked.`, `${longName.format(new Date(start))}, your time, for ${minutes} minutes.${ref ? ` Your reference is ${ref}.` : ''}`, cal ? [join, cal] : [join]);
+      }
+      return done(`Thank you${first ? `, ${first}` : ''}. Your demo is requested.`, `${ref ? `Your reference is ${ref}. ` : ''}We email you within two working days with a time that suits you.`);
     }
     if (form.dataset.mode === 'mail') { byMail(); if (note) note.hidden = false; return; }
     if (note) note.hidden = false;
