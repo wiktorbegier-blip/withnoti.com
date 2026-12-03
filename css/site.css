@@ -596,8 +596,8 @@ body:not(.page-index) .site-head { position: relative; }
   .pc-run { left: 27cqw; }
   .pc-call { left: 29.5cqw; top: 41.5cqw; }
   .pc-prop { left: 54cqw; top: 43.5cqw; }
-  .hero { min-height: max(100svh, 860px); }
-  .hero__caption { position: static; padding: 0 var(--pad) 14px; }
+  .hero { min-height: max(100svh, 920px); } /* room for the caption, now under the text */
+  .hero__caption { position: static; order: 1; padding: 0 var(--pad) 14px; } /* under the hero's text on a phone, where the cards no longer cover it */
   .preview { position: static; order: -1; }
   .truths__list { grid-template-columns: minmax(0, 1fr); }
   .truths__list li { border-left: 0; border-top: 1px solid rgba(255, 255, 255, .28); padding-inline: 0; padding-block: 28px; }
