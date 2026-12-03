@@ -1,43 +1,440 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
-  <title>NōTI</title>
-  <meta name="description" content="Videos made with AI, in code.">
-  
-  <link rel="canonical" href="https://withnoti.com/">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="NōTI">
-  <meta property="og:title" content="NōTI">
-  <meta property="og:description" content="Videos made with AI, in code.">
-  <meta property="og:url" content="https://withnoti.com/">
-  <meta property="og:image" content="https://withnoti.com/assets/before-after.jpg">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f0883e'/%3E%3Ctext x='16' y='23' font-family='Arial,sans-serif' font-size='20' font-weight='700' text-anchor='middle' fill='%231c1007'%3EN%3C/text%3E%3C/svg%3E">
-  <link rel="preload" href="/assets/fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NōTI: from first call to paid kickoff</title>
+<meta name="description" content="NōTI is the operating system for agencies and studios with high-value clients. One system takes a client from the first meeting to a signed proposal, a paid deposit and a project that has already started.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#2A3EF4">
+<link rel="preload" href="./fonts-trial/SeasonMix-TRIAL-Regular.otf" as="font" type="font/otf" crossorigin>
+<style>
+@font-face { font-family: "Season Mix"; src: url("./fonts-trial/SeasonMix-TRIAL-Light.otf") format("opentype"); font-weight: 300; font-style: normal; font-display: swap; }
+@font-face { font-family: "Season Mix"; src: url("./fonts-trial/SeasonMix-TRIAL-Regular.otf") format("opentype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Season Mix"; src: url("./fonts-trial/SeasonMix-TRIAL-Medium.otf") format("opentype"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Skandia"; src: url("./fonts-trial/SkandiaTrialSN-Light.otf") format("opentype"); font-weight: 300; font-style: normal; font-display: swap; }
+@font-face { font-family: "Skandia"; src: url("./fonts-trial/SkandiaTrialSN-Book.otf") format("opentype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Skandia"; src: url("./fonts-trial/SkandiaTrialSN-Medium.otf") format("opentype"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Skandia"; src: url("./fonts-trial/SkandiaTrialSN-Bold.otf") format("opentype"); font-weight: 700; font-style: normal; font-display: swap; }
+</style>
+<link rel="stylesheet" href="./css/site.css">
 </head>
-<body>
-  
-  <header class="top">
-    <a class="wordmark" href="/" aria-label="NōTI, home">NōTI</a>
-  </header>
-  <main>
-    <section class="sheet">
-      <p class="kicker">NōTI</p>
-      <h1>Videos made with AI, in code.</h1>
-      <div class="doc">
-        <p>We make short films with Claude Code and show how. One pass of our process is free.</p>
-      </div>
-      <p><a class="button" href="/skill/">Get the free skill</a></p>
-    </section>
+<body class="page-index">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+  <div class="wrap site-head__row">
+    <a class="logo" href="./" aria-label="NōTI, home"></a>
+    <nav class="site-nav" id="site-nav" aria-label="Main">
+      <a href="./#demo">Demo</a>
+      <a href="./#configure">Build your plan</a>
+      <a href="./#custom">Custom builds</a>
+      <a href="./#films">Films</a>
+    </nav>
+    <a class="btn btn--small site-head__cta" href="./#early-access">Get early access</a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+  </div>
+</header>
 
-  </main>
-  <footer class="foot">
-    <span>© 2026 NōTI</span>
-    <a href="/privacy/">Privacy notice</a>
-    <a href="mailto:contact@withnoti.com">contact@withnoti.com</a>
-  </footer>
+<main id="main">
+<section class="hero">
+  <div class="cluster" aria-hidden="true">
+    <div class="cluster__plane">
+      <div class="pc pc-ghost pc-ghost--cal" style="--i:1"><p class="pc-k">Calendar</p><div class="g-cal"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      <div class="pc pc-ghost pc-ghost--inv" style="--i:2"><p class="pc-k">Invoices</p><div class="g-rows"><i></i><i></i><i></i><i></i></div></div>
+
+      <div class="pc pc-run" style="--i:1">
+        <p class="pc-run__name"><i class="live"></i>Run <span data-t="runno" data-idle="128">128</span><em>New client</em></p>
+        <ol><li data-node="1"><b class="av av-1"></b><div><strong>Notes</strong><span data-t="n1" data-idle="Listening">Listening</span></div></li><li data-node="2"><b class="av av-2"></b><div><strong>Proposals</strong><span data-t="n2" data-idle="Standing by">Standing by</span></div></li><li data-node="3" class="is-you"><b class="av av-h">You</b><div><strong>You</strong><span data-t="n3" data-idle="Nothing to approve">Nothing to approve</span></div></li><li data-node="4"><b class="av av-3"></b><div><strong>Follow-up</strong><span data-t="n4" data-idle="Standing by">Standing by</span></div></li><li data-node="5"><b class="av av-4"></b><div><strong>Billing</strong><span data-t="n5" data-idle="Standing by">Standing by</span></div></li><li data-node="6"><b class="av av-5"></b><div><strong>Onboarding</strong><span data-t="n6" data-idle="Standing by">Standing by</span></div></li></ol>
+      </div>
+
+      <div class="pc pc-app" style="--i:0">
+        <div class="pc-app__bar"><i></i><i></i><i></i><span class="pc-url">youragency.noti.app</span><span class="pc-search">Ask or search<kbd>K</kbd></span><em><b class="av av-h">You</b><b class="av av-1"></b><b class="av av-2"></b><b class="av av-4"></b>5 agents on</em></div>
+        <div class="pc-app__grid">
+          <div class="pc-side">
+            <p class="pc-ws"><b></b>Harbor Yard</p>
+            <ul><li>Today</li><li class="on">Pipeline<em>9</em></li><li>Proposals</li><li>Projects</li><li>Invoices</li><li>Time</li><li>Client portal</li><li>Reports</li></ul>
+          </div>
+          <div class="pc-main">
+            <div class="pc-top"><p class="pc-title">Pipeline</p><p class="pc-views"><span class="on">Board</span><span>List</span><span>Forecast</span></p><p class="pc-filter">This quarter</p></div>
+            <div class="pc-kpis">
+              <div class="pc-kpi"><p class="pc-k">Open pipeline</p><p class="pc-num"><span class="cur">$</span>64,200</p><svg class="spark" viewBox="0 0 120 30" preserveAspectRatio="none"><path class="area" d="M0 30 L0 22 C 14 21, 20 16, 32 17 S 52 11, 64 12 S 86 5, 98 6 S 112 2, 120 1 L120 30 Z"/><path class="line" d="M0 22 C 14 21, 20 16, 32 17 S 52 11, 64 12 S 86 5, 98 6 S 112 2, 120 1"/></svg></div>
+              <div class="pc-kpi" data-kpi="collected"><p class="pc-k">Collected</p><p class="pc-num"><span class="cur">$</span><span data-count="26920" data-from="21400">21,400</span></p><small data-t="delta" data-idle="4 invoices this month">4 invoices this month</small></div>
+              <div class="pc-kpi" data-kpi="wait"><p class="pc-k">Waiting on you</p><p class="pc-num" data-t="wait" data-idle="0">0</p><small>approvals</small></div>
+              <div class="pc-kpi" data-kpi="runs"><p class="pc-k">Agent runs</p><p class="pc-num" data-t="runs" data-idle="127">127</p><div class="pc-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+            </div>
+            <div class="pc-board">
+              <div class="pc-col"><p class="pc-col__h"><i></i>New<em>2</em></p><div class="pc-slot"></div><div class="pc-deal"><strong>Fernhill</strong><span>$9,800</span><b class="av av-h">You</b></div></div><div class="pc-col"><p class="pc-col__h"><i></i>Proposal<em>3</em></p><div class="pc-slot"></div><div class="pc-deal"><strong>Atlas Dental</strong><span>$12,600</span><b class="av av-2"></b></div><div class="pc-deal"><strong>Brightside</strong><span>$8,200</span><b class="av av-3"></b></div></div><div class="pc-col"><p class="pc-col__h"><i></i>Signed<em>1</em></p><div class="pc-slot"></div><div class="pc-deal"><strong>Kiln Studio</strong><span>$7,400</span><b class="av av-4"></b></div></div><div class="pc-col"><p class="pc-col__h"><i></i>Paid<em>2</em></p><div class="pc-slot"></div><div class="pc-deal"><strong>Marlow Legal</strong><span>$22,000</span><b class="av av-5"></b></div><div class="pc-deal"><strong>Pinecrest</strong><span>$4,300</span><b class="av av-5"></b></div></div><div class="pc-col"><p class="pc-col__h"><i></i>Kickoff<em>1</em></p><div class="pc-slot"></div><div class="pc-deal"><strong>Oda Bakery</strong><span>$6,100</span><b class="av av-h">You</b></div></div>
+              <div class="pc-deal pc-deal--hero"><strong>Northline</strong><span data-t="tag" data-idle="$18,400">$18,400</span><b class="av av-1" data-av></b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pc pc-card pc-call" style="--i:3">
+        <p class="pc-k"><i class="rec"></i><span data-t="call" data-idle="Incoming call">Incoming call</span><em data-t="clock" data-idle="00:00">00:00</em></p>
+        <div class="pc-who"><b class="av av-h">D</b><div><strong>Dana</strong><span>Northline Coffee</span></div><b class="av av-1"></b></div>
+        <div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <p class="pc-line"><b>Dana</b>We need the site live before the March launch.</p>
+        <p class="pc-line"><b>You</b>And the budget you had in mind?</p>
+        <p class="pc-chips"><span>Launch: March</span><span>Budget: $18k</span><span>3 goals</span></p>
+      </div>
+
+      <div class="pc pc-card pc-pay" style="--i:5"><p class="pc-k"><b class="av av-4"></b><span data-t="pay" data-idle="Deposit, due on signing">Deposit, due on signing</span></p><p class="pc-big"><span class="cur">$</span><span data-count="5520" data-from="0">0</span></p><p class="pc-s" data-t="receipt" data-idle="Invoice ready to send">Invoice ready to send</p></div>
+
+      <div class="pc pc-card pc-prop" style="--i:6">
+        <p class="pc-k"><b class="av av-2"></b><span data-t="trace" data-idle="Waiting for the call">Waiting for the call</span></p>
+        <p class="pc-prop__t">Proposal for Northline</p>
+        <div class="pc-doc"><i></i><i></i><i class="short"></i></div>
+        <div class="pc-opts"><p>Option A<b>$14,200</b></p><p class="pick">Option B<b>$18,400</b></p></div>
+        <div class="pc-gate"><p data-t="gate" data-idle="Draft">Draft</p><span class="pc-btn" data-t="btn" data-idle="Approve and send">Approve and send</span></div>
+        <svg class="pc-cursor" viewBox="0 0 24 24"><path d="M5 3l14 8-6 2-2 6z" fill="#0E0F28" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
+      </div>
+
+      <div class="pc pc-card pc-phone" style="--i:7">
+        <div class="pc-phone__screen">
+          <p class="pc-k">Harbor Yard</p>
+          <p class="pc-phone__t">Sign to start</p>
+          <svg viewBox="0 0 320 90"><path class="ink" pathLength="1" d="M8 62c18-30 34-44 44-40 12 5-14 52-2 54 14 2 30-58 46-56 12 2-10 44 2 48 10 3 22-22 34-22 10 0-2 20 8 22 12 2 26-30 40-30 12 0 0 26 12 28 16 2 30-18 56-22 20-3 42 2 64 0" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
+          <p class="pc-phone__btn" data-t="sign" data-idle="Waiting for the proposal">Waiting for the proposal</p>
+          <p class="pc-phone__pay"><span>Deposit<b>$5,520</b></span><em data-t="due" data-idle="Due">Due</em></p>
+        </div>
+      </div>
+
+      <div class="pc pc-toast"><b class="av av-5"></b><div><strong>Kickoff booked</strong><span>Mon 10:00. Project, checklist and invite are out</span></div></div>
+
+      <div class="pc pc-ask"><p class="pc-ask__q"><b class="av av-0"></b><span data-type="What did we agree with Northline?"></span><i class="caret"></i></p><div class="pc-ask__a">A March launch, three goals and a budget near $18k. Option B is signed and the deposit is in.<p class="pc-ask__src"><span>Call, Tuesday</span><span>Proposal, option B</span><span>Invoice 0042</span></p></div></div>
+    </div>
+  </div>
+  <p class="hero__caption">A visualisation of the platform. Example data.</p>
+  <div class="wrap hero__foot">
+    <div>
+      <p class="status"><span class="status__dot" aria-hidden="true"></span>Early access is open</p>
+      <h1 class="display">From first call <br class="wide">to paid kickoff.</h1>
+    </div>
+    <div class="hero__side">
+      <p class="hero__sub">One system for agencies and studios. An assistant drafts. You decide.</p>
+      <div class="hero__actions">
+        <a class="btn btn--light" href="#early-access">Get early access</a>
+        <a class="link link--light" href="#configure">Build your plan</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="demo" id="demo">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 class="title">Watch one client go from call to kickoff.</h2>
+      <p class="section-head__sub">A live preview. Click around.</p>
+    </div>
+    <div class="demo__stage">
+    <figure class="sheet" aria-label="A live preview of NōTI. Example data.">
+      <div class="sheet__side">
+        <p class="sheet__brand">Harbor Yard</p>
+        <div class="tabs" role="tablist" aria-label="Screens">
+          <button role="tab" aria-selected="false" data-pane="today">Today</button>
+          <button role="tab" aria-selected="true" data-pane="pipeline">Pipeline</button>
+          <button role="tab" aria-selected="false" data-pane="proposal">Proposal</button>
+          <button role="tab" aria-selected="false" data-pane="portal">Client portal</button>
+        </div>
+        <p class="sheet__hint">Example data</p>
+      </div>
+
+      <div class="sheet__main">
+        <section class="pane" data-pane="today" hidden>
+          <header class="pane__head"><p class="pane__title">Today</p><p class="pane__meta">Thursday</p></header>
+          <div class="today">
+            <div>
+              <p class="today__label">Needs you</p>
+              <ul class="rows">
+                <li><p><strong>Proposal for Northline Coffee.</strong> Drafted. Read and send.</p><button class="tag tag--you" data-go="proposal">Review</button></li>
+                <li><p><strong>Kiln and Co. asked a question.</strong> In the portal, 20 minutes ago.</p><span class="tag">Reply</span></li>
+              </ul>
+            </div>
+            <div>
+              <p class="today__label">Done by itself</p>
+              <ul class="rows rows--quiet">
+                <li><p>Deposit received. Project opened.</p></li>
+                <li><p>Kickoff booked for Monday 10:00.</p></li>
+                <li><p>Reminder sent on an unpaid invoice.</p></li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="pane" data-pane="pipeline">
+          <header class="deal">
+            <div>
+              <p class="deal__crumb">Pipeline / Northline Coffee Roasters</p>
+              <p class="deal__name">Brand refresh and website</p>
+            </div>
+            <p class="deal__value"><span class="cur">$</span>18,400</p>
+          </header>
+          <ol class="stages" aria-label="Stages">
+            <li>Call</li><li>Proposal</li><li>Signed</li><li>Deposit paid</li><li>Kickoff</li>
+          </ol>
+          <ol class="journey">
+            <li><time>Tue 10:02</time><p><b class="av av-1" aria-hidden="true"></b><strong>Discovery call recorded.</strong> Notes written to the deal.</p></li>
+            <li><time>Tue 10:41</time><p><b class="av av-2" aria-hidden="true"></b><strong>Proposal drafted from your price list.</strong></p><span class="tag tag--you">You approved</span></li>
+            <li><time>Wed 09:15</time><p><b class="av av-3" aria-hidden="true"></b><strong>Sent.</strong> Opened twice.</p></li>
+            <li><time>Thu 16:20</time><p><b class="av av-4" aria-hidden="true"></b><strong>Signed. Deposit of $5,520 paid.</strong></p></li>
+            <li><time>Thu 16:20</time><p><b class="av av-5" aria-hidden="true"></b><strong>Project created.</strong> Kickoff booked for Monday 10:00.</p><span class="tag">By itself</span></li>
+          </ol>
+          <button class="replay" type="button">Play it again</button>
+        </section>
+
+        <section class="pane" data-pane="proposal" hidden>
+          <header class="pane__head"><p class="pane__title">Proposal for Northline Coffee</p><p class="pane__meta">Drafted from Tuesday's call</p></header>
+          <div class="options">
+            <div class="option"><p>Option A</p><b><span class="cur">$</span>14,200</b><span>Brand refresh</span><i></i><i></i><i class="short"></i></div>
+            <div class="option is-picked"><p>Option B</p><b><span class="cur">$</span>18,400</b><span>Brand refresh and website</span><i></i><i></i><i></i><i class="short"></i></div>
+          </div>
+          <div class="pane__foot"><button class="btn btn--small" type="button" data-send>Approve and send</button><p class="pane__state" hidden>Sent to Dana Whitfield. You will see when it is opened.</p></div>
+        </section>
+
+        <section class="pane" data-pane="portal" hidden>
+          <div class="portal">
+            <p class="portal__brand">Harbor Yard</p>
+            <p class="portal__hello">Dana, your proposal is ready.</p>
+            <p class="portal__pick">Brand refresh and website<b><span class="cur">$</span>18,400</b></p>
+            <button class="btn btn--small" type="button" data-sign>Sign and pay the deposit</button>
+            <ul class="portal__done" hidden>
+              <li>Signed</li>
+              <li>Deposit of $5,520 paid</li>
+              <li>Kickoff: Monday 10:00</li>
+            </ul>
+            <p class="portal__note">What your client sees. No login.</p>
+          </div>
+        </section>
+      </div>
+      <figcaption>A preview with invented names and figures.</figcaption>
+    </figure>
+    </div>
+  </div>
+</section>
+
+<section class="config" id="configure">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 class="title">Build your <span class="wm">NōTI</span>.</h2>
+      <p class="section-head__sub">Start with the core. Switch on an add-on and watch your system change.</p>
+    </div>
+
+    <div class="config__grid">
+      <div class="menu">
+        <div class="menu__core">
+          <p class="menu__label">Start here</p>
+          <div class="menu__corehead">
+            <p class="menu__corename">The core</p>
+            <p class="menu__coreprice"><span class="cur">$</span>399<small>a month</small></p>
+          </div>
+          <p class="menu__corenote">Up to 15 people, so under $27 each. Your clients are free.</p>
+          <p class="menu__replaces">Replaces your CRM, proposal tool, e-signature, client portal, scheduler and invoicing.</p>
+          <ul class="chips">
+            <li>Pipeline</li><li>Booking</li><li>Notes to proposal</li><li>Proposals and signature</li><li>Invoices and retainers</li><li>Onboarding on yes</li><li>Client portal</li><li>Projects</li><li>Reports</li><li>Connections</li>
+          </ul>
+        </div>
+
+        <fieldset class="group">
+          <legend>Protect your margin</legend>
+          <label class="opt"><input type="checkbox" data-key="co" data-price="79" data-name="Change orders"><span class="switch" aria-hidden="true"></span><span class="opt__text"><b>Change orders</b><i>Extra requests get priced, signed and paid.</i></span><span class="opt__price">+$79</span></label>
+          <label class="opt"><input type="checkbox" data-key="time" data-price="49" data-name="Time and profit"><span class="switch" aria-hidden="true"></span><span class="opt__text"><b>Time and profit</b><i>Profit per client, live.</i></span><span class="opt__price">+$49</span></label>
+          <label class="opt"><input type="checkbox" data-key="cap" data-price="49" data-name="Capacity"><span class="switch" aria-hidden="true"></span><span class="opt__text"><b>Capacity</b><i>Who is free next month.</i></span><span class="opt__price">+$49</span></label>
+        </fieldset>
+        <fieldset class="group">
+          <legend>Impress your clients</legend>
+          <label class="opt"><input type="checkbox" data-key="proof" data-price="79" data-name="Proofing"><span class="switch" aria-hidden="true"></span><span class="opt__text"><b>Proofing</b><i>Clients comment and approve on the work.</i></span><span class="opt__price">+$79</span></label>
+          <label class="opt"><input type="checkbox" data-key="white" data-price="49" data-name="White label"><span class="switch" aria-hidden="true"></span><span class="opt__text"><b>White label</b><i>Your domain. Our name gone.</i></span><span class="opt__price">+$49</span></label>
+          <label class="opt"><input type="checkbox" data-key="reviews" data-price="49" data-name="Reviews and referrals"><span class="switch" aria-hidden="true"></span><span class="opt__text"><b>Reviews and referrals</b><i>Asked for after every project.</i></span><span class="opt__price">+$49</span></label>
+        </fieldset>
+        <fieldset class="group">
+          <legend>Hand work to AI</legend>
+          <label class="opt"><input type="checkbox" data-key="lead" data-price="99" data-name="AI lead response"><span class="switch" aria-hidden="true"></span><span class="opt__text"><b>AI lead response</b><i>Enquiries answered and calls booked.</i></span><span class="opt__price">+$99</span></label>
+          <label class="opt"><input type="checkbox" data-key="auto" data-price="49" data-name="Automations and API"><span class="switch" aria-hidden="true"></span><span class="opt__text"><b>Automations and API</b><i>Your own rules.</i></span><span class="opt__price">+$49</span></label>
+        </fieldset>
+        <fieldset class="group">
+          <legend>Stay close to us</legend>
+          <label class="opt"><input type="checkbox" data-key="support" data-price="149" data-name="Priority support"><span class="switch" aria-hidden="true"></span><span class="opt__text"><b>Priority support</b><i>A named contact.</i></span><span class="opt__price">+$149</span></label>
+        </fieldset>
+        <p class="bundle" id="bundle" aria-live="polite">Pick any three add-ons and take 10% off all of them.</p>
+      </div>
+
+      <div class="preview">
+        <div class="app" aria-label="A preview of your system. Example data." role="img">
+          <div class="app__bar">
+            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="url"><span id="url">youragency.noti.app</span></span>
+            <span class="app__support" data-show="support">Your contact: Maya</span>
+          </div>
+          <div class="app__body">
+            <nav class="app__nav" aria-hidden="true">
+              <p class="app__brand">Your agency</p>
+              <ul>
+                <li class="is-here">Today</li><li>Pipeline</li><li>Proposals</li><li>Projects</li><li>Clients</li><li>Money</li><li>Reports</li>
+                <li class="add" data-show="co">Change orders</li>
+                <li class="add" data-show="time">Time</li>
+                <li class="add" data-show="cap">Capacity</li>
+                <li class="add" data-show="proof">Proofing</li>
+                <li class="add" data-show="reviews">Reviews</li>
+                <li class="add" data-show="auto">Automations</li>
+              </ul>
+              <p class="app__badge" data-hide="white">Powered by <span class="wm">NōTI</span></p>
+            </nav>
+            <div class="app__main" aria-hidden="true">
+              <p class="app__title">Today</p>
+              <div class="widgets">
+                <div class="w"><p class="w__label">Needs you</p><p class="w__big">2</p><p class="w__sub">A proposal, a question</p></div>
+                <div class="w"><p class="w__label">Pipeline</p><p class="w__big"><span class="cur">$</span>64,200</p><p class="w__sub">5 open deals</p></div>
+                <div class="w"><p class="w__label">Unpaid</p><p class="w__big"><span class="cur">$</span>3,100</p><p class="w__sub">Reminder sent</p></div>
+
+                <div class="w w--add" data-show="co"><p class="w__label">Change orders</p><p class="w__big"><span class="cur">$</span>1,800</p><p class="w__sub">Signed and paid this month</p></div>
+                <div class="w w--add" data-show="time"><p class="w__label">Profit per client</p><div class="bars"><i style="height:44%"></i><i style="height:72%"></i><i style="height:58%"></i><i style="height:90%"></i><i style="height:36%"></i></div></div>
+                <div class="w w--add" data-show="cap"><p class="w__label">Next month</p><div class="cap"><p>Ana<i style="width:86%"></i></p><p>Jon<i style="width:52%"></i></p><p>Mia<i style="width:30%"></i></p></div></div>
+                <div class="w w--add" data-show="proof"><p class="w__label">Proofing</p><div class="proof"><span class="pin">1</span><span class="pin pin--b">2</span></div><p class="w__sub">Version 3 approved</p></div>
+                <div class="w w--add" data-show="lead"><p class="w__label">Lead response</p><p class="bubble">Answered in 40 seconds. Call booked.</p></div>
+                <div class="w w--add" data-show="reviews"><p class="w__label">Reviews</p><p class="w__big">4.9</p><p class="w__sub">2 referrals this quarter</p></div>
+                <div class="w w--add" data-show="auto"><p class="w__label">Automations</p><p class="w__big">3</p><p class="w__sub">Rules running</p></div>
+                <div class="w w--ghost"><p>Room for an add-on</p></div>
+                <div class="w w--ghost"><p>Room for an add-on</p></div>
+                <div class="w w--ghost"><p>Room for an add-on</p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="total">
+          <div class="billing" role="group" aria-label="Billing">
+            <button type="button" class="is-on" data-bill="month" aria-pressed="true">Monthly</button>
+            <button type="button" data-bill="year" aria-pressed="false">Yearly, 2 months free</button>
+          </div>
+          <div class="total__row">
+            <div>
+              <p class="total__sum" aria-live="polite"><span class="cur">$</span><span id="total">399</span><small>a month</small></p>
+              <p class="total__line" id="plan-line">The core</p>
+              <p class="total__save" id="save-line" hidden></p>
+            </div>
+            <a class="btn btn--light" href="#early-access" id="plan-cta">Continue with this plan</a>
+          </div>
+        </div>
+        <p class="fineprint">Example data in the preview. Prices are for early access.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="truths">
+  <div class="wrap">
+    <ul class="truths__list">
+      <li>AI drafts. You decide.</li>
+      <li>Clients are always free.</li>
+      <li>Your brand, not ours.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="studio">
+  <div class="wrap studio__grid">
+    <article class="work" id="custom">
+      <div class="work__media">
+        <div class="shot shot--wide insert insert--screen" style="aspect-ratio: 2200 / 1375"><p>Client screens, shown once the client agrees</p></div>
+        <div class="shot shot--phone insert insert--screen" style="aspect-ratio: 700 / 1400"><p>Client screens, shown once the client agrees</p></div>
+      </div>
+      <div class="work__text">
+        <h2 class="label"><span class="wm">NōTI</span> Custom</h2>
+        <p class="title">When the core is not enough, we build yours.</p>
+        <p class="work__note">In build: an operations platform for a branding agency in Virginia.</p>
+        <a class="link" href="mailto:contact@withnoti.com?subject=A%20custom%20build">Talk to us</a>
+      </div>
+    </article>
+    <article class="work work--dark" id="films">
+      <div class="work__media reel">
+        <div class="insert insert--large"><p>Film insert needed</p><span>Hero film still, 16:9</span></div>
+        <div class="insert"><p>Film insert needed</p><span>16:9</span></div>
+        <div class="insert"><p>Film insert needed</p><span>16:9</span></div>
+      </div>
+      <div class="work__text">
+        <h2 class="label label--light"><span class="wm">NōTI</span> Films</h2>
+        <p class="title">Launch films and product demos, finished like cinema.</p>
+        <a class="link link--light" href="mailto:contact@withnoti.com?subject=A%20film">Talk to us</a>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="faq">
+  <div class="wrap faq__grid">
+    <h2 class="title">Questions</h2>
+    <div class="faq__list">
+      <details>
+        <summary><span>Can I use <span class="wm">NōTI</span> today?</span></summary>
+        <p>Not yet. It is in development. Join the early-access list and we will show you the product on a call and tell you when your place opens.</p>
+      </details>
+      <details>
+        <summary><span>Who is it for?</span></summary>
+        <p>Agencies, studios and consultancies of two to fifteen people whose clients each bring in thousands.</p>
+      </details>
+      <details>
+        <summary><span>Do my clients need an account?</span></summary>
+        <p>No. A client gets one link for the proposal, files, approvals, messages and status. Clients are always free.</p>
+      </details>
+      <details>
+        <summary><span>Do I keep my accounting tool?</span></summary>
+        <p>Yes. Accounting, payroll, email and team chat stay where they are. <span class="wm">NōTI</span> syncs with them.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="close" id="early-access">
+  <div class="wrap close__grid">
+    <div>
+      <h2 class="display display--close">See it run your own client journey.</h2>
+      <p class="close__sub">A 30-minute call. We reply within two working days.</p>
+    </div>
+    <form class="ea-form" action="mailto:contact@withnoti.com?subject=Early%20access" method="post" enctype="text/plain" data-mode="mail" data-mail="contact@withnoti.com">
+      <p class="ea-form__plan" id="form-plan">Your plan: the core, $399 a month</p>
+      <input type="hidden" name="plan" id="plan-field" value="core">
+      <label>Work email<input type="email" name="email" autocomplete="email" required></label>
+      <label>Business name<input type="text" name="business" autocomplete="organization" required></label>
+      <label class="check"><input type="checkbox" name="consent" required><span>I agree that <span class="wm">NōTI</span> may contact me about early access. See the <a href="./privacy/">privacy notice</a>.</span></label>
+      <button class="btn" type="submit">Get early access</button>
+      <p class="ea-form__note" role="status" hidden>Your email opens with the request filled in. If nothing opens, write to <a href="mailto:contact@withnoti.com">contact@withnoti.com</a>.</p>
+    </form>
+    <div class="signature" aria-hidden="true"></div>
+  </div>
+</section>
+
+</main>
+<footer class="site-foot">
+  <div class="wrap site-foot__grid">
+    <div class="site-foot__brand">
+      <a class="logo logo--foot" href="./" aria-label="NōTI, home"></a>
+      <p>AI Systems</p>
+    </div>
+    <nav aria-label="Product">
+      <h2>Product</h2>
+      <a href="./#demo">Demo</a>
+      <a href="./#configure">Build your plan</a>
+      <a href="./#early-access">Early access</a>
+    </nav>
+    <nav aria-label="Studio">
+      <h2>Studio</h2>
+      <a href="./#custom">Custom builds</a>
+      <a href="./#films">Films</a>
+    </nav>
+    <nav aria-label="Contact">
+      <h2>Contact</h2>
+      <a href="mailto:contact@withnoti.com">contact@withnoti.com</a>
+      <a href="./privacy/">Privacy</a>
+    </nav>
+  </div>
+  <div class="wrap site-foot__legal">
+    <p>NōTI is a trading name.</p>
+    <p>© 2026 NōTI</p>
+    
+  </div>
+</footer>
+
+<script src="./js/site.js" defer></script>
 </body>
 </html>
