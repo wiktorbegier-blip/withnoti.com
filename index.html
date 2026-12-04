@@ -227,84 +227,175 @@
   <div class="wrap">
     <div class="section-head">
       <h2 class="title">Build your <span class="wm">NōTI</span>.</h2>
-      <p class="section-head__sub">Start with the core. Switch on an add-on and watch your system change.</p>
+      <p class="section-head__sub">Pick your trade, add what you need, and watch the app change as you choose.</p>
     </div>
 
     <div class="config__grid">
-      <div class="menu">
-        <fieldset class="industry">
-          <legend>What kind of business is it?</legend>
-          <div class="industry__picks">
-            <label><input type="radio" name="industry" value="agency"><span>Agency or studio</span></label>
-            <label><input type="radio" name="industry" value="consulting"><span>Consulting or coaching</span></label>
-            <label><input type="radio" name="industry" value="trades"><span>Trades and home services</span></label>
-            <label><input type="radio" name="industry" value="architecture"><span>Architecture and engineering</span></label>
-            <label><input type="radio" name="industry" value="events"><span>Events and hospitality</span></label>
-            <label><input type="radio" name="industry" value="other"><span>Something else</span></label>
+      <div class="steps">
+
+        <fieldset class="step step--trade">
+          <legend class="step__h"><span class="step__n" aria-hidden="true">1</span>Your trade</legend>
+          <div class="eds">
+            <label class="ed"><input type="radio" name="industry" value="agency"><span class="ed__who">Agencies and studios</span></label>
+            <label class="ed"><input type="radio" name="industry" value="architecture"><span class="ed__who">Architects and engineers</span></label>
+            <label class="ed"><input type="radio" name="industry" value="consulting"><span class="ed__who">Online mentors and coaches</span></label>
+            <label class="ed"><input type="radio" name="industry" value="events"><span class="ed__who">Venues, caterers, planners</span></label>
+            <label class="ed"><input type="radio" name="industry" value="trades"><span class="ed__who">Trades and home services</span></label>
+            <label class="ed"><input type="radio" name="industry" value="detailing"><span class="ed__who">Car detailing studios</span></label>
+            <label class="ed ed--wide"><input type="radio" name="industry" value="other"><span class="ed__who">Any other business</span></label>
           </div>
-          <p class="industry__note" id="industry-note" aria-live="polite">Pick one. We switch on what businesses like yours most likely need, and set up the preview for you. Every add-on stays on the list below.</p>
+          <p class="step__note" id="industry-note" aria-live="polite">Each trade gets its own edition: the whole platform shaped for it, with its words, its records and the numbers on your first screen.</p>
+          <div class="set" id="ed-set" hidden>
+            <div class="set__text">
+              <p class="set__h"><span id="set-name">The Studio set</span><span class="set__price" id="set-price"></span></p>
+              <p class="set__items" id="set-items"></p>
+            </div>
+            <button type="button" class="set__btn" id="set-btn" aria-pressed="false">Add the set</button>
+          </div>
         </fieldset>
 
-        <div class="menu__core">
-          <p class="menu__label">Start here</p>
-          <div class="menu__corehead">
-            <p class="menu__corename">The core</p>
-            <p class="menu__coreprice"><span class="cur">$</span>399<small>a month</small></p>
-          </div>
-          <p class="menu__corenote">Up to 15 people, so under $27 each. Your clients are free.</p>
-          <div class="instead">
-            <p class="instead__h">It replaces these, bought separately for a team of 10:</p>
-            <ul class="instead__list">
-              <li><span>HubSpot</span><s>$200</s></li><li><span>DocuSign</span><s>$300</s></li><li><span>Calendly</span><s>$100</s></li><li><span>Asana</span><s>$135</s></li>
+        <div class="step step--core">
+          <h3 class="step__h"><span class="step__n" aria-hidden="true">2</span>The core<span class="step__tag">In every plan</span></h3>
+          <div class="core">
+            <div class="core__head">
+              <p class="core__price"><span class="cur">$</span>399<small>a month</small></p>
+              <p class="core__note"><b>Under $27 a person.</b>Up to 15 people. Your clients are free.</p>
+            </div>
+            <div class="core__instead">
+              <p class="core__h">Instead of these, for a team of 10</p>
+              <ul class="core__tools">
+                <li>HubSpot<s>$200</s></li><li>DocuSign<s>$300</s></li><li>Calendly<s>$100</s></li><li>Asana<s>$135</s></li><li>Harvest<s>$110</s></li>
+              </ul>
+              <p class="core__sum"><s>$845 a month</s><b>$399 in <span class="wm">NōTI</span></b></p>
+              <details class="core__src">
+                <summary>Sources</summary>
+                <p>Each company&rsquo;s list price a month for a team of 10, in US dollars, read on its pricing page on 2026-12-03. Per-person plans times ten (HubSpot Starter, DocuSign Standard, Calendly Standard, Asana Starter, Harvest, Frame.io Team); Intercom Fin at 300 answered enquiries. DocuSign and Calendly are yearly plans. Only tools whose job <span class="wm">NōTI</span> does are counted; the ones it works with are not. Names belong to their owners.</p>
+              </details>
+            </div>
+            <ul class="core__parts" id="core-parts" aria-label="In the core">
+              <li>Pipeline</li><li>Proposals and signature</li><li>Invoices and retainers</li><li>Client portal</li><li>Projects</li><li><span><span class="wm">Ōto</span>, your assistant</span></li>
+              <li class="is-extra">Booking</li><li class="is-extra">Notes to proposal</li><li class="is-extra">Change orders</li><li class="is-extra">Onboarding on yes</li><li class="is-extra">Time and profit</li><li class="is-extra">Reports</li><li class="is-extra">Connections</li>
+              <li class="core__more"><button type="button" id="core-more">and 7 more</button></li>
             </ul>
-            <p class="instead__sum"><span>Together <s>$735 a month</s></span><b>In <span class="wm">NōTI</span>: $399</b></p>
-            <p class="instead__with">Your accounting stays: <span class="wm">NōTI</span> works with QuickBooks, Xero, Stripe and Zapier.</p>
+            <p class="core__with">Your accounting stays: <span class="wm">NōTI</span> works with QuickBooks, Xero and Stripe.</p>
           </div>
-          <ul class="chips">
-            <li>Pipeline</li><li>Booking</li><li>Notes to proposal</li><li>Proposals and signature</li><li>Invoices and retainers</li><li>Onboarding on yes</li><li>Client portal</li><li>Projects</li><li>Reports</li><li>Connections</li>
-          </ul>
         </div>
 
-        <fieldset class="group group--mine">
-          <legend>Make it yours</legend>
-          <label class="opt opt--once"><input type="checkbox" data-key="brand" data-price="0" data-once="99" data-name="Custom brand"><span class="switch" aria-hidden="true"></span><span class="opt__text"><b>Custom brand</b><i>Your logo, colours and typeface on the platform, the client portal, proposals and emails. Fill in a short brand form and we set it up. Switch it on to see an example.</i></span><span class="opt__price">$99<small>once</small></span></label>
-          <label class="opt opt--once"><input type="checkbox" data-key="film" data-price="0" data-once="199" data-name="Onboarding film"><span class="switch" aria-hidden="true"></span><span class="opt__text"><b>Onboarding film</b><i>A short film in your brand that welcomes every new client and shows how you work. It plays in their portal.</i></span><span class="opt__price">$199<small>once</small></span></label>
-          <button type="button" class="watch" data-watch><span class="watch__play" aria-hidden="true"></span>Watch an example film<span class="watch__len">0:24</span></button>
-          <label class="opt"><input type="checkbox" data-key="white" data-price="49" data-name="White label"><span class="switch" aria-hidden="true"></span><span class="opt__text"><b>White label</b><i>Your domain. Our name gone.</i></span><span class="opt__price">+$49</span></label>
-        </fieldset>
+        <div class="step step--adds">
+          <h3 class="step__h"><span class="step__n" aria-hidden="true">3</span>Add what you need</h3>
+          <p class="step__sub">Monthly. Three or more take 10% off all of them.</p>
 
-        <fieldset class="group">
-          <legend>Protect your margin</legend>
-          <label class="opt"><input type="checkbox" data-key="co" data-price="79" data-name="Change orders"><span class="switch" aria-hidden="true"></span><span class="opt__text"><b>Change orders</b><i>Extra requests get priced, signed and paid.</i></span><span class="opt__price">+$79</span></label>
-          <label class="opt"><input type="checkbox" data-key="time" data-instead="110" data-price="49" data-name="Time and profit"><span class="switch" aria-hidden="true"></span><span class="opt__text"><b>Time and profit</b><i>Profit per client, live.</i><small class="opt__rep">Instead of Harvest <s>$110 a month</s></small></span><span class="opt__price">+$49</span></label>
-          <label class="opt"><input type="checkbox" data-key="cap" data-price="49" data-name="Capacity"><span class="switch" aria-hidden="true"></span><span class="opt__text"><b>Capacity</b><i>Who is free next month.</i></span><span class="opt__price">+$49</span></label>
-        </fieldset>
-        <fieldset class="group">
-          <legend>Impress your clients</legend>
-          <label class="opt"><input type="checkbox" data-key="proof" data-instead="250" data-price="79" data-name="Proofing"><span class="switch" aria-hidden="true"></span><span class="opt__text"><b>Proofing</b><i>Clients comment and approve on the work.</i><small class="opt__rep">Instead of Frame.io <s>$250 a month</s></small></span><span class="opt__price">+$79</span></label>
-          <label class="opt"><input type="checkbox" data-key="flows" data-price="99" data-name="Client flows"><span class="switch" aria-hidden="true"></span><span class="opt__text"><b>Client flows</b><i>Guided steps for your client: files, forms, approvals, signatures.</i></span><span class="opt__price">+$99</span></label>
-          <label class="opt"><input type="checkbox" data-key="reviews" data-price="49" data-name="Reviews and referrals"><span class="switch" aria-hidden="true"></span><span class="opt__text"><b>Reviews and referrals</b><i>Asked for after every project.</i></span><span class="opt__price">+$49</span></label>
-        </fieldset>
-        <fieldset class="group">
-          <legend>Hand work to AI</legend>
-          <label class="opt"><input type="checkbox" data-key="lead" data-instead="297" data-price="99" data-name="AI lead response"><span class="switch" aria-hidden="true"></span><span class="opt__text"><b>AI lead response</b><i>Enquiries answered and calls booked.</i><small class="opt__rep">Instead of Intercom Fin <s>$297 a month</s></small></span><span class="opt__price">+$99</span></label>
-          <label class="opt"><input type="checkbox" data-key="auto" data-price="49" data-name="Automations and API"><span class="switch" aria-hidden="true"></span><span class="opt__text"><b>Automations and API</b><i>Your own rules.</i></span><span class="opt__price">+$49</span></label>
-        </fieldset>
-        <fieldset class="group">
-          <legend>Stay close to us</legend>
-          <label class="opt"><input type="checkbox" data-key="support" data-price="149" data-name="Priority support"><span class="switch" aria-hidden="true"></span><span class="opt__text"><b>Priority support</b><i>A named contact.</i></span><span class="opt__price">+$149</span></label>
-        </fieldset>
-        <fieldset class="group">
-          <legend>Something only you need</legend>
-          <label class="opt opt--quote"><input type="checkbox" data-key="custom" data-price="0" data-name="A custom feature" data-quoted><span class="switch" aria-hidden="true"></span><span class="opt__text"><b>A custom feature</b><i>Describe it. You get a fixed quote before anything is built.</i></span><span class="opt__price">Quoted</span></label>
+          <fieldset class="shelf">
+            <legend class="shelf__h">Hand work to AI</legend>
+            <div class="adds">
+              <label class="add"><input type="checkbox" data-key="lead" data-instead="297" data-price="99" data-name="Front Desk">
+                <span class="add__mini" aria-hidden="true"><span class="m__label">Front Desk</span><span class="m__bubble">Call booked for 10:00</span></span>
+                <span class="add__name">Front Desk</span><span class="add__price">$99</span>
+                <span class="add__desc">Answers enquiries day and night and books the call.</span>
+                <span class="add__rep">Instead of Intercom Fin <s>$297</s></span>
+                <span class="add__tick" aria-hidden="true"></span></label>
+              <label class="add"><input type="checkbox" data-key="offerfilm" data-price="149" data-name="Films">
+                <span class="add__mini" aria-hidden="true"><span class="m__label">Films</span><span class="m__big">1:12</span><span class="m__play"></span></span>
+                <span class="add__name">Films</span><span class="add__price">$149</span>
+                <span class="add__desc">Your offer as a short film in your brand, made from the proposal.</span>
+                <span class="add__tick" aria-hidden="true"></span></label>
+              <label class="add"><input type="checkbox" data-key="visuals" data-price="79" data-name="Visuals">
+                <span class="add__mini" aria-hidden="true"><span class="m__label">Visuals</span><span class="vis"><i></i><i></i><i></i></span></span>
+                <span class="add__name">Visuals</span><span class="add__price">$79</span>
+                <span class="add__desc">A photo or a sketch in, three concept images for the offer out.</span>
+                <span class="add__tick" aria-hidden="true"></span></label>
+              <label class="add"><input type="checkbox" data-key="forecast" data-price="79" data-name="Forecast">
+                <span class="add__mini" aria-hidden="true"><span class="m__label">Forecast</span><span class="m__big"><span class="cur">$</span>48,200</span><svg class="m__line" viewBox="0 0 80 14" preserveAspectRatio="none"><path d="M1 12l14-4 12 2 14-7 14 3 24-5"/></svg></span>
+                <span class="add__name">Forecast</span><span class="add__price">$79</span>
+                <span class="add__desc">Cash for the months ahead, and a warning before a job goes over budget.</span>
+                <span class="add__tick" aria-hidden="true"></span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="shelf">
+            <legend class="shelf__h">Protect your margin</legend>
+            <div class="adds">
+              <label class="add"><input type="checkbox" data-key="co" data-price="79" data-name="Scope watch">
+                <span class="add__mini" aria-hidden="true"><span class="m__label">Scope watch</span><span class="m__big"><span class="cur">$</span>1,350</span><span class="m__sub">3 extras found</span></span>
+                <span class="add__name">Scope watch</span><span class="add__price">$79</span>
+                <span class="add__desc">Spots extra work as it happens and drafts the change order for you to send.</span>
+                <span class="add__tick" aria-hidden="true"></span></label>
+              <label class="add"><input type="checkbox" data-key="cap" data-price="49" data-name="Capacity">
+                <span class="add__mini" aria-hidden="true"><span class="m__label">Next month</span><span class="m__bars"><i style="width:86%"></i><i style="width:52%"></i><i style="width:30%"></i></span></span>
+                <span class="add__name">Capacity</span><span class="add__price">$49</span>
+                <span class="add__desc">Who is free next month.</span>
+                <span class="add__tick" aria-hidden="true"></span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="shelf">
+            <legend class="shelf__h">Impress your clients</legend>
+            <div class="adds">
+              <label class="add"><input type="checkbox" data-key="flows" data-instead="250" data-price="129" data-name="Client flows">
+                <span class="add__mini" aria-hidden="true"><span class="m__label">Client flows</span><span class="m__pips"><i class="is-done"></i><i class="is-done"></i><i class="is-done"></i><i class="is-done"></i><i></i><i></i></span><span class="m__sub">Step 4 of 6</span></span>
+                <span class="add__name">Client flows</span><span class="add__price">$129</span>
+                <span class="add__desc">One guided journey for your client: forms, files, signatures, then review rounds until the work is approved.</span>
+                <span class="add__rep">Instead of Frame.io <s>$250</s></span>
+                <span class="add__tick" aria-hidden="true"></span></label>
+              <label class="add"><input type="checkbox" data-key="reviews" data-price="49" data-name="Reviews and referrals">
+                <span class="add__mini" aria-hidden="true"><span class="m__label">Reviews</span><span class="m__big">4.9</span><span class="m__sub">2 referrals</span></span>
+                <span class="add__name">Reviews and referrals</span><span class="add__price">$49</span>
+                <span class="add__desc">Asked for after every project.</span>
+                <span class="add__tick" aria-hidden="true"></span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="shelf">
+            <legend class="shelf__h">Extras</legend>
+            <div class="adds">
+              <label class="add"><input type="checkbox" data-key="white" data-price="49" data-name="White label">
+                <span class="add__mini" aria-hidden="true"><span class="m__label">Your address</span><span class="m__url">portal.you.com</span></span>
+                <span class="add__name">White label</span><span class="add__price">$49</span>
+                <span class="add__desc">Your domain. Our name gone.</span>
+                <span class="add__tick" aria-hidden="true"></span></label>
+              <label class="add"><input type="checkbox" data-key="support" data-price="149" data-name="Priority support">
+                <span class="add__mini" aria-hidden="true"><span class="m__label">Your contact</span><span class="m__who"><b>M</b>Maya</span></span>
+                <span class="add__name">Priority support</span><span class="add__price">$149</span>
+                <span class="add__desc">A named contact.</span>
+                <span class="add__tick" aria-hidden="true"></span></label>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="step step--once">
+          <h3 class="step__h"><span class="step__n" aria-hidden="true">4</span>Set-up, paid once</h3>
+          <p class="step__sub">Optional. Paid once, at the start.</p>
+          <div class="adds">
+            <label class="add add--once"><input type="checkbox" data-key="brand" data-price="0" data-once="99" data-name="Custom brand">
+              <span class="add__mini" aria-hidden="true"><span class="m__label">Your brand</span><span class="m__brand"><i></i>Aa</span></span>
+              <span class="add__name">Custom brand</span><span class="add__price">$99<small>once</small></span>
+              <span class="add__desc">Your logo, colours and typeface everywhere. Switch it on to see an example.</span>
+              <span class="add__tick" aria-hidden="true"></span></label>
+            <div class="add-wrap">
+              <label class="add add--once"><input type="checkbox" data-key="film" data-price="0" data-once="199" data-name="Onboarding film">
+                <span class="add__mini add__mini--img" aria-hidden="true"><img src="./films/onboarding-example.jpg" alt="" width="92" height="58" loading="lazy" decoding="async"><span class="m__play"></span></span>
+                <span class="add__name">Onboarding film</span><span class="add__price">$199<small>once</small></span>
+                <span class="add__desc">A short film in your brand that welcomes every new client.</span>
+                <span class="add__tick" aria-hidden="true"></span></label>
+              <button type="button" class="add__watch" data-watch><span class="watch__play" aria-hidden="true"></span>Watch an example<span class="watch__len">0:24</span></button>
+            </div>
+            <label class="add add--once"><input type="checkbox" data-key="training" data-price="0" data-once="390" data-name="Team training">
+              <span class="add__mini" aria-hidden="true"><span class="m__label">Team training</span><span class="m__big">2</span><span class="m__sub">live sessions</span></span>
+              <span class="add__name">Team training</span><span class="add__price">$390<small>once</small></span>
+              <span class="add__desc">Two live sessions for your whole team, recorded for new people.</span>
+              <span class="add__tick" aria-hidden="true"></span></label>
+            <label class="add add--once"><input type="checkbox" data-key="custom" data-price="0" data-name="A custom feature" data-quoted>
+              <span class="add__mini add__mini--yours" aria-hidden="true"><span class="m__label">Your feature</span><span class="m__big">+1</span></span>
+              <span class="add__name">A custom feature</span><span class="add__price add__price--quote">Quoted</span>
+              <span class="add__desc">Describe it. You get a fixed price before anything is built.</span>
+              <span class="add__tick" aria-hidden="true"></span></label>
+          </div>
           <div class="custom" data-show="custom">
             <label for="custom-text">What should it do?</label>
             <textarea id="custom-text" rows="3" maxlength="600" placeholder="For example: every approved change order lands in our accounting as a draft invoice."></textarea>
             <p>It travels with your plan. We answer with a fixed price.</p>
           </div>
-        </fieldset>
-        <p class="bundle" id="bundle" aria-live="polite">Pick any three add-ons and take 10% off all of them.</p>
-        <p class="rep-note">Bought separately: each company&rsquo;s list price a month for a team of 10, in US dollars, read on its pricing page on 2026-12-03. Per-person plans times ten (HubSpot Starter, DocuSign Standard, Calendly Standard, Asana Starter, Harvest, Frame.io Team); Intercom Fin at 300 answered enquiries. DocuSign and Calendly are yearly plans. Only tools whose job <span class="wm">NōTI</span> does are counted; the ones it works with are not. Names belong to their owners.</p>
+        </div>
       </div>
 
       <div class="preview">
@@ -320,15 +411,16 @@
               <p class="app__brand"><b class="app__logo">Y</b><span id="brand-name">Your agency</span></p>
               <ul>
                 <li class="is-here" data-base>Today</li><li data-base>Pipeline</li><li data-base>Proposals</li><li data-base>Projects</li><li data-base>Clients</li><li data-base>Money</li><li data-base>Reports</li>
-                <li class="add" data-show="co">Change orders</li>
-                <li class="add" data-show="time">Time</li>
-                <li class="add" data-show="cap">Capacity</li>
-                <li class="add" data-show="proof">Proofing</li>
-                <li class="add" data-show="flows">Client flows</li>
-                <li class="add" data-show="reviews">Reviews</li>
-                <li class="add" data-show="auto">Automations</li>
-                <li class="add" data-show="film">Welcome film</li>
-                <li class="add" data-show="custom">Your feature</li>
+                <li class="add-nav" data-show="lead">Front Desk</li>
+                <li class="add-nav" data-show="co">Scope watch</li>
+                <li class="add-nav" data-show="cap">Capacity</li>
+                <li class="add-nav" data-show="flows">Client flows</li>
+                <li class="add-nav" data-show="offerfilm">Films</li>
+                <li class="add-nav" data-show="visuals">Visuals</li>
+                <li class="add-nav" data-show="forecast">Forecast</li>
+                <li class="add-nav" data-show="reviews">Reviews</li>
+                <li class="add-nav" data-show="film">Welcome film</li>
+                <li class="add-nav" data-show="custom">Your feature</li>
               </ul>
               <p class="app__badge" data-hide="white">Powered by <span class="wm">NōTI</span></p>
             </nav>
@@ -339,14 +431,14 @@
                 <div class="w" data-base="1"><p class="w__label">Pipeline</p><p class="w__big"><span class="cur">$</span>64,200</p><p class="w__sub">5 open deals</p></div>
                 <div class="w" data-base="2"><p class="w__label">Unpaid</p><p class="w__big"><span class="cur">$</span>3,100</p><p class="w__sub">Reminder sent</p></div>
 
-                <div class="w w--add" data-show="co"><p class="w__label">Change orders</p><p class="w__big"><span class="cur">$</span>1,800</p><p class="w__sub">Signed and paid this month</p></div>
-                <div class="w w--add" data-show="time"><p class="w__label">Profit per client</p><div class="bars"><i style="height:44%"></i><i style="height:72%"></i><i style="height:58%"></i><i style="height:90%"></i><i style="height:36%"></i></div></div>
+                <div class="w w--add" data-show="co"><p class="w__label">Scope watch</p><p class="w__big"><span class="cur">$</span>1,350</p><p class="w__sub">3 extras found, change orders drafted</p></div>
                 <div class="w w--add" data-show="cap"><p class="w__label">Next month</p><div class="cap"><p>Ana<i style="width:86%"></i></p><p>Jon<i style="width:52%"></i></p><p>Mia<i style="width:30%"></i></p></div></div>
-                <div class="w w--add" data-show="proof"><p class="w__label">Proofing</p><div class="proof"><span class="pin">1</span><span class="pin pin--b">2</span></div><p class="w__sub">Version 3 approved</p></div>
-                <div class="w w--add" data-show="flows"><p class="w__label">Client flows</p><div class="flow"><i class="is-done"></i><i class="is-done"></i><i class="is-done"></i><i></i><i></i></div><p class="w__sub">Step 3 of 5. Waiting on logo files</p></div>
-                <div class="w w--add" data-show="lead"><p class="w__label">Lead response</p><p class="bubble">Answered in 40 seconds. Call booked.</p></div>
+                <div class="w w--add" data-show="flows"><p class="w__label">Client flows</p><div class="flow"><i class="is-done"></i><i class="is-done"></i><i class="is-done"></i><i class="is-done"></i><i></i><i></i></div><p class="w__sub">Step 4 of 6. Review round 2 open</p></div>
+                <div class="w w--add" data-show="lead"><p class="w__label">Front Desk</p><p class="bubble">Answered at 23:10. Call booked for 10:00.</p></div>
+                <div class="w w--add" data-show="offerfilm"><p class="w__label">Films</p><p class="w__big">1:12</p><p class="w__sub">Offer film watched twice</p></div>
+                <div class="w w--add" data-show="visuals"><p class="w__label">Visuals</p><div class="vis"><i></i><i></i><i></i></div><p class="w__sub">3 concepts added to the offer</p></div>
+                <div class="w w--add" data-show="forecast"><p class="w__label">Forecast</p><p class="w__big"><span class="cur">$</span>48,200</p><p class="w__sub">Cash in 60 days. 1 job heading over budget</p></div>
                 <div class="w w--add" data-show="reviews"><p class="w__label">Reviews</p><p class="w__big">4.9</p><p class="w__sub">2 referrals this quarter</p></div>
-                <div class="w w--add" data-show="auto"><p class="w__label">Automations</p><p class="w__big">3</p><p class="w__sub">Rules running</p></div>
                 <div class="w w--add w--film" data-show="film"><p class="w__label">Welcome film</p><div class="w__film"><video muted loop playsinline preload="none" data-src="./films/onboarding-example.mp4" poster="./films/onboarding-example.jpg"></video></div><p class="w__sub">Sent to 3 new clients</p></div>
                 <div class="w w--add w--yours" data-show="custom"><p class="w__label">Your feature</p><p class="w__big">+1</p><p class="w__sub">Built for you, quoted first</p></div>
                 <div class="w w--ghost"><p>Room for an add-on</p></div>
@@ -356,24 +448,45 @@
             </div>
           </div>
         </div>
+        <p class="fineprint">Example data.</p>
+      </div>
+    </div>
 
-        <div class="total">
-          <div class="billing" role="group" aria-label="Billing">
-            <button type="button" class="is-on" data-bill="month" aria-pressed="true">Monthly</button>
-            <button type="button" data-bill="year" aria-pressed="false">Yearly, 2 months free</button>
-          </div>
-          <div class="total__row">
-            <div>
-              <p class="total__sum" aria-live="polite"><span class="cur">$</span><span id="total">399</span><small>a month</small></p>
-              <p class="total__line" id="plan-line">The core</p>
-              <p class="total__once" id="once-line" hidden></p>
-              <p class="total__save" id="save-line" hidden></p>
-              <p class="total__instead" id="instead-line">The same tools bought separately: <s>$735 a month</s></p>
+    <div class="bar" id="plan-bar">
+      <div class="bar__plan">
+        <p class="bar__ed" id="bar-edition"><span class="wm">NōTI</span></p>
+        <div class="bar__row">
+          <p class="bar__line" id="plan-line">The core</p>
+          <details class="bar__more" id="bar-more">
+            <summary>Line by line</summary>
+            <div class="bar__panel">
+              <p class="receipt__ed" id="rc-edition"><span class="wm">NōTI</span></p>
+              <ul class="receipt__lines" id="rc-lines"><li><span>The core</span><b>$399</b></li></ul>
+              <div class="receipt__total"><span>A month</span><b id="rc-total">$399</b></div>
+              <ul class="receipt__lines receipt__lines--once" id="rc-once" hidden></ul>
+              <p class="receipt__due" id="rc-due"></p>
+              <p class="receipt__instead" id="instead-line">The same tools bought separately: <s>$845 a month</s></p>
+              <div class="billing billing--panel" role="group" aria-label="Billing">
+                <button type="button" class="is-on" data-bill="month" aria-pressed="true">Monthly</button>
+                <button type="button" data-bill="year" aria-pressed="false">Yearly, 2 months free<span class="billing__save"></span></button>
+              </div>
+              <p class="receipt__share"><button type="button" class="receipt__copy" id="plan-copy">Copy a link to this plan</button><span>to send to whoever decides with you</span></p>
+              <p class="receipt__fine">In US dollars, before tax. Prices are for early access.</p>
             </div>
-            <a class="btn btn--light" href="#early-access" id="plan-cta">Continue with this plan</a>
-          </div>
+          </details>
         </div>
-        <p class="fineprint">Example data in the preview. Prices are for early access.</p>
+      </div>
+      <div class="billing billing--bar" role="group" aria-label="Billing">
+        <button type="button" class="is-on" data-bill="month" aria-pressed="true">Monthly</button>
+        <button type="button" data-bill="year" aria-pressed="false">Yearly<span class="billing__save"></span></button>
+      </div>
+      <div class="bar__sum">
+        <p class="bar__total" aria-live="polite"><span class="cur">$</span><span id="total">399</span><small>a month</small></p>
+        <p class="bar__note"><span id="bundle">Three add-ons take 10% off all of them</span><span class="bar__once" id="once-line" hidden></span></p>
+      </div>
+      <div class="bar__ask">
+        <a class="btn btn--light bar__cta" href="#early-access" id="plan-cta">Book a free demo</a>
+        <p class="bar__trust">Free, 30 minutes, nothing to pay</p>
       </div>
     </div>
   </div>
@@ -420,7 +533,7 @@
       </details>
       <details>
         <summary><span>Who is it for?</span></summary>
-        <p>Agencies, studios and consultancies of two to fifteen people whose clients each bring in thousands.</p>
+        <p>Companies that run their client work on a stack of tools: proposals, contracts, scheduling, projects, time and invoices. Each trade has its own edition: agencies and studios, architects and engineers, online mentors and coaches, events, trades and car detailing studios. One price covers up to fifteen people.</p>
       </details>
       <details>
         <summary><span>Do my clients need an account?</span></summary>

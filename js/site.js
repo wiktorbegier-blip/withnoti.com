@@ -168,18 +168,27 @@ if (sheet) {
 }
 
 // ---- the configurator ----
+// Four steps on the left (trade, core, add-ons, one-off set-up), the app on the right that changes as the visitor
+// chooses, and a bar with the total, the plan line by line and the ask, riding at the bottom of the screen while the
+// configurator is on it (redesign of 2026-12-04, research/configurator-ux-2026-12-04/). Each add-on card carries a
+// small copy of the widget it adds; on a wide screen the widget flies from the card into the app.
 // The price list is in the page (data-price on each add-on, data-once on one-off work, data-instead on what the same
 // job costs bought from a known tool for a team of 10). Two rules live here, both a founders' decision: three or more
 // add-ons take BUNDLE_OFF off the add-ons, and a year paid up front costs YEAR_MONTHS months.
-const boxes = $$('.opt input[type="checkbox"]');
+const boxes = $$('.config input[type="checkbox"][data-key]');
 if (boxes.length) {
   const CORE = 399, BUNDLE_AT = 3, BUNDLE_OFF = 0.10, YEAR_MONTHS = 10;
-  const CORE_INSTEAD = 735; // HubSpot, DocuSign, Calendly and Asana for a team of 10 (the core card lists them). QuickBooks left on
+  // Picking a trade offers its set of add-ons as one click; it does not switch them on by itself. Wiktor asked on 2026-12-03
+  // for the switch-on; both research strands of 2026-12-04 (research/configurator-ux-2026-12-04/) found that a pre-loaded
+  // paid choice lowers buying from visitors not yet committed, while a set the buyer picks leads to richer plans.
+  // true brings his first version back.
+  const AUTO_ON = false;
+  const CORE_INSTEAD = 845; // HubSpot, DocuSign, Calendly, Asana and Harvest for a team of 10 (the core card lists them; Harvest
+  // since time and profit moved into the core, Wiktor's decision 8 of 2026-12-04). QuickBooks left on
   // 2026-12-03 on Wiktor's question ("isnt that an accounting software"): NōTI works with accounting, it does not replace it.
   const totalEl = $('#total');
-  const sumEl = $('.total__sum');
+  const sumEl = $('.bar__total');
   const line = $('#plan-line');
-  const save = $('#save-line');
   const bundle = $('#bundle');
   const url = $('#url');
   const formPlan = $('#form-plan');
@@ -188,29 +197,43 @@ if (boxes.length) {
   const bills = $$('.billing button');
   const onceLine = $('#once-line');
   const insteadLine = $('#instead-line');
+  const rcLines = $('#rc-lines'), rcOnce = $('#rc-once'), rcTotal = $('#rc-total'), rcTotalLabel = $('.receipt__total span');
+  const edNames = [$('#rc-edition'), $('#bar-edition')].filter(Boolean);
   const app = $('.app');
+  const rcDue = $('#rc-due'), yearSaves = $$('.billing__save');
+  const set = $('#ed-set'), setBtn = $('#set-btn'), setName = $('#set-name'), setItems = $('#set-items'), setPrice = $('#set-price');
   const usd = (v) => `$${v.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
   const box = (key) => boxes.find((b) => b.dataset.key === key);
 
-  // What a business of each kind uses most, and how its own system would read. A choice only sets things up:
-  // every add-on stays on the list, and the visitor can switch any of them on or off.
+  // Each kind of business is an edition: the whole platform shaped for one trade, with its own words, records and
+  // numbers on Today (docs/19, Wiktor's direction of 2026-12-04). Named in the buyer's own word (docs/16). The add-ons
+  // it suggests are only a start: every add-on stays on the list, and the visitor can switch any of them on or off.
   const INDUSTRIES = {
-    agency: { name: 'agencies and studios', who: 'Your agency', example: 'Ridgeway Studio', slug: 'youragency', addons: ['co', 'proof', 'time'],
-      nav: ['Today', 'Pipeline', 'Proposals', 'Projects', 'Clients', 'Money', 'Reports'],
-      w: [['Needs you', '2', 'A proposal, a question'], ['Pipeline', '$64,200', '5 open deals'], ['Unpaid', '$3,100', 'Reminder sent']] },
-    consulting: { name: 'consultants and coaches', who: 'Your practice', example: 'Ridgeway Partners', slug: 'yourpractice', addons: ['flows', 'lead', 'reviews'],
-      nav: ['Today', 'Enquiries', 'Proposals', 'Engagements', 'Clients', 'Money', 'Reports'],
-      w: [['Needs you', '2', 'A renewal, a question'], ['Calls booked', '6', 'This week'], ['Retainers', '$18,600', 'A month, recurring']] },
-    trades: { name: 'trades and home services', who: 'Your company', example: 'Ridgeway Builders', slug: 'yourcompany', addons: ['co', 'cap', 'lead', 'reviews'],
-      nav: ['Today', 'Enquiries', 'Quotes', 'Jobs', 'Schedule', 'Customers', 'Money'],
-      w: [['Needs you', '3', 'Two quotes, one extra'], ['Quotes out', '$41,800', '9 waiting for a yes'], ['Jobs this week', '12', 'Two crews']] },
-    architecture: { name: 'architects and engineers', who: 'Your practice', example: 'Ridgeway Architects', slug: 'yourpractice', addons: ['co', 'time', 'cap', 'proof'],
-      nav: ['Today', 'Leads', 'Fee proposals', 'Projects', 'Stages', 'Clients', 'Money'],
-      w: [['Needs you', '2', 'A fee proposal, a variation'], ['In proposal', '$96,500', '4 projects'], ['Invoiced', '$38,200', 'This month']] },
-    events: { name: 'events and hospitality', who: 'Your company', example: 'Ridgeway Events', slug: 'yourevents', addons: ['flows', 'co', 'lead'],
-      nav: ['Today', 'Enquiries', 'Proposals', 'Events', 'Suppliers', 'Clients', 'Money'],
-      w: [['Needs you', '4', 'Two menus, two contracts'], ['Coming up', '7', 'Events in 30 days'], ['Deposits due', '$12,400', 'Reminders sent']] },
-    other: { name: 'your business', who: 'Your business', example: 'Ridgeway & Co', slug: 'yourbusiness', addons: [],
+    agency: { edition: 'NōTI Studio', name: 'agencies and studios', who: 'Your agency', example: 'Ridgeway Studio', slug: 'youragency', addons: ['co', 'flows', 'offerfilm'],
+      made: 'jobs with their rounds counted, retainers month by month, and rights released when the final invoice is paid.',
+      nav: ['Today', 'Pipeline', 'Proposals', 'Jobs', 'Clients', 'Money', 'Reports'],
+      w: [['Over scope, unbilled', '$2,850', 'Extra rounds on 3 jobs'], ['Margin by client', '$94/h', 'Target $110/h'], ['Owed', '$12,400', '$3,100 overdue']] },
+    consulting: { edition: 'NōTI Practice', name: 'online mentors and coaches', who: 'Your programme', example: 'Ridgeway Mentoring', slug: 'yourprogramme', addons: ['lead', 'flows', 'reviews'],
+      made: 'applications qualified and booked onto sales calls, programmes paid in full or in parts, students onboarded and checked in on, renewals and testimonials in one place.',
+      nav: ['Today', 'Applications', 'Sales calls', 'Students', 'Programmes', 'Money', 'Reports'],
+      w: [['New applications', '23', '11 qualified'], ['Cash collected', '$38,500', 'This month'], ['Owed', '$22,000', '$2,400 overdue']] },
+    trades: { edition: 'NōTI Field', name: 'trades and home services', who: 'Your company', example: 'Ridgeway Builders', slug: 'yourcompany', addons: ['co', 'cap', 'lead', 'reviews'],
+      made: 'jobs at each site, payments by stage, and a job sheet on the phone that works without signal.',
+      nav: ['Today', 'Enquiries', 'Quotes', 'Jobs', 'Schedule', 'Sites', 'Money'],
+      w: [['To collect', '$18,900', '3 stages done, 1 extra'], ['Quotes waiting', '$41,800', '4 past their follow-up'], ['Booked ahead', '6 weeks', 'Two crews']] },
+    architecture: { edition: 'NōTI Elevation', name: 'architects and engineers', who: 'Your practice', example: 'Ridgeway Architects', slug: 'yourpractice', addons: ['co', 'forecast', 'visuals', 'cap'],
+      made: 'fees by work stage, a drawing register, and permit deadlines on the same page as the money.',
+      nav: ['Today', 'Enquiries', 'Fee proposals', 'Projects', 'Drawings', 'Clients', 'Money'],
+      w: [['Earned, not invoiced', '$22,600', 'Stage 3 at 60%'], ['Fee at risk', '$8,900', 'Hours ahead of progress'], ['Owed', '$38,200', '41 days on average']] },
+    events: { edition: 'NōTI Host', name: 'venues, caterers and planners', who: 'Your company', example: 'Ridgeway Events', slug: 'yourevents', addons: ['flows', 'co', 'lead'],
+      made: 'date holds that expire, guest counts with minimums, and event sheets for the kitchen, bar and floor.',
+      nav: ['Today', 'Enquiries', 'Holds', 'Events', 'Suppliers', 'Clients', 'Money'],
+      w: [['Enquiries waiting', '4', 'Median reply 22 min'], ['Booked, 12 months', '$412,000', '$96,000 on hold'], ['Due in 30 days', '$12,400', '$2,100 overdue']] },
+    detailing: { edition: 'NōTI Detailing', name: 'detailing studios', who: 'Your studio', example: 'Ridgeway Detail', slug: 'yourstudio', addons: ['co', 'lead', 'reviews'],
+      made: 'quotes by vehicle, check-in photos marked on the car, and the warranty and inspection dates that bring cars back.',
+      nav: ['Today', 'Enquiries', 'Quotes', 'Jobs', 'Bays', 'Cars', 'Money'],
+      w: [['Quotes to chase', '6', '$31,400 waiting'], ['Bays booked', '78%', 'Next 14 days'], ['Due back', '9', 'Inspections in 30 days']] },
+    other: { edition: 'NōTI Core', name: 'your business', who: 'Your business', example: 'Ridgeway & Co', slug: 'yourbusiness', addons: [],
       nav: ['Today', 'Pipeline', 'Proposals', 'Projects', 'Clients', 'Money', 'Reports'],
       w: [['Needs you', '2', 'A proposal, a question'], ['Pipeline', '$64,200', '5 open deals'], ['Unpaid', '$3,100', 'Reminder sent']] },
   };
@@ -222,16 +245,23 @@ if (boxes.length) {
 
   function count(to) {
     cancelAnimationFrame(raf);
-    if (calm || to === shown) { shown = to; totalEl.textContent = String(to); return; }
+    if (calm || to === shown) { shown = to; totalEl.textContent = to.toLocaleString('en-US'); return; }
     const from = shown; const start = performance.now(); const ms = 420;
     const step = (now) => {
       const k = Math.min(1, (now - start) / ms);
       shown = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3)));
-      totalEl.textContent = String(shown);
+      totalEl.textContent = shown.toLocaleString('en-US');
       if (k < 1) raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
     sumEl.classList.remove('is-bump'); void sumEl.offsetWidth; sumEl.classList.add('is-bump');
+  }
+
+  // "NōTI Studio" with the word mark in its own face
+  function editionName(el) {
+    const ed = industry ? INDUSTRIES[industry].edition : 'NōTI';
+    const mark = document.createElement('span'); mark.className = 'wm'; mark.textContent = 'NōTI';
+    el.replaceChildren(mark, document.createTextNode(ed.slice(4)));
   }
 
   // The preview: its name, address and opening screen follow the industry and the brand switch.
@@ -276,9 +306,19 @@ if (boxes.length) {
     if (on) { if (!v.src) v.src = v.dataset.src; if (!calm) v.play().catch(() => {}); } else v.pause();
   }
 
+  // One line of the itemised plan: a name and a figure (a saving is shown as a minus).
+  function row(name, figure, cls) {
+    const li = document.createElement('li');
+    if (cls) li.className = cls;
+    const n = document.createElement('span'); n.textContent = name;
+    const f = document.createElement('b'); f.textContent = figure;
+    li.append(n, f);
+    return li;
+  }
+
   function update(changed) {
     const on = boxes.filter((b) => b.checked);
-    // A custom feature is quoted by us, and one-off work (the brand design, the film) is paid once:
+    // A custom feature is quoted by us, and one-off work (the brand design, the film, the training) is paid once:
     // none of them has a monthly price, so none is counted as an add-on.
     const priced = on.filter((b) => !('quoted' in b.dataset) && !('once' in b.dataset));
     const quoted = on.some((b) => 'quoted' in b.dataset);
@@ -289,7 +329,6 @@ if (boxes.length) {
     const off = n >= BUNDLE_AT ? Math.round(addons * BUNDLE_OFF) : 0;
     const monthly = CORE + addons - off;
     const perMonth = yearly ? Math.round(monthly * YEAR_MONTHS / 12) : monthly;
-    const saved = (CORE + addons) - perMonth;
     const instead = CORE_INSTEAD + on.reduce((sum, b) => sum + Number(b.dataset.instead || 0), 0);
 
     if (changed) {
@@ -304,27 +343,69 @@ if (boxes.length) {
     // The empty places in the preview fill up as add-ons arrive.
     const filled = $$('.w--add.is-on').length;
     $$('.w--ghost').forEach((g, i) => g.classList.toggle('is-gone', i < filled));
+    app?.classList.toggle('is-full', filled >= 6);
 
-    line.textContent = (n === 0 ? 'The core' : `The core + ${n} add-on${n === 1 ? '' : 's'}`) + (quoted ? ' + a custom feature, quoted' : '') + (yearly ? `. $${monthly * YEAR_MONTHS} billed yearly` : '');
-    const onceText = onceSum ? `${once.map((b) => b.dataset.name.toLowerCase()).join(' and ')}, ${usd(onceSum)} once` : '';
-    if (onceLine) { onceLine.hidden = !onceSum; onceLine.textContent = onceSum ? `+ ${onceText}` : ''; }
-    if (insteadLine) { insteadLine.textContent = 'The same tools bought separately: '; const s = document.createElement('s'); s.textContent = `${usd(Math.round(instead))} a month`; insteadLine.append(s); }
-    save.hidden = saved <= 0;
-    if (saved > 0) save.textContent = `You save $${saved} a month`;
+    // the bar
+    edNames.forEach(editionName);
+    line.textContent = (n === 0 ? 'The core' : `The core + ${n} add-on${n === 1 ? '' : 's'}`) + (quoted ? ' + a custom feature' : '') + (yearly ? `, ${usd(monthly * YEAR_MONTHS)} a year` : '');
+    if (onceLine) { onceLine.hidden = !onceSum; onceLine.textContent = onceSum ? `+ ${usd(onceSum)} once` : ''; }
     const left = BUNDLE_AT - n;
     bundle.classList.toggle('is-won', left <= 0);
-    bundle.textContent = left <= 0 ? `10% off your add-ons: applied. You save $${off} a month.`
-      : left === 1 ? 'One more add-on takes 10% off all of them.'
-      : left === 2 ? 'Two more add-ons take 10% off all of them.'
-      : 'Pick any three add-ons and take 10% off all of them.';
+    bundle.textContent = left <= 0 ? `Add-ons 10% off: you save ${usd(off)} a month`
+      : left === 1 ? 'One more add-on: 10% off all'
+      : left === 2 ? 'Two more add-ons: 10% off all'
+      : 'Three add-ons: 10% off all';
 
+    // the plan, line by line
+    if (rcLines) {
+      const lines = [row('The core', usd(CORE))];
+      for (const b of priced) lines.push(row(b.dataset.name, usd(Number(b.dataset.price))));
+      if (off) lines.push(row(`${n} add-ons together: 10% off`, `−${usd(off)}`, 'is-save'));
+      if (yearly) lines.push(row('Paid yearly: 2 months free', `−${usd(monthly - perMonth)}`, 'is-save'));
+      rcLines.replaceChildren(...lines);
+      rcTotal.textContent = usd(perMonth);
+      rcTotalLabel.textContent = yearly ? `A month, billed ${usd(monthly * YEAR_MONTHS)} a year` : 'A month';
+      const onceRows = once.map((b) => row(b.dataset.name, `${usd(Number(b.dataset.once))} once`));
+      if (quoted) onceRows.push(row('A custom feature', 'Quoted'));
+      rcOnce.hidden = !onceRows.length;
+      rcOnce.replaceChildren(...onceRows);
+      const first = (yearly ? monthly * YEAR_MONTHS : monthly) + onceSum;
+      rcDue.textContent = `Due at the start: ${usd(first)} (the first ${yearly ? 'year' : 'month'}${onceSum ? ' and the set-up' : ''})${quoted ? ', the custom feature quoted apart' : ''}.`;
+    }
+    for (const y of yearSaves) y.textContent = `, save ${usd((CORE + addons - off) * (12 - YEAR_MONTHS))}`;
+    showSet();
+    if (insteadLine) { insteadLine.textContent = 'The same tools bought separately: '; const s = document.createElement('s'); s.textContent = `${usd(Math.round(instead))} a month`; insteadLine.append(s); }
+
+    const onceText = onceSum ? `${once.map((b) => b.dataset.name.toLowerCase()).join(' and ')}, ${usd(onceSum)} once` : '';
     const names = priced.map((b) => b.dataset.name);
-    const terms = yearly ? `$${monthly * YEAR_MONTHS} a year` : `$${monthly} a month`;
-    const forWhom = industry ? ` (${INDUSTRIES[industry].name})` : '';
-    if (formPlan) formPlan.textContent = (n === 0 ? `Your plan${forWhom}: the core. ${terms}` : `Your plan${forWhom}: the core + ${names.join(', ')}. ${terms}`) + (onceSum ? `. Plus ${onceText}` : '') + (quoted ? '. Plus a custom feature, quoted separately' : '');
+    const terms = yearly ? `${usd(monthly * YEAR_MONTHS)} a year` : `${usd(monthly)} a month`;
+    const ed = industry ? INDUSTRIES[industry].edition : 'NōTI';
+    if (formPlan) formPlan.textContent = (n === 0 ? `Your plan: ${ed}, the core. ${terms}` : `Your plan: ${ed}, the core + ${names.join(', ')}. ${terms}`) + (onceSum ? `. Plus ${onceText}` : '') + (quoted ? '. Plus a custom feature, quoted separately' : '');
     if (planField) planField.value = ['core', ...on.map((b) => b.dataset.key), yearly ? 'yearly' : 'monthly'].join(',');
     if (industryField) industryField.value = industry || '';
   }
+
+  // The trade's set: its suggested add-ons as one choice, with what they cost together (the 10% applies from three).
+  function showSet() {
+    const ind = INDUSTRIES[industry];
+    if (!set || !ind || !ind.addons.length) { if (set) set.hidden = true; return; }
+    const items = ind.addons.map(box).filter(Boolean);
+    const sum = items.reduce((t, b) => t + Number(b.dataset.price), 0);
+    const cut = items.length >= BUNDLE_AT ? Math.round(sum * BUNDLE_OFF) : 0;
+    const all = items.every((b) => b.checked);
+    set.hidden = false;
+    set.classList.toggle('is-on', all);
+    setName.textContent = `The ${ind.edition.replace('NōTI ', '')} set`;
+    setItems.textContent = items.map((b) => b.dataset.name).join(', ');
+    setPrice.textContent = `+${usd(sum - cut)} a month${cut ? ', 10% off included' : ''}`;
+    setBtn.textContent = all ? 'Added' : 'Add the set';
+    setBtn.setAttribute('aria-pressed', String(all));
+  }
+  if (setBtn) setBtn.addEventListener('click', () => {
+    const items = (INDUSTRIES[industry]?.addons || []).map(box).filter(Boolean);
+    const all = items.every((b) => b.checked);
+    for (const b of items) if (b.checked === all) { b.checked = !all; manual.add(b.dataset.key); update(b); }
+  });
 
   // Choosing an industry switches on its add-ons (and off those it switched on for an earlier choice), marks them,
   // and dresses the preview. What the visitor switched by hand stays as they left it.
@@ -335,26 +416,56 @@ if (boxes.length) {
     industry = key;
     for (const b of boxes) {
       const k = b.dataset.key, rec = ind.addons.includes(k);
-      b.closest('.opt')?.classList.toggle('is-rec', rec);
-      if (manual.has(k) || 'once' in b.dataset || 'quoted' in b.dataset) continue;
+      b.closest('.add')?.classList.toggle('is-rec', rec);
+      if (!AUTO_ON || manual.has(k) || 'once' in b.dataset || 'quoted' in b.dataset) continue;
       if (b.checked !== rec) { b.checked = rec; update(b); }
     }
     dress();
     if (app && !calm) { app.classList.remove('is-preset'); void app.offsetWidth; app.classList.add('is-preset'); }
     if (note) {
       const picked = ind.addons.map((k) => box(k)?.dataset.name).filter(Boolean);
-      note.textContent = picked.length
-        ? `Switched on for ${ind.name}: ${picked.join(', ')}. Switch any off, or add more below.`
-        : 'Start with the core and add what you need from the list below.';
+      // The edition's name is the moment: the visitor's kind of business becomes a product of its own.
+      const title = document.createElement('strong');
+      title.className = 'step__edition';
+      editionName(title);
+      // An edition is the whole platform shaped for one trade (docs/19); the add-ons it suggests come second.
+      note.replaceChildren(title, document.createTextNode(ind.made
+        ? ` Made for ${ind.name}: ${ind.made}${AUTO_ON && picked.length ? ` Switched on for you: ${picked.join(', ')}.` : ''}`
+        : ' The core, ready for any business. Add what you need below.'));
     }
     update(null);
   }
-  for (const r of $$('.industry input[name="industry"]')) r.addEventListener('change', () => pickIndustry(r.value));
+  for (const r of $$('.eds input[name="industry"]')) r.addEventListener('change', () => pickIndustry(r.value));
 
-  for (const b of boxes) b.addEventListener('change', () => { manual.add(b.dataset.key); update(b); });
+  // Ticking a card on a wide screen: its small widget flies into the app and becomes the real one (a view transition;
+  // without one, or for people who asked for less motion, the widget simply appears).
+  const wide = window.matchMedia('(min-width: 1021px)');
+  function fly(b) {
+    const mini = $('.add__mini', b.closest('.add')), w = $(`.w--add[data-show="${b.dataset.key}"]`);
+    if (!b.checked || calm || !wide.matches || !document.startViewTransition || !mini || !w || b.dataset.key === 'brand') return false;
+    const r = w.closest('.app')?.getBoundingClientRect();
+    if (!r || r.bottom < 0 || r.top > innerHeight) return false;
+    mini.style.viewTransitionName = 'addon-fly';
+    document.documentElement.classList.add('vt-fly');
+    const vt = document.startViewTransition(() => { mini.style.viewTransitionName = ''; w.classList.add('is-flown'); update(b); w.style.viewTransitionName = 'addon-fly'; });
+    vt.finished.finally(() => { w.style.viewTransitionName = ''; w.classList.remove('is-flown'); document.documentElement.classList.remove('vt-fly'); });
+    return true;
+  }
+  for (const b of boxes) b.addEventListener('change', () => { manual.add(b.dataset.key); if (!fly(b)) update(b); });
+
+  // The core lists six parts and folds the other seven.
+  const coreMore = $('#core-more');
+  if (coreMore) coreMore.addEventListener('click', () => { $('#core-parts')?.classList.add('is-open'); coreMore.parentElement.remove(); });
+
+  // The plan line by line opens from the bar; a click elsewhere or Escape closes it.
+  const more = $('#bar-more');
+  if (more) {
+    document.addEventListener('click', (e) => { if (more.open && !more.contains(e.target)) more.open = false; });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && more.open) { more.open = false; $('summary', more)?.focus(); } });
+  }
   for (const b of bills) b.addEventListener('click', () => {
     yearly = b.dataset.bill === 'year';
-    for (const x of bills) { const on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-pressed', String(on)); }
+    for (const x of bills) { const on = x.dataset.bill === b.dataset.bill; x.classList.toggle('is-on', on); x.setAttribute('aria-pressed', String(on)); }
     update(null);
   });
   update(null);
@@ -363,12 +474,31 @@ if (boxes.length) {
   const customText = $('#custom-text'), customField = $('#custom-field');
   if (customText && customField) customText.addEventListener('input', () => { customField.value = customText.value.trim().slice(0, 600); });
 
-  // A link can carry an industry and a plan: ?industry=trades&plan=co,time switches those on (for ads and for sharing).
+  // A link can carry an industry and a plan: ?industry=trades&plan=co,lead&bill=year (for ads and for a plan sent on).
+  // The plan in a link is exact: what it lists is on, and an edition's suggestion it leaves out stays off.
   const q = new URLSearchParams(location.search);
   const askedIndustry = q.get('industry');
-  if (askedIndustry && INDUSTRIES[askedIndustry]) { const r = $(`.industry input[value="${askedIndustry}"]`); if (r) r.checked = true; pickIndustry(askedIndustry); }
+  if (askedIndustry && INDUSTRIES[askedIndustry]) { const r = $(`.eds input[value="${askedIndustry}"]`); if (r) r.checked = true; pickIndustry(askedIndustry); }
   const asked = q.get('plan');
-  if (asked) for (const key of asked.split(',')) { const b = box(key.trim()); if (b && !b.checked) { b.checked = true; manual.add(b.dataset.key); update(b); } }
+  if (asked) {
+    const want = new Set(asked.split(',').map((k) => k.trim()));
+    for (const b of boxes) if (b.checked !== want.has(b.dataset.key)) { b.checked = want.has(b.dataset.key); manual.add(b.dataset.key); update(b); }
+  }
+  if (q.get('bill') === 'year') $('.billing button[data-bill="year"]')?.click();
+
+  // A plan can be sent: the link rebuilds it here (two owners usually decide together; research/configurator-ux-2026-12-04).
+  const copy = $('#plan-copy');
+  if (copy) copy.addEventListener('click', async () => {
+    const u = new URL(location.href);
+    u.search = ''; u.hash = 'configure';
+    if (industry) u.searchParams.set('industry', industry);
+    const keys = boxes.filter((b) => b.checked).map((b) => b.dataset.key);
+    if (keys.length) u.searchParams.set('plan', keys.join(','));
+    if (yearly) u.searchParams.set('bill', 'year');
+    try { await navigator.clipboard.writeText(u.href); copy.textContent = 'Link copied'; }
+    catch { window.prompt('Copy this link:', u.href); }
+    setTimeout(() => { copy.textContent = 'Copy a link to this plan'; }, 2200);
+  });
 }
 
 // ---- the example film ----
@@ -384,12 +514,6 @@ if (filmDialog) {
   $('[data-close]', filmDialog)?.addEventListener('click', close);
   filmDialog.addEventListener('click', (e) => { if (e.target === filmDialog) close(); });
   filmDialog.addEventListener('close', () => v.pause());
-}
-
-// ---- on a phone the running total rides at the bottom while the configurator is on screen ----
-const config = $('.config');
-if (config && 'IntersectionObserver' in window) {
-  new IntersectionObserver((entries) => { for (const e of entries) document.body.classList.toggle('config-in-view', e.isIntersecting); }, { rootMargin: '-30% 0px -30% 0px' }).observe(config);
 }
 
 // ---- the brief: ten questions, one at a time ----
@@ -569,7 +693,7 @@ if (form) {
     e.preventDefault();
     const value = (name) => (form.elements[name]?.value ?? '').trim();
     const plan = ($('#form-plan')?.textContent ?? '').replace(/^Your plan[^:]*:\s*/, '').trim();
-    const wanted = $('.opt input[data-quoted]')?.checked ? (value('custom_feature') || 'not described yet') : '';
+    const wanted = $('.config input[data-quoted]')?.checked ? (value('custom_feature') || 'not described yet') : '';
     if (picking && !chosen) { say('Pick a time, or choose "None of these work for me".'); return; }
     const answers = { request: 'Free demo call' };
     if (picking && chosen) answers.times = `${longName.format(new Date(chosen))} (${zone || 'visitor\'s clock'})`;
