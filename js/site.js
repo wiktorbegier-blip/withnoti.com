@@ -190,6 +190,7 @@ if (boxes.length) {
   const sumEl = $('.bar__total');
   const line = $('#plan-line');
   const bundle = $('#bundle');
+  const narrow = window.matchMedia('(max-width: 700px)');
   const url = $('#url');
   const formPlan = $('#form-plan');
   const planField = $('#plan-field');
@@ -351,7 +352,10 @@ if (boxes.length) {
     if (onceLine) { onceLine.hidden = !onceSum; onceLine.textContent = onceSum ? `+ ${usd(onceSum)} once` : ''; }
     const left = BUNDLE_AT - n;
     bundle.classList.toggle('is-won', left <= 0);
-    bundle.textContent = left <= 0 ? `Add-ons 10% off: you save ${usd(off)} a month`
+    // A phone's bar has room for about 24 characters beside "Line by line", so it gets the short form.
+    bundle.textContent = narrow.matches
+      ? (left <= 0 ? `10% off: −${usd(off)} a month` : left === 3 ? '3 add-ons: 10% off' : `Add ${left} more: 10% off`)
+      : left <= 0 ? `Add-ons 10% off: you save ${usd(off)} a month`
       : left === 1 ? 'One more add-on: 10% off all'
       : left === 2 ? 'Two more add-ons: 10% off all'
       : 'Three add-ons: 10% off all';
@@ -468,6 +472,7 @@ if (boxes.length) {
     for (const x of bills) { const on = x.dataset.bill === b.dataset.bill; x.classList.toggle('is-on', on); x.setAttribute('aria-pressed', String(on)); }
     update(null);
   });
+  narrow.addEventListener('change', () => update(null));
   update(null);
 
   // What the visitor wrote about their own feature travels with the plan.
