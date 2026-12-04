@@ -202,7 +202,10 @@ if (boxes.length) {
   const edNames = [$('#rc-edition'), $('#bar-edition')].filter(Boolean);
   const app = $('.app');
   const rcDue = $('#rc-due'), yearSaves = $$('.billing__save');
+  const pack = $('#launch-pack'), packBtn = $('#pack-btn'), packWas = $('#pack-was'), packSave = $('#pack-save');
+  const corePrice = $('#core-price'), corePer = $('#core-per'), corePerson = $('#core-person');
   const set = $('#ed-set'), setBtn = $('#set-btn'), setName = $('#set-name'), setItems = $('#set-items'), setPrice = $('#set-price');
+  const setWas = $('#set-was'), setSave = $('#set-save'), setFor = $('#set-for');
   const usd = (v) => `$${v.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
   const box = (key) => boxes.find((b) => b.dataset.key === key);
 
@@ -210,7 +213,7 @@ if (boxes.length) {
   // numbers on Today (docs/19, Wiktor's direction of 2026-12-04). Named in the buyer's own word (docs/16). The add-ons
   // it suggests are only a start: every add-on stays on the list, and the visitor can switch any of them on or off.
   const INDUSTRIES = {
-    agency: { edition: 'NōTI Studio', name: 'agencies and studios', who: 'Your agency', example: 'Ridgeway Studio', slug: 'youragency', addons: ['co', 'flows', 'offerfilm'],
+    agency: { edition: 'NōTI Studio', name: 'agencies and studios', who: 'Your agency', example: 'Ridgeway Studio', slug: 'youragency', addons: ['co', 'flows', 'forecast'], // Forecast instead of Films: Wiktor, 2026-12-04 about 21:17 UTC (docs/08)
       made: 'jobs with their rounds counted, retainers month by month, and rights released when the final invoice is paid.',
       nav: ['Today', 'Pipeline', 'Proposals', 'Jobs', 'Clients', 'Money', 'Reports'],
       w: [['Over scope, unbilled', '$2,850', 'Extra rounds on 3 jobs'], ['Margin by client', '$94/h', 'Target $110/h'], ['Owed', '$12,400', '$3,100 overdue']] },
@@ -240,7 +243,7 @@ if (boxes.length) {
   };
   let industry = null;
   const manual = new Set(); // add-ons the visitor switched themselves: a later industry choice leaves them alone
-  let yearly = false;
+  let yearly = true; // the yearly price first (stage 3, Wiktor, 2026-12-04 about 21:28 UTC; docs/16)
   let shown = CORE;
   let raf = 0;
 
@@ -297,7 +300,9 @@ if (boxes.length) {
     app.style.viewTransitionName = 'brand-app';
     document.documentElement.classList.toggle('vt-unbrand', !on);
     const vt = document.startViewTransition(apply);
-    vt.finished.finally(() => { app.style.viewTransitionName = ''; document.documentElement.classList.remove('vt-unbrand'); });
+    // A transition cut short by the next one (a quick double toggle) rejects; that is expected, not an error.
+    vt.ready.catch(() => {});
+    vt.finished.catch(() => {}).finally(() => { app.style.viewTransitionName = ''; document.documentElement.classList.remove('vt-unbrand'); });
   }
 
   // The example film plays in the preview while its add-on is on.
@@ -324,7 +329,13 @@ if (boxes.length) {
     const priced = on.filter((b) => !('quoted' in b.dataset) && !('once' in b.dataset));
     const quoted = on.some((b) => 'quoted' in b.dataset);
     const once = on.filter((b) => 'once' in b.dataset);
-    const onceSum = once.reduce((sum, b) => sum + Number(b.dataset.once), 0);
+    // The launch package: its four pieces of set-up, all chosen, cost the package's price (stage 3, 2026-12-04; docs/16).
+    const packItems = pack ? pack.dataset.keys.split(',').map(box).filter(Boolean) : [];
+    const packFull = packItems.reduce((sum, b) => sum + Number(b.dataset.once), 0);
+    const packOn = packItems.length > 0 && packItems.every((b) => b.checked);
+    const packCut = packOn ? packFull - Number(pack.dataset.once) : 0;
+    const onceRest = packOn ? once.filter((b) => !packItems.includes(b)) : once;
+    const onceSum = once.reduce((sum, b) => sum + Number(b.dataset.once), 0) - packCut;
     const n = priced.length;
     const addons = priced.reduce((sum, b) => sum + Number(b.dataset.price), 0);
     const off = n >= BUNDLE_AT ? Math.round(addons * BUNDLE_OFF) : 0;
@@ -369,7 +380,8 @@ if (boxes.length) {
       rcLines.replaceChildren(...lines);
       rcTotal.textContent = usd(perMonth);
       rcTotalLabel.textContent = yearly ? `A month, billed ${usd(monthly * YEAR_MONTHS)} a year` : 'A month';
-      const onceRows = once.map((b) => row(b.dataset.name, `${usd(Number(b.dataset.once))} once`));
+      const onceRows = onceRest.map((b) => row(b.dataset.name, `${usd(Number(b.dataset.once))} once`));
+      if (packOn) onceRows.unshift(row('The launch package', `${usd(Number(pack.dataset.once))} once`));
       if (quoted) onceRows.push(row('A custom feature', 'Quoted'));
       rcOnce.hidden = !onceRows.length;
       rcOnce.replaceChildren(...onceRows);
@@ -377,10 +389,25 @@ if (boxes.length) {
       rcDue.textContent = `Due at the start: ${usd(first)} (the first ${yearly ? 'year' : 'month'}${onceSum ? ' and the set-up' : ''})${quoted ? ', the custom feature quoted apart' : ''}.`;
     }
     for (const y of yearSaves) y.textContent = `, save ${usd((CORE + addons - off) * (12 - YEAR_MONTHS))}`;
+    // the core's own price follows the billing choice
+    if (corePrice) {
+      const c = yearly ? Math.round(CORE * YEAR_MONTHS / 12) : CORE;
+      corePrice.textContent = c;
+      corePer.textContent = yearly ? 'a month,\nbilled yearly' : 'a month';
+      if (corePerson) corePerson.textContent = `Under ${usd(Math.floor(c / 15) + 1)} a person.`;
+    }
+    if (pack) {
+      packWas.textContent = usd(packFull);
+      packSave.textContent = `You save ${usd(packFull - Number(pack.dataset.once))}`;
+      pack.classList.toggle('is-on', packOn);
+      packBtn.textContent = packOn ? 'In your plan' : 'Add all four';
+      packBtn.setAttribute('aria-pressed', String(packOn));
+    }
     showSet();
     if (insteadLine) { insteadLine.textContent = 'The same tools bought separately: '; const s = document.createElement('s'); s.textContent = `${usd(Math.round(instead))} a month`; insteadLine.append(s); }
 
-    const onceText = onceSum ? `${once.map((b) => b.dataset.name.toLowerCase()).join(' and ')}, ${usd(onceSum)} once` : '';
+    const onceNames = [...(packOn ? ['the launch package'] : []), ...onceRest.map((b) => b.dataset.name.toLowerCase())];
+    const onceText = onceSum ? `${onceNames.join(' and ')}, ${usd(onceSum)} once` : '';
     const names = priced.map((b) => b.dataset.name);
     const terms = yearly ? `${usd(monthly * YEAR_MONTHS)} a year` : `${usd(monthly)} a month`;
     const ed = industry ? INDUSTRIES[industry].edition : 'NōTI';
@@ -399,12 +426,38 @@ if (boxes.length) {
     const all = items.every((b) => b.checked);
     set.hidden = false;
     set.classList.toggle('is-on', all);
-    setName.textContent = `The ${ind.edition.replace('NōTI ', '')} set`;
-    setItems.textContent = items.map((b) => b.dataset.name).join(', ');
-    setPrice.textContent = `+${usd(sum - cut)} a month${cut ? ', 10% off included' : ''}`;
-    setBtn.textContent = all ? 'Added' : 'Add the set';
+    const short = ind.edition.replace('NōTI ', '');
+    setName.textContent = `The ${short} set`;
+    setFor.textContent = `${items.length} add-ons picked for ${ind.name}`;
+    // Each add-on in the set, with the same small widget its card shows, its price and its line.
+    if (set.dataset.for !== industry) {
+      set.dataset.for = industry;
+      setItems.replaceChildren(...items.map((b) => {
+        const card = b.closest('.add'), li = document.createElement('li');
+        const mini = card && $('.add__mini', card)?.cloneNode(true);
+        const name = document.createElement('b'), price = document.createElement('span'), desc = document.createElement('span');
+        name.className = 'set__name'; name.textContent = b.dataset.name;
+        price.className = 'set__each'; price.textContent = usd(Number(b.dataset.price));
+        desc.className = 'set__desc'; desc.textContent = card ? $('.add__desc', card)?.textContent || '' : '';
+        if (mini) li.append(mini);
+        li.append(name, price, desc);
+        return li;
+      }));
+      // a light passes over the card once when a trade shows its set
+      set.classList.remove('is-new'); void set.offsetWidth; set.classList.add('is-new');
+    }
+    setWas.textContent = cut ? usd(sum) : '';
+    setWas.hidden = !cut;
+    setPrice.textContent = `+${usd(sum - cut)}`;
+    setSave.textContent = cut ? `You save ${usd(cut)} a month` : '';
+    setBtn.textContent = all ? 'In your plan' : `Add the ${short} set`;
     setBtn.setAttribute('aria-pressed', String(all));
   }
+  if (packBtn) packBtn.addEventListener('click', () => {
+    const items = pack.dataset.keys.split(',').map(box).filter(Boolean);
+    const all = items.every((b) => b.checked);
+    for (const b of items) if (b.checked === all) { b.checked = !all; update(b); }
+  });
   if (setBtn) setBtn.addEventListener('click', () => {
     const items = (INDUSTRIES[industry]?.addons || []).map(box).filter(Boolean);
     const all = items.every((b) => b.checked);
@@ -452,14 +505,22 @@ if (boxes.length) {
     mini.style.viewTransitionName = 'addon-fly';
     document.documentElement.classList.add('vt-fly');
     const vt = document.startViewTransition(() => { mini.style.viewTransitionName = ''; w.classList.add('is-flown'); update(b); w.style.viewTransitionName = 'addon-fly'; });
-    vt.finished.finally(() => { w.style.viewTransitionName = ''; w.classList.remove('is-flown'); document.documentElement.classList.remove('vt-fly'); });
+    vt.ready.catch(() => {});
+    vt.finished.catch(() => {}).finally(() => { w.style.viewTransitionName = ''; w.classList.remove('is-flown'); document.documentElement.classList.remove('vt-fly'); });
     return true;
   }
   for (const b of boxes) b.addEventListener('change', () => { manual.add(b.dataset.key); if (!fly(b)) update(b); });
 
   // The core lists six parts and folds the other seven.
   const coreMore = $('#core-more');
-  if (coreMore) coreMore.addEventListener('click', () => { $('#core-parts')?.classList.add('is-open'); coreMore.parentElement.remove(); });
+  const featsAll = $('#feats-all'), featsLabel = coreMore?.textContent;
+  if (coreMore && featsAll) coreMore.addEventListener('click', () => {
+    const open = featsAll.hidden;
+    featsAll.hidden = !open;
+    coreMore.setAttribute('aria-expanded', String(open));
+    coreMore.textContent = open ? 'Show fewer' : featsLabel;
+    if (!open) coreMore.closest('.feats')?.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+  });
 
   // The plan line by line opens from the bar; a click elsewhere or Escape closes it.
   const more = $('#bar-more');
@@ -479,7 +540,8 @@ if (boxes.length) {
   const customText = $('#custom-text'), customField = $('#custom-field');
   if (customText && customField) customText.addEventListener('input', () => { customField.value = customText.value.trim().slice(0, 600); });
 
-  // A link can carry an industry and a plan: ?industry=trades&plan=co,lead&bill=year (for ads and for a plan sent on).
+  // A link can carry an industry and a plan: ?industry=trades&plan=co,lead&bill=month (for ads and for a plan sent on).
+  // Yearly is the default since stage 3; a link from before it, with bill=year, still opens yearly.
   // The plan in a link is exact: what it lists is on, and an edition's suggestion it leaves out stays off.
   const q = new URLSearchParams(location.search);
   const askedIndustry = q.get('industry');
@@ -489,7 +551,7 @@ if (boxes.length) {
     const want = new Set(asked.split(',').map((k) => k.trim()));
     for (const b of boxes) if (b.checked !== want.has(b.dataset.key)) { b.checked = want.has(b.dataset.key); manual.add(b.dataset.key); update(b); }
   }
-  if (q.get('bill') === 'year') $('.billing button[data-bill="year"]')?.click();
+  if (q.get('bill') === 'month') $('.billing button[data-bill="month"]')?.click();
 
   // A plan can be sent: the link rebuilds it here (two owners usually decide together; research/configurator-ux-2026-12-04).
   const copy = $('#plan-copy');
@@ -499,7 +561,7 @@ if (boxes.length) {
     if (industry) u.searchParams.set('industry', industry);
     const keys = boxes.filter((b) => b.checked).map((b) => b.dataset.key);
     if (keys.length) u.searchParams.set('plan', keys.join(','));
-    if (yearly) u.searchParams.set('bill', 'year');
+    u.searchParams.set('bill', yearly ? 'year' : 'month');
     try { await navigator.clipboard.writeText(u.href); copy.textContent = 'Link copied'; }
     catch { window.prompt('Copy this link:', u.href); }
     setTimeout(() => { copy.textContent = 'Copy a link to this plan'; }, 2200);

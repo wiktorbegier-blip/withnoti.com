@@ -246,11 +246,15 @@
           </div>
           <p class="step__note" id="industry-note" aria-live="polite">Each trade gets its own edition: the whole platform shaped for it, with its words, its records and the numbers on your first screen.</p>
           <div class="set" id="ed-set" hidden>
-            <div class="set__text">
-              <p class="set__h"><span id="set-name">The Studio set</span><span class="set__price" id="set-price"></span></p>
-              <p class="set__items" id="set-items"></p>
+            <div class="set__head">
+              <p class="set__kicker"><span class="set__badge">Package</span><span id="set-for">3 add-ons picked for agencies and studios</span></p>
+              <h4 class="set__h" id="set-name">The Studio set</h4>
             </div>
-            <button type="button" class="set__btn" id="set-btn" aria-pressed="false">Add the set</button>
+            <ul class="set__items" id="set-items"></ul>
+            <div class="set__foot">
+              <p class="set__price"><s id="set-was"></s><span class="set__now" id="set-price"></span><small>a month</small><span class="set__save" id="set-save"></span></p>
+              <button type="button" class="set__btn" id="set-btn" aria-pressed="false">Add the set</button>
+            </div>
           </div>
         </fieldset>
 
@@ -258,8 +262,58 @@
           <h3 class="step__h"><span class="step__n" aria-hidden="true">2</span>The core<span class="step__tag">In every plan</span></h3>
           <div class="core">
             <div class="core__head">
-              <p class="core__price"><span class="cur">$</span>399<small>a month</small></p>
-              <p class="core__note"><b>Under $27 a person.</b>Up to 15 people. Your clients are free.</p>
+              <p class="core__price"><span class="cur">$</span><span id="core-price">333</span><small id="core-per">a month,
+billed yearly</small></p>
+              <p class="core__note"><b id="core-person">Under $23 a person.</b>Up to 15 people. Your clients are free.</p>
+            </div>
+            <div class="feats">
+              <p class="feats__h">What the core does</p>
+              <ul class="feats__top" id="core-parts">
+              <li class="feat"><span class="feat__i feat__i--pipe" aria-hidden="true"></span><b>Pipeline</b><span>Every enquiry lands as a deal you follow, stage by stage.</span></li>
+              <li class="feat"><span class="feat__i feat__i--sign" aria-hidden="true"></span><b>Proposals and signature</b><span>Offers priced from your own price book, signed online.</span></li>
+              <li class="feat"><span class="feat__i feat__i--inv" aria-hidden="true"></span><b>Invoices and retainers</b><span>Deposits, stages and monthly retainers billed from the signed offer, with reminders.</span></li>
+              <li class="feat"><span class="feat__i feat__i--portal" aria-hidden="true"></span><b>Client portal</b><span>One page per client: the next step, documents, invoices and messages. No password.</span></li>
+              <li class="feat"><span class="feat__i feat__i--proj" aria-hidden="true"></span><b>Projects</b><span>Tasks, owners and dates, set up the moment the client says yes.</span></li>
+              <li class="feat feat--oto"><span class="feat__i feat__i--oto" aria-hidden="true"></span><b><span class="wm">Ōto</span>, your assistant</b><span>Ask about your business and get the offer drafted when the call ends. Nothing goes out without your yes.</span></li>
+              </ul>
+              <div class="feats__all" id="feats-all" hidden>
+                <div class="feats__group"><p class="feats__stage">Get enquiries</p><ul>
+                  <li><b>Forms and enquiry inbox</b><span>Forms on your website; every enquiry becomes a contact and a deal.</span></li>
+                  <li><b>Booking</b><span>Booking links on your team&rsquo;s calendars.</span></li>
+                </ul></div>
+                <div class="feats__group"><p class="feats__stage">Win the work</p><ul>
+                  <li><b>Contacts and email</b><span>Clients with their Gmail or Outlook threads, answered from <span class="wm">NōTI</span>.</span></li>
+                  <li><b>Call notes and handover</b><span>Notes typed or spoken, and the brief that hands a won client to your team.</span></li>
+                </ul></div>
+                <div class="feats__group"><p class="feats__stage">Agree</p><ul>
+                  <li><b>Price book</b><span>Your services and prices, approved by an owner. Every figure on an offer comes from it.</span></li>
+                  <li><b>Change orders</b><span>Extra work priced and signed before it starts.</span></li>
+                </ul></div>
+                <div class="feats__group"><p class="feats__stage">Start</p><ul>
+                  <li><b>Onboarding on yes</b><span>Forms, files and the kickoff start when the client signs.</span></li>
+                </ul></div>
+                <div class="feats__group"><p class="feats__stage">Deliver</p><ul>
+                  <li><b>Messages</b><span>One thread per project, in the client portal and by email.</span></li>
+                  <li><b>Calendar and files</b><span>Calls, due dates and bookings in one calendar; each client&rsquo;s files in one place.</span></li>
+                  <li><b>Time and profit</b><span>Time against the offer, costs and profit per project.</span></li>
+                </ul></div>
+                <div class="feats__group"><p class="feats__stage">Get paid</p><ul>
+                  <li><b>Taxes and currencies</b><span>VAT or sales tax per line, any currency, repeating invoices.</span></li>
+                  <li><b>Card payments</b><span>Clients pay by card from the invoice, into your own Stripe.</span></li>
+                </ul></div>
+                <div class="feats__group"><p class="feats__stage">Keep and grow</p><ul>
+                  <li><b>Reports</b><span>Pipeline, money owed and money collected.</span></li>
+                  <li><b>Renewals</b><span>A renewal deal appears before a retainer ends.</span></li>
+                </ul></div>
+                <div class="feats__group"><p class="feats__stage">Every day</p><ul>
+                  <li><b>Import and set-up</b><span>Your export, spreadsheet or website turned into clients and services.</span></li>
+                  <li><b>Ready-made automations</b><span>Reminders and follow-ups for your trade, on with one tap.</span></li>
+                  <li><b>Connections</b><span>QuickBooks or Xero, Stripe, Google and Microsoft calendars and mail, Slack. Export everything, any time.</span></li>
+                  <li><b>Team and roles</b><span>Owners approve prices and settings; everyone else does the work.</span></li>
+                  <li><b>Phone app</b><span>Installs from the browser and tells you when an offer is signed or a payment arrives.</span></li>
+                </ul></div>
+              </div>
+              <button type="button" class="feats__more" id="core-more" aria-expanded="false" aria-controls="feats-all">See all 25 features</button>
             </div>
             <div class="core__instead">
               <p class="core__h">Instead of these, for a team of 10</p>
@@ -272,11 +326,6 @@
                 <p>Each company&rsquo;s list price a month for a team of 10, in US dollars, read on its pricing page on 2026-12-03. Per-person plans times ten (HubSpot Starter, DocuSign Standard, Calendly Standard, Asana Starter, Harvest, Frame.io Team); Intercom Fin at 300 answered enquiries. DocuSign and Calendly are yearly plans. Only tools whose job <span class="wm">NōTI</span> does are counted; the ones it works with are not. Names belong to their owners.</p>
               </details>
             </div>
-            <ul class="core__parts" id="core-parts" aria-label="In the core">
-              <li>Pipeline</li><li>Proposals and signature</li><li>Invoices and retainers</li><li>Client portal</li><li>Projects</li><li><span><span class="wm">Ōto</span>, your assistant</span></li>
-              <li class="is-extra">Booking</li><li class="is-extra">Notes to proposal</li><li class="is-extra">Change orders</li><li class="is-extra">Onboarding on yes</li><li class="is-extra">Time and profit</li><li class="is-extra">Reports</li><li class="is-extra">Connections</li>
-              <li class="core__more"><button type="button" id="core-more">and 7 more</button></li>
-            </ul>
             <p class="core__with">Your accounting stays: <span class="wm">NōTI</span> works with QuickBooks, Xero and Stripe.</p>
           </div>
         </div>
@@ -299,10 +348,10 @@
                 <span class="add__name">Films</span><span class="add__price">$149</span>
                 <span class="add__desc">Your offer as a short film in your brand, made from the proposal.</span>
                 <span class="add__tick" aria-hidden="true"></span></label>
-              <label class="add"><input type="checkbox" data-key="visuals" data-price="79" data-name="Visuals">
+              <label class="add"><input type="checkbox" data-key="visuals" data-price="49" data-name="Visuals">
                 <span class="add__mini" aria-hidden="true"><span class="m__label">Visuals</span><span class="vis"><i></i><i></i><i></i></span></span>
-                <span class="add__name">Visuals</span><span class="add__price">$79</span>
-                <span class="add__desc">A photo or a sketch in, three concept images for the offer out.</span>
+                <span class="add__name">Visuals</span><span class="add__price">$49</span>
+                <span class="add__desc">A photo or a sketch in, three concept images for the offer out. 30 sets a month included.</span>
                 <span class="add__tick" aria-hidden="true"></span></label>
               <label class="add"><input type="checkbox" data-key="forecast" data-price="79" data-name="Forecast">
                 <span class="add__mini" aria-hidden="true"><span class="m__label">Forecast</span><span class="m__big"><span class="cur">$</span>48,200</span><svg class="m__line" viewBox="0 0 80 14" preserveAspectRatio="none"><path d="M1 12l14-4 12 2 14-7 14 3 24-5"/></svg></span>
@@ -379,6 +428,11 @@
                 <span class="add__tick" aria-hidden="true"></span></label>
               <button type="button" class="add__watch" data-watch><span class="watch__play" aria-hidden="true"></span>Watch an example<span class="watch__len">0:24</span></button>
             </div>
+            <label class="add add--once"><input type="checkbox" data-key="move" data-price="0" data-once="290" data-name="Moving your data in">
+              <span class="add__mini" aria-hidden="true"><span class="m__label">Moving in</span><span class="m__big">1</span><span class="m__sub">old tool and a sheet</span></span>
+              <span class="add__name">Moving your data in</span><span class="add__price">$290<small>once</small></span>
+              <span class="add__desc">We move your data in from a spreadsheet export and one old tool. Importing it yourself stays free.</span>
+              <span class="add__tick" aria-hidden="true"></span></label>
             <label class="add add--once"><input type="checkbox" data-key="training" data-price="0" data-once="390" data-name="Team training">
               <span class="add__mini" aria-hidden="true"><span class="m__label">Team training</span><span class="m__big">2</span><span class="m__sub">live sessions</span></span>
               <span class="add__name">Team training</span><span class="add__price">$390<small>once</small></span>
@@ -389,6 +443,11 @@
               <span class="add__name">A custom feature</span><span class="add__price add__price--quote">Quoted</span>
               <span class="add__desc">Describe it. You get a fixed price before anything is built.</span>
               <span class="add__tick" aria-hidden="true"></span></label>
+          </div>
+          <div class="pack" id="launch-pack" data-keys="brand,film,move,training" data-once="790">
+            <p class="pack__text"><span class="set__badge">Package</span><b>The launch package</b><span>Your brand, the onboarding film, your data moved in and the team trained.</span></p>
+            <p class="pack__price"><s id="pack-was">$978</s><b>$790</b><small>once</small><span class="pack__save" id="pack-save">You save $188</span></p>
+            <button type="button" class="pack__btn" id="pack-btn" aria-pressed="false">Add all four</button>
           </div>
           <div class="custom" data-show="custom">
             <label for="custom-text">What should it do?</label>
@@ -462,13 +521,13 @@
             <div class="bar__panel">
               <p class="receipt__ed" id="rc-edition"><span class="wm">NōTI</span></p>
               <ul class="receipt__lines" id="rc-lines"><li><span>The core</span><b>$399</b></li></ul>
-              <div class="receipt__total"><span>A month</span><b id="rc-total">$399</b></div>
+              <div class="receipt__total"><span>A month, billed $3,990 a year</span><b id="rc-total">$333</b></div>
               <ul class="receipt__lines receipt__lines--once" id="rc-once" hidden></ul>
               <p class="receipt__due" id="rc-due"></p>
               <p class="receipt__instead" id="instead-line">The same tools bought separately: <s>$845 a month</s></p>
               <div class="billing billing--panel" role="group" aria-label="Billing">
-                <button type="button" class="is-on" data-bill="month" aria-pressed="true">Monthly</button>
-                <button type="button" data-bill="year" aria-pressed="false">Yearly, 2 months free<span class="billing__save"></span></button>
+                <button type="button" class="is-on" data-bill="year" aria-pressed="true">Yearly<span class="billing__save"></span></button>
+                <button type="button" data-bill="month" aria-pressed="false">Monthly</button>
               </div>
               <p class="receipt__share"><button type="button" class="receipt__copy" id="plan-copy">Copy a link to this plan</button><span>to send to whoever decides with you</span></p>
               <p class="receipt__fine">In US dollars, before tax. Prices are for early access.</p>
@@ -477,11 +536,11 @@
         </div>
       </div>
       <div class="billing billing--bar" role="group" aria-label="Billing">
-        <button type="button" class="is-on" data-bill="month" aria-pressed="true">Monthly</button>
-        <button type="button" data-bill="year" aria-pressed="false">Yearly<span class="billing__save"></span></button>
+        <button type="button" class="is-on" data-bill="year" aria-pressed="true">Yearly<span class="billing__save"></span></button>
+        <button type="button" data-bill="month" aria-pressed="false">Monthly</button>
       </div>
       <div class="bar__sum">
-        <p class="bar__total" aria-live="polite"><span class="cur">$</span><span id="total">399</span><small>a month</small></p>
+        <p class="bar__total" aria-live="polite"><span class="cur">$</span><span id="total">333</span><small>a month</small></p>
         <p class="bar__note"><span id="bundle">Three add-ons take 10% off all of them</span><span class="bar__once" id="once-line" hidden></span></p>
       </div>
       <div class="bar__ask">
@@ -507,12 +566,12 @@
     <article class="work" id="custom">
       <div class="work__media">
         <img class="shot shot--wide" src="./media/custom-today.jpg" alt="The Today screen of a custom agency platform, in the agency's own brand" loading="lazy" width="2200" height="1375">
-        <img class="shot shot--phone" src="./media/custom-portal-phone.jpg" alt="The client portal of the same platform on a phone" loading="lazy" width="700" height="1400">
+        <img class="shot shot--phone" src="./media/custom-portal-phone.jpg" alt="The client portal of the same platform on a phone" loading="lazy" width="717" height="1400">
       </div>
       <div class="work__text">
         <h2 class="label"><span class="wm">NōTI</span> Custom</h2>
         <p class="title">When the core is not enough, we build yours.</p>
-        <p class="work__note">In build: an operations platform for a branding agency in Virginia.</p>
+        <p class="work__note">In build: an operations platform for a branding agency.</p>
         <a class="link" href="./brief/">Start a brief</a>
       </div>
     </article>
@@ -555,7 +614,7 @@
       <p class="rating"><span class="rating__stars" style="--fill: 98%" aria-hidden="true">★★★★★</span><b>4.9</b><span>from 134 reviews</span></p>
     </div>
     <form class="ea-form" action="mailto:contact@withnoti.com?subject=Free%20demo" method="post" enctype="text/plain" data-mail="contact@withnoti.com" data-mode="intake" data-intake="https://admin.withnoti.com/intake/brief" data-slots="https://admin.withnoti.com/intake/slots">
-      <p class="ea-form__plan" id="form-plan">Your plan: the core, $399 a month</p>
+      <p class="ea-form__plan" id="form-plan">Your plan: the core, $3,990 a year</p>
       <input type="hidden" name="plan" id="plan-field" value="core">
       <input type="hidden" name="industry" id="industry-field" value="">
       <input type="hidden" name="custom_feature" id="custom-field" value="">
