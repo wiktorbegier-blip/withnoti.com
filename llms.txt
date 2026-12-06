@@ -1,0 +1,64 @@
+# NōTI
+
+> NōTI replaces the tools a service business pays for one by one: clients, booking, e-signed proposals, invoices and projects. Ōto, its AI, does the busywork.
+
+NōTI (also written Noti) is one web app for service businesses. It replaces the everyday tools a team pays for one by one (CRM, scheduling, proposals and e-signature, client portal, projects, time tracking, invoicing) with one login and one bill. Its AI assistant, Ōto, drafts the offer when a sales call ends, the change order when a client asks for more, and the busywork in between; nothing reaches a client until a person approves it. Accounting, payroll, email and team chat stay where they are, connected.
+
+## Status
+
+- In development. Early access is open: book a free 30-minute demo, in which NōTI is set up for your business on the call.
+- The core: $399 a month for a team of up to 15 people; a year paid up front costs ten months. Clients never pay and need no account.
+
+## Who it is for
+
+- Companies that run their client work on a stack of tools: proposals, contracts, scheduling, projects, time and invoices. Each trade has its own edition: agencies and studios, architects and engineers, online mentors and coaches, events, trades and car detailing studios. One price covers up to fifteen people.
+
+## Add-ons, a month
+
+- Front Desk ($99): Answers enquiries day and night and books the call.
+- Films ($149): Your offer as a short film in your brand, made from the proposal.
+- Visuals ($49): A photo or a sketch in, three concept images for the offer out. 30 sets a month included.
+- Forecast ($79): Cash for the months ahead, and a warning before a job goes over budget.
+- Scope watch ($79): Spots extra work as it happens and drafts the change order for you to send.
+- Capacity ($49): Who is free next month.
+- Client flows ($129): One guided journey for your client: forms, files, signatures, then review rounds until the work is approved.
+- Reviews and referrals ($49): Asked for after every project.
+- White label ($49): Your domain. Our name gone.
+- Priority support ($149): A named contact.
+
+## Services, once
+
+- Custom brand ($99 once): Your logo, colours and typeface everywhere. Switch it on to see an example.
+- Onboarding film ($199 once): A short film in your brand that welcomes every new client.
+- Moving your data in ($290 once): We move your data in from a spreadsheet export and one old tool. Importing it yourself stays free.
+- Team training ($390 once): Two live sessions for your whole team, recorded for new people.
+- A custom feature (Quoted): Describe it. You get a fixed price before anything is built.
+
+## Questions
+
+### Can I use NōTI today?
+
+Not yet. It is in development. Book a free demo: we show you the product on a call, set up for your business, and tell you when your place opens.
+
+### Who is Ōto?
+
+The AI assistant inside NōTI. He reads, compares and drafts: the offer after a call, the change order when a client asks for more. Nothing reaches a client until a person approves it.
+
+### Who is it for?
+
+Companies that run their client work on a stack of tools: proposals, contracts, scheduling, projects, time and invoices. Each trade has its own edition: agencies and studios, architects and engineers, online mentors and coaches, events, trades and car detailing studios. One price covers up to fifteen people.
+
+### Do my clients need an account?
+
+No. A client gets one link for the proposal, files, approvals, messages and status. Clients are always free.
+
+### Do I keep my accounting tool?
+
+Yes. Accounting, payroll, email and team chat stay where they are. NōTI syncs with them.
+
+## Links
+
+- [Home and plan builder](https://withnoti.com/)
+- [Start a brief for a custom build](https://withnoti.com/brief/)
+- [Privacy notice](https://withnoti.com/privacy/)
+- Contact: contact@withnoti.com

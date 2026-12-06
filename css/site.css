@@ -13,8 +13,8 @@
   --text: #FFFFFF;                    /* text on the dark page */
   --text-soft: rgba(255, 255, 255, .68);
   --line: rgba(255, 255, 255, .16);
-  --serif: "Season Mix", "Stand-in Display", "Iowan Old Style", "Palatino Linotype", Georgia, serif;   /* primary: headlines, figures */
-  --sans: "Skandia", "Stand-in Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --serif: var(--face-display, "Astheric"), "Iowan Old Style", "Palatino Linotype", Georgia, serif;   /* primary: headlines, figures (Astheric since 2026-12-06; the build names the set) */
+  --sans: var(--face-text, "Okomito Next"), "Helvetica Neue", Helvetica, Arial, sans-serif;
   --pad: clamp(20px, 4.6vw, 72px);
   --max: 1400px;
   --ease: cubic-bezier(.2, .8, .2, 1);
