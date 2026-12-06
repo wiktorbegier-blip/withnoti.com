@@ -12,23 +12,138 @@ if (toggle && nav) {
   nav.addEventListener('click', (e) => { if (e.target.closest('a')) { nav.classList.remove('is-open'); toggle.setAttribute('aria-expanded', 'false'); } });
 }
 
-// ---- the hero: the platform at work, as one story on a loop ----
-// The interface is there from the first frame. Then one client goes through it: the call, the proposal and the
-// founder's approval, the signature, the deposit, the kickoff, and a question asked at the end.
+// ---- the light under the pointer: any element marked "lit" shows where the pointer is (as in the app, js/core.js) ----
+document.addEventListener('pointermove', (e) => {
+  const el = e.target instanceof Element ? e.target.closest('.lit') : null;
+  if (!el) return;
+  const r = el.getBoundingClientRect();
+  el.style.setProperty('--mx', `${Math.round(e.clientX - r.left)}px`);
+  el.style.setProperty('--my', `${Math.round(e.clientY - r.top)}px`);
+}, { passive: true });
+
+// The app's motion, shared by the live preview and the configurator's app: figures that count up, and Ōto's words
+// arriving one after another. For a person who asked for less motion, both land at once.
+const ease4 = (t) => 1 - (1 - t) ** 4;
+function countUp(el, to, { ms = 1100, delay = 0, from = 0 } = {}) {
+  cancelAnimationFrame(el.raf || 0);
+  if (calm || to === from) { el.textContent = to.toLocaleString('en-US'); return; }
+  el.textContent = from.toLocaleString('en-US');
+  let start = 0;
+  const step = (now) => {
+    if (!start) start = now + delay;
+    const t = Math.max(0, Math.min(1, (now - start) / ms));
+    el.textContent = Math.round(from + (to - from) * ease4(t)).toLocaleString('en-US');
+    if (t < 1) el.raf = requestAnimationFrame(step);
+  };
+  el.raf = requestAnimationFrame(step);
+}
+function says(el, text) {
+  el.replaceChildren();
+  String(text).split(/(\s+)/).forEach((w, i) => {
+    if (/^\s+$/.test(w)) el.append(w);
+    else if (w) { const s = document.createElement('span'); s.className = 'wd'; s.style.setProperty('--i', String(Math.min(i / 2, 80))); s.textContent = w; el.append(s); }
+  });
+}
+// Ōto, the kit (2026-12-06). One drawing for every Ōto: a red dot, two lidded eyes (each can move), the line above him
+// ("the yes"), and what he wears or holds for the job he is doing. Moods are told by the eyes and the line; never a smile,
+// a sparkle, a blush or a bounce.
+const OTO_MOODS = ['rest', 'greeting', 'listening', 'thinking', 'reading', 'working', 'caught', 'concerned', 'yes', 'alert', 'pleased', 'done', 'cannot', 'asleep'];
+const OTO_GEAR = {
+  // Front Desk: a headset (he answers enquiries and books the call)
+  headset: '<path class="g-s" d="M20.8 64A40 40 0 0 1 99.2 64"/><rect class="g-f" x="13.5" y="59" width="11" height="23" rx="5.5"/><rect class="g-f" x="95.5" y="59" width="11" height="23" rx="5.5"/><path class="g-s g-t" d="M19 81c0 15 9 22 25 22"/><rect class="g-f" x="42" y="98.5" width="11" height="9" rx="4.5"/>',
+  // drafting an offer: a pen
+  pen: '<g transform="rotate(40 101 95)"><rect class="g-f" x="97" y="70" width="8" height="30" rx="2.4"/><rect class="g-k" x="97" y="76" width="8" height="2.6"/><path class="g-f" d="M97 101.5h8l-4 8.5z"/></g>',
+  // checking figures, Scope watch: a monocle on the right eye
+  monocle: '<circle class="g-s" cx="72" cy="63.5" r="12"/><path class="g-s g-t" d="M83.5 67c6 10 0 22 9 33"/>',
+  // Forecast: a visor, looking ahead
+  visor: '<rect class="g-v" x="27" y="51.5" width="66" height="21" rx="10.5"/>',
+  // sending, following up: a paper dart on its way
+  plane: '<path class="g-s g-t g-d" d="M80 50c6-6 10-9 15-11"/><path class="g-f" d="M95 37l25-15-9 26-6-8z"/><path class="g-ks g-kt" d="M105 40l15-18"/>',
+  // getting paid: a card
+  card: '<g transform="rotate(-12 96 99)"><rect class="g-f" x="79" y="87" width="34" height="22" rx="3.5"/><rect class="g-k" x="79" y="92" width="34" height="5"/><rect class="g-k" x="84" y="101" width="9" height="3" rx="1"/></g>',
+  // the kickoff, a client's journey: a flag
+  flag: '<path class="g-s" d="M104 113V44"/><path class="g-f" d="M104 42.5l17 7-17 7z"/>',
+  // Scope watch: a stopwatch (time running past the offer)
+  watch: '<rect class="g-f" x="95.5" y="78" width="7" height="6" rx="1.6"/><circle class="g-f" cx="99" cy="99" r="15"/><path class="g-ks" d="M99 99v-8.5M99 99l5.5 3.5"/>',
+  // Films: a clapperboard
+  clapper: '<g transform="rotate(-8 96 101)"><rect class="g-f" x="79" y="94" width="34" height="19" rx="2.5"/><g transform="rotate(-20 79 92)"><rect class="g-f" x="79" y="85" width="34" height="7" rx="1.5"/><path class="g-ks g-kt" d="M86 85l4 7M95 85l4 7M104 85l4 7"/></g></g>',
+  // sales numbers: a small chart
+  chart: '<rect class="g-f" x="83" y="85" width="30" height="27" rx="7"/><path class="g-ks" d="M91 105v-5M98 105v-10M105 105v-15"/>',
+  // messages, Ōto on WhatsApp: a speech bubble with three dots
+  bubble: '<path class="g-f" d="M86 20h26a6 6 0 0 1 6 6v13a6 6 0 0 1-6 6H99l-8 7v-7h-5a6 6 0 0 1-6-6V26a6 6 0 0 1 6-6z"/><circle class="g-k" cx="91" cy="32.5" r="2.4"/><circle class="g-k" cx="99" cy="32.5" r="2.4"/><circle class="g-k" cx="107" cy="32.5" r="2.4"/>',
+};
+let otoN = 0;
+const OTO_NS = 'http://www.w3.org/2000/svg';
+function otoSvg({ mood = 'rest', gear = '', label = '' } = {}) {
+  const id = `oto-k${++otoN}`;
+  const svg = document.createElementNS(OTO_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 120 120');
+  svg.setAttribute('class', `oto is-${mood}`);
+  if (label) { svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', label); } else svg.setAttribute('aria-hidden', 'true');
+  svg.innerHTML = otoInside(id);
+  if (gear) otoGear(svg, gear);
+  return svg;
+}
+function otoInside(id) {
+  return `<mask id="${id}"><rect width="120" height="120" fill="#fff"/><g class="oto-eyes"><path class="oto-eye oto-eye--l" d="M44.2 56.8h7.6v9.7a3.8 3.8 0 0 1-7.6 0z"/><path class="oto-eye oto-eye--r" d="M68.2 56.8h7.6v9.7a3.8 3.8 0 0 1-7.6 0z"/></g></mask><g class="oto-body"><rect class="oto-line" x="37" y="17" width="46" height="9" rx="1.1"/><circle class="oto-dot" cx="60" cy="72" r="36" mask="url(#${id})"/><g class="oto-gear"></g></g>`;
+}
+// The Ōtos written into the page (they read without this script) get the drawing whose eyes and gear can move.
+for (const svg of $$('svg.oto')) svg.innerHTML = otoInside(`oto-k${++otoN}`);
+// A slot written as <span class="oto-slot ..." data-oto="mood gear"> becomes an Ōto that keeps the slot's other classes.
+for (const slot of $$('.oto-slot')) {
+  const [mood = 'rest', gear = ''] = (slot.dataset.oto || '').split(' ');
+  const svg = otoSvg({ mood, gear });
+  slot.classList.remove('oto-slot');
+  for (const c of slot.classList) svg.classList.add(c);
+  slot.replaceWith(svg);
+}
+function otoMood(svg, mood) {
+  if (!svg) return;
+  svg.classList.remove(...OTO_MOODS.map((m) => `is-${m}`));
+  void svg.getBBox?.(); // a one-shot mood (greeting, alert, pleased) plays again when it is set again
+  svg.classList.add(`is-${mood}`);
+}
+function otoGear(svg, gear) {
+  const g = svg?.querySelector('.oto-gear');
+  if (!g || g.dataset.gear === (gear || '')) return;
+  g.dataset.gear = gear || '';
+  g.innerHTML = gear ? OTO_GEAR[gear] ?? '' : '';
+}
+const otoState = otoMood;
+// The Thread: where a deal stands on its way to signed (Deal, Offer, Approved, With client, Signed), as in the app.
+const THREAD = [['deal', 'Deal'], ['draft', 'Draft'], ['approved', 'Approved'], ['sent', 'With client'], ['accepted', 'Signed']];
+function setThread(el, status) {
+  if (!el) return;
+  const at = THREAD.findIndex(([k]) => k === status);
+  el.dataset.thread = status;
+  el.setAttribute('aria-label', `${THREAD[at][1]}, step ${at + 1} of 5`);
+  [...el.children].forEach((step, i) => {
+    step.className = `t-step${i < at ? ' is-done' : i === at ? ` is-now${status === 'draft' ? ' is-gate' : status === 'accepted' ? ' is-signed' : ''}` : ''}`;
+  });
+}
+
+// ---- the hero: the platform at work, as one story on a loop (in the app's look since 2026-12-06) ----
+// The interface is there from the first frame. Then one client goes through it: the call, the offer and the founder's
+// yes given with the Seal, the client's acceptance on her phone, the deposit, the kickoff, and a question asked at the end.
+// Ōto's face shows what he is doing; the Thread on the deal shows where it stands.
 const plane = $('.cluster__plane');
 if (plane) {
   const q = (sel) => $(sel, plane);
   const node = (n) => q(`.pc-run li[data-node="${n}"]`);
   const call = q('.pc-call'), prop = q('.pc-prop'), phone = q('.pc-phone'), pay = q('.pc-pay'), toast = q('.pc-toast'), ask = q('.pc-ask'), app = q('.pc-app');
   const deal = q('.pc-deal--hero');
-  const dealAv = q('[data-av]');
+  const dealThread = q('[data-hero-thread]');
+  const runOto = q('.run-oto'), callOto = q('.call-oto'), propOto = q('.prop-oto'), askOto = q('.ask-oto');
+  const runBar = q('.pc-run__bar i');
+  const seal = q('.pc-seal');
+  const answer = q('[data-answer]');
   const lines = $$('.pc-line', plane);
   const bars = $$('.pc-bars i', plane);
   const typed = q('[data-type]');
   const kpi = (name) => q(`[data-kpi="${name}"]`);
   const fmt = (n) => Math.round(n).toLocaleString('en-US');
   const say = (key, value) => { const el = q(`[data-t="${key}"]`); if (el) el.textContent = value; };
-  const STATES = ['is-live', 'is-done', 'is-busy', 'is-in', 'is-chips', 'is-priced', 'is-gate', 'is-aim', 'is-pressed', 'is-signed', 'is-paid', 'is-hot', 'is-answered', 'is-dim', 'is-lit'];
+  const STATES = ['is-live', 'is-done', 'is-busy', 'is-in', 'is-chips', 'is-priced', 'is-gate', 'is-aim', 'is-pressed', 'is-sent', 'is-signed', 'is-paid', 'is-hot', 'is-answered', 'is-dim', 'is-lit'];
   let timers = [];
   let frames = [];
   let runs = 127;
@@ -36,75 +151,95 @@ if (plane) {
 
   function count(el, ms) {
     const from = Number(el.dataset.from), to = Number(el.dataset.count), start = performance.now();
-    const tick = (now) => { const k = Math.min(1, (now - start) / ms); el.textContent = fmt(from + (to - from) * (1 - Math.pow(1 - k, 3))); if (k < 1) frames.push(requestAnimationFrame(tick)); };
+    const tick = (now) => { const k = Math.min(1, (now - start) / ms); el.textContent = fmt(from + (to - from) * ease4(k)); if (k < 1) frames.push(requestAnimationFrame(tick)); };
     frames.push(requestAnimationFrame(tick));
   }
   function type(el, ms) {
     const text = el.dataset.type; el.textContent = '';
     [...text].forEach((ch, i) => later((ms / text.length) * i, () => { el.textContent += ch; }));
   }
+  // the Seal fills while the pointer holds it (850 ms, as in the app), then stamps
+  function hold(ms) {
+    const start = performance.now();
+    const tick = (now) => { const k = Math.min(1, (now - start) / ms); seal.style.setProperty('--p', String(k)); if (k < 1) frames.push(requestAnimationFrame(tick)); };
+    frames.push(requestAnimationFrame(tick));
+  }
+  const progress = () => runBar.style.setProperty('--p', String($$('.pc-run li.is-done', plane).length / 6));
   const busy = (n, text) => { const li = node(n); li.classList.remove('is-done'); li.classList.add('is-busy'); say(`n${n}`, text); };
-  const done = (n, text) => { const li = node(n); li.classList.remove('is-busy'); li.classList.add('is-done'); say(`n${n}`, text); };
+  const done = (n, text) => { const li = node(n); li.classList.remove('is-busy'); li.classList.add('is-done'); say(`n${n}`, text); progress(); };
   const ran = () => { runs += 1; say('runs', runs); bars[18 + (runs - 128)]?.classList.add('is-lit'); };
-  const move = (col, tag, av) => { deal.style.setProperty('--col', col); deal.classList.add('is-in'); say('tag', tag); dealAv.className = `av av-${av}`; };
+  // Ōto's face and what he holds follow the job: a headset on the call, a pen for the offer, the line handed over for your
+  // yes, a dart when it goes out, a card for the deposit, a flag for the kickoff
+  const oto = (state, text, gear) => { otoState(runOto, state); if (gear !== undefined) otoGear(runOto, gear); if (text) say('runhead', text); };
+  const move = (col, status) => { deal.style.setProperty('--col', col); deal.classList.add('is-in'); deal.classList.toggle('is-gate', status === 'draft'); setThread(dealThread, status); };
 
   function reset() {
     for (const t of timers) clearTimeout(t);
     for (const f of frames) cancelAnimationFrame(f);
     timers = []; frames = []; runs = 127;
-    for (const el of $$(STATES.map((c) => `.${c}`).join(','), plane)) el.classList.remove(...STATES);
+    for (const el of $$(STATES.map((c) => `.${c}`).join(','), plane)) if (!el.closest('.thread, .oto')) el.classList.remove(...STATES);
     for (const el of $$('[data-t]', plane)) el.textContent = el.dataset.idle;
     for (const el of $$('[data-count]', plane)) el.textContent = fmt(Number(el.dataset.from));
     deal.style.setProperty('--col', 0);
+    setThread(dealThread, 'deal');
+    seal.style.setProperty('--p', '0');
+    runBar.style.setProperty('--p', '0');
+    [runOto, callOto, propOto, askOto].forEach((o) => { otoState(o, 'rest'); otoGear(o, ''); });
     typed.textContent = '';
+    answer.textContent = answer.dataset.answer;
   }
 
   function finalState() { // for people who asked for no motion: the scene as it stands at the end
     reset();
     call.classList.add('is-done', 'is-chips'); lines.forEach((l) => l.classList.add('is-in')); say('call', 'Call ended'); say('clock', '24:10');
-    prop.classList.add('is-done', 'is-priced'); say('trace', 'Sent'); say('gate', 'Approved by you'); say('btn', 'Sent');
-    phone.classList.add('is-live', 'is-signed', 'is-paid'); say('sign', 'Signed'); say('due', 'Paid');
+    prop.classList.add('is-done', 'is-sent', 'is-priced'); say('trace', 'Sent to Dana'); say('gate', 'Approved by you'); say('btn', 'Sent');
+    phone.classList.add('is-live', 'is-signed', 'is-paid'); say('sign', 'Accepted'); say('due', 'Paid');
     pay.classList.add('is-live'); say('pay', 'Deposit paid'); say('receipt', 'Receipt sent');
     toast.classList.add('is-live');
-    done(1, '3 goals found'); done(2, '2 options'); done(3, 'Approved'); done(4, 'Signed'); done(5, 'Paid'); done(6, 'Booked');
+    done(1, '3 goals found'); done(2, '2 options'); done(3, 'Approved'); done(4, 'Accepted'); done(5, 'Paid'); done(6, 'Booked');
+    oto('done', 'Done. Kickoff on Monday', 'flag');
     for (const el of $$('[data-count]', plane)) el.textContent = fmt(Number(el.dataset.count));
     say('runs', 132); say('delta', '5 invoices'); bars.slice(18, 23).forEach((bar) => bar.classList.add('is-lit'));
-    move(4, 'Mon 10:00', 5);
+    move(4, 'accepted');
   }
 
   function play() {
     reset();
-    // 1. the call: the notes agent listens, and a deal appears on the board
-    later(700, () => { call.classList.add('is-live'); say('call', 'Live call'); say('clock', '12:41'); busy(1, 'Taking notes'); });
+    // 1. the call: Ōto listens and takes notes, and a deal appears on the board
+    later(700, () => { call.classList.add('is-live'); say('call', 'Live call'); say('clock', '12:41'); busy(1, 'Taking notes'); oto('listening', 'Listening to the call', 'headset'); otoState(callOto, 'listening'); otoGear(callOto, 'headset'); });
     later(1400, () => lines[0].classList.add('is-in'));
     later(2200, () => lines[1].classList.add('is-in'));
     later(2900, () => call.classList.add('is-chips'));
-    later(3500, () => { call.classList.remove('is-live'); call.classList.add('is-done'); say('call', 'Call ended'); say('clock', '24:10'); done(1, '3 goals found'); move(0, '$18,400', 1); ran(); });
-    // 2. the proposal: drafted, priced, and held at the gate until a person says yes
-    later(4200, () => { prop.classList.add('is-live'); busy(2, 'Drafting'); say('trace', 'Reading the call notes'); });
+    later(3500, () => { call.classList.remove('is-live'); call.classList.add('is-done'); say('call', 'Call ended'); say('clock', '24:10'); otoState(callOto, 'done'); oto('pleased', 'Notes taken: 3 goals', ''); done(1, '3 goals found'); move(0, 'deal'); ran(); });
+    // 2. the offer: drafted, priced, and held until a person gives the yes
+    later(4200, () => { prop.classList.add('is-live'); busy(2, 'Drafting'); oto('thinking', 'Drafting the offer', 'pen'); otoState(propOto, 'thinking'); otoGear(propOto, 'pen'); say('trace', 'Reading the call notes'); });
     later(5000, () => say('trace', 'Matching 2 past projects'));
-    later(5800, () => { prop.classList.add('is-priced'); say('trace', 'Pricing two options'); });
-    later(6600, () => { prop.classList.add('is-gate'); say('trace', 'Ready'); say('gate', 'Needs your approval'); done(2, '2 options'); busy(3, 'Approve?'); say('wait', 1); kpi('wait').classList.add('is-hot'); });
+    later(5800, () => { prop.classList.add('is-priced'); otoState(propOto, 'working'); oto('working'); say('trace', 'Pricing two options'); });
+    later(6600, () => { prop.classList.add('is-gate'); app.classList.add('is-gate'); otoState(propOto, 'yes'); otoGear(propOto, ''); oto('yes', 'Ready for your yes', ''); say('trace', 'Ōto read it: all in order'); say('gate', 'Hold to approve'); done(2, '2 options'); busy(3, 'Waiting for you'); move(0, 'draft'); say('wait', 1); kpi('wait').classList.add('is-hot'); });
     later(7200, () => prop.classList.add('is-aim'));
-    later(8100, () => prop.classList.add('is-pressed'));
-    later(8400, () => { prop.classList.remove('is-live', 'is-gate', 'is-pressed', 'is-aim'); prop.classList.add('is-done'); say('trace', 'Sent'); say('gate', 'Approved by you'); say('btn', 'Sent'); done(3, 'Approved'); say('wait', 0); kpi('wait').classList.remove('is-hot'); move(1, 'Sent', 2); ran(); });
-    // 3. the signature, on the client's phone
-    later(9200, () => { phone.classList.add('is-live'); say('sign', 'Signing'); busy(4, 'Following up'); });
-    later(11000, () => { phone.classList.add('is-signed'); say('sign', 'Signed'); done(4, 'Signed'); move(2, 'Signed', 3); ran(); });
+    later(7900, () => { prop.classList.add('is-pressed'); say('gate', 'Keep holding'); hold(850); });
+    later(8750, () => { prop.classList.remove('is-pressed', 'is-gate'); prop.classList.add('is-done'); app.classList.remove('is-gate'); say('gate', 'Sealed · approved by you'); say('btn', 'Approved'); done(3, 'Approved'); say('wait', 0); kpi('wait').classList.remove('is-hot'); otoState(propOto, 'pleased'); oto('working', 'Sending it to Dana', 'plane'); move(0, 'approved'); });
+    later(9700, () => { prop.classList.remove('is-live', 'is-aim'); prop.classList.add('is-sent'); say('trace', 'Sent to Dana'); say('btn', 'Sent'); say('gate', 'Approved by you'); move(1, 'sent'); oto('working', 'Following up with Dana', 'plane'); ran(); });
+    // 3. she accepts on her own page, on her phone
+    later(10200, () => { phone.classList.add('is-live'); say('sign', 'Accept · $18,400'); busy(4, 'Following up'); });
+    later(11800, () => { phone.classList.add('is-signed'); say('sign', 'Accepted'); done(4, 'Accepted'); oto('alert', 'Dana accepted', ''); move(2, 'accepted'); ran(); });
     // 4. the deposit
-    later(11700, () => busy(5, 'Collecting'));
-    later(12300, () => { phone.classList.add('is-paid'); say('due', 'Paid'); pay.classList.add('is-live'); say('pay', 'Deposit paid'); say('receipt', 'Receipt sent'); count($('[data-count]', pay), 900); });
-    later(12900, () => { const tile = kpi('collected'); tile.classList.add('is-hot'); count($('[data-count]', tile), 1100); say('delta', '+$5,520 just now'); done(5, 'Paid'); move(3, 'Paid', 4); ran(); });
-    later(14600, () => kpi('collected').classList.remove('is-hot'));
+    later(12300, () => { busy(5, 'Collecting'); oto('working', 'Collecting the deposit', 'card'); });
+    later(12900, () => { phone.classList.add('is-paid'); say('due', 'Paid'); pay.classList.add('is-live'); say('pay', 'Deposit paid'); say('receipt', 'Receipt sent'); count($('[data-count]', pay), 900); });
+    later(13500, () => { const tile = kpi('collected'); tile.classList.add('is-hot'); count($('[data-count]', tile), 1100); say('delta', '+$5,520 just now'); done(5, 'Paid'); oto('pleased', 'Deposit in: $5,520', 'card'); move(3, 'accepted'); ran(); });
+    later(15200, () => kpi('collected').classList.remove('is-hot'));
     // 5. the kickoff
-    later(14000, () => busy(6, 'Setting up'));
-    later(15000, () => { toast.classList.add('is-live'); done(6, 'Booked'); move(4, 'Mon 10:00', 5); ran(); });
-    later(17400, () => toast.classList.remove('is-live'));
-    // 6. a question, answered from this client's own record
-    later(17000, () => { app.classList.add('is-dim'); ask.classList.add('is-live'); type(typed, 1300); });
-    later(18800, () => ask.classList.add('is-answered'));
-    later(23400, () => plane.classList.add('is-wiping'));
-    later(23800, () => { play(); plane.classList.remove('is-wiping'); });
+    later(14500, () => { busy(6, 'Setting up'); oto('working', 'Setting up the kickoff', 'flag'); });
+    later(15500, () => { toast.classList.add('is-live'); done(6, 'Booked'); oto('done', 'Done. Kickoff on Monday', 'flag'); move(4, 'accepted'); ran(); });
+    later(17900, () => toast.classList.remove('is-live'));
+    // 6. a question, answered by Ōto from this client's own record, word by word
+    later(17500, () => { app.classList.add('is-dim'); ask.classList.add('is-live'); otoState(askOto, 'listening'); type(typed, 1300); });
+    later(19000, () => { otoState(askOto, 'reading'); otoGear(askOto, 'monocle'); });
+    later(19600, () => { ask.classList.add('is-answered'); otoState(askOto, 'pleased'); otoGear(askOto, ''); says(answer, answer.dataset.answer); });
+    later(21400, () => otoState(askOto, 'done'));
+    // the loop: what the story changed fades out (0.55 s), is put back while out of sight, then fades in again
+    later(23900, () => plane.classList.add('is-wiping'));
+    later(24800, () => { play(); plane.classList.remove('is-wiping'); });
   }
 
   requestAnimationFrame(() => plane.classList.add('is-ready'));
@@ -123,48 +258,343 @@ if (plane) {
   }
 }
 
-// ---- the live preview in the hero ----
+// ---- Ōto on WhatsApp: one chat, four moments, the list beside it lit in step (2026-12-06, evening) ----
+// He writes first; the deposit invoice is approved with one tap on his question; a voice note updates a deal; a question is
+// answered from the records. The thread grows from the bottom. It plays while it is on screen; a click on the list jumps
+// to a moment (the chat before it is already there).
+const pocket = $('.pocket');
+if (pocket) {
+  const phone = $('.phone', pocket);
+  const thread = $('.wa-thread', pocket);
+  const msgs = $$('.wa-m[data-s]', pocket);
+  const items = $$('.pocket__list li', pocket);
+  const face = $('.wa-oto', pocket);
+  const el = (k) => $(`[data-wa="${k}"]`, pocket);
+  const LEN = [5000, 7200, 7400, 7000];
+  const CLOCK = ['9:41', '9:42', '10:05', '16:12'];
+  let timers = [], at = 0, live = false;
+  // for a person who asked for less motion, each moment lands in its final state at once
+  const later = (ms, fn) => (calm ? fn() : timers.push(setTimeout(fn, ms)));
+  const put = (m) => $(`[data-m="${m}"]`, pocket).classList.add('is-in');
+  const typing = (on) => { phone.classList.toggle('is-typing', on); el('status').textContent = on ? 'typing…' : 'online'; };
+  const field = (text) => { el('field').textContent = text || 'Message'; phone.classList.toggle('is-texting', !!text); };
+  const SCENES = [
+    () => {
+      otoMood(face, 'rest');
+      later(500, () => typing(true));
+      later(1400, () => { typing(false); put('signed'); otoMood(face, 'pleased'); });
+      later(2100, () => typing(true));
+      later(2900, () => { typing(false); put('deposit'); otoMood(face, 'yes'); });
+    },
+    () => {
+      otoMood(face, 'reading');
+      later(300, () => typing(true));
+      later(1200, () => { typing(false); put('invoice'); otoMood(face, 'yes'); });
+      later(3700, () => { const b = el('approve'); b.classList.remove('is-tap'); void b.offsetWidth; b.classList.add('is-tap'); });
+      later(4100, () => put('approve'));
+      later(4700, () => typing(true));
+      later(5500, () => { typing(false); put('sent'); otoMood(face, 'pleased'); });
+    },
+    () => {
+      otoMood(face, 'listening');
+      later(400, () => { el('timer').textContent = '0:00'; phone.classList.add('is-rec'); });
+      for (let s = 1; s <= 14; s++) later(400 + s * 150, () => { el('timer').textContent = `0:${String(s).padStart(2, '0')}`; });
+      later(2700, () => { phone.classList.remove('is-rec'); put('voice'); });
+      later(3300, () => { typing(true); otoMood(face, 'working'); });
+      later(4700, () => { typing(false); put('heard'); otoMood(face, 'yes'); });
+    },
+    () => {
+      otoMood(face, 'rest');
+      const q = "What's owed this week?";
+      if (calm) field(q); else [...q].forEach((_, k) => later(300 + k * 45, () => field(q.slice(0, k + 1))));
+      later(1600, () => { field(''); put('ask'); });
+      later(2200, () => { typing(true); otoMood(face, 'reading'); });
+      later(3600, () => { typing(false); put('owed'); otoMood(face, 'concerned'); });
+    },
+  ];
+  // the chat as it stood just before moment i, set without motion
+  function jump(i) {
+    thread.classList.add('is-jump');
+    msgs.forEach((m) => m.classList.toggle('is-in', Number(m.dataset.s) < i));
+    void thread.offsetHeight;
+    thread.classList.remove('is-jump');
+  }
+  function show(i) {
+    timers.forEach(clearTimeout); timers = []; at = i;
+    typing(false); field(''); phone.classList.remove('is-rec');
+    items.forEach((li, k) => li.classList.toggle('is-on', k === i));
+    pocket.style.setProperty('--len', `${LEN[i]}ms`);
+    phone.dataset.scene = String(i);
+    el('clock').textContent = CLOCK[i];
+    const start = () => { SCENES[i](); if (live && !calm) timers.push(setTimeout(() => show((i + 1) % SCENES.length), LEN[i])); };
+    const off = msgs.some((m) => m.classList.contains('is-in') !== Number(m.dataset.s) < i);
+    if (off && !calm) {
+      thread.classList.add('is-fade');
+      timers.push(setTimeout(() => { jump(i); thread.classList.remove('is-fade'); start(); }, 380));
+    } else { jump(i); start(); }
+  }
+  items.forEach((li, k) => $('button', li).addEventListener('click', () => show(k)));
+  new IntersectionObserver(([e]) => {
+    live = e.isIntersecting;
+    if (live) show(at); else { timers.forEach(clearTimeout); timers = []; }
+  }, { threshold: 0.35 }).observe(pocket);
+}
+
+// ---- the live preview: four screens of the app, in its own look and motion (rebuilt 2026-12-06) ----
+// One client goes the whole way: Today says what waits; the pipeline holds the deal; the proposal is approved with the
+// Seal (press and hold) and goes out; the client accepts it on her own page. Each screen follows what happened on the
+// others. Every name and figure is invented.
 const sheet = $('.sheet');
 if (sheet) {
   const tabs = $$('[role="tab"]', sheet);
   const panes = $$('.pane', sheet);
-  const show = (name) => {
-    for (const t of tabs) t.setAttribute('aria-selected', String(t.dataset.pane === name));
-    for (const p of panes) p.hidden = p.dataset.pane !== name;
-    if (name === 'pipeline') play();
-  };
-  for (const t of tabs) t.addEventListener('click', () => show(t.dataset.pane));
-  for (const b of $$('[data-go]', sheet)) b.addEventListener('click', () => show(b.dataset.go));
+  const light = $('.nav-light', sheet);
+  const usd = (v) => `$${Math.round(v).toLocaleString('en-US')}`;
+  const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+  let state = 'draft';
+  let chosen = 'b';
+  const OPTS = { a: ['Brand refresh', 14200], b: ['Brand refresh and website', 18400] };
 
-  // One client's journey, played step by step: each line arrives and its stage fills in.
-  const rows = $$('.journey li', sheet);
-  const stages = $$('.stages li', sheet);
-  const stageFor = [0, 1, 1, 3, 4]; // the stage each line completes (line 4 is both "signed" and "deposit paid")
-  let timers = [];
-  function play() {
-    for (const t of timers) clearTimeout(t);
-    timers = [];
-    for (const r of rows) r.classList.remove('is-in');
-    for (const s of stages) s.classList.remove('is-done');
-    rows.forEach((row, i) => {
-      timers.push(setTimeout(() => {
-        row.classList.add('is-in');
-        for (let s = 0; s <= stageFor[i]; s++) stages[s]?.classList.add('is-done');
-      }, calm ? 0 : 350 + i * 750));
+  function placeLight() {
+    const on = tabs.find((t) => t.getAttribute('aria-selected') === 'true');
+    if (!on || !light) return;
+    light.style.setProperty('--x', `${on.offsetLeft}px`);
+    light.style.setProperty('--y', `${on.offsetTop}px`);
+    light.style.setProperty('--w', `${on.offsetWidth}px`);
+    light.style.setProperty('--h', `${on.offsetHeight}px`);
+  }
+  function figures(root) { $$('[data-fig]', root).forEach((el, i) => countUp(el, Number(el.dataset.fig), { delay: i * 70 })); }
+
+  function show(name, { focus = false } = {}) {
+    for (const t of tabs) { const on = t.dataset.pane === name; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; if (on && focus) t.focus({ preventScroll: true }); }
+    for (const p of panes) p.hidden = p.dataset.pane !== name;
+    const pane = panes.find((p) => p.dataset.pane === name);
+    // shown again, a screen plays again: its parts rise in turn and its figures count up
+    if (pane) { pane.hidden = true; void pane.offsetWidth; pane.hidden = false; }
+    sheet.dataset.on = name;
+    placeLight();
+    if (pane) figures(pane);
+    if (name === 'today') speak();
+    if (name === 'pipeline') $$('.col-b > .deal', sheet).forEach((d, i) => d.style.setProperty('--i', String(i % 6)));
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => show(t.dataset.pane));
+    t.addEventListener('keydown', (e) => {
+      const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      show(tabs[(i + step + tabs.length) % tabs.length].dataset.pane, { focus: true });
+    });
+  });
+  // a button inside a screen opens another, and brings the preview into view if it was scrolled past
+  sheet.addEventListener('click', (e) => {
+    const go = e.target instanceof Element ? e.target.closest('[data-go]') : null;
+    if (!go) return;
+    show(go.dataset.go, { focus: true });
+    if (sheet.getBoundingClientRect().top < 0) sheet.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
+  });
+  window.addEventListener('resize', placeLight);
+  if (document.fonts) document.fonts.ready.then(placeLight);
+
+  // ---- what each screen shows in each state: before the yes, sent, and signed ----
+  function story() {
+    const pick = OPTS[chosen][1];
+    if (state === 'draft') return { brief: 'One thing waits for your yes. $26,400 is with clients. I can draft offers for the 2 deals that have none. $12,600 was signed in the last 30 days.', oto: 'yes',
+      path: [[64200, 6, 'deal'], [18400, 1, 'draft'], [8200, 1, 'offer'], [26400, 2, 'offer'], [12600, 2, 'offer']] };
+    if (state === 'sent') return { brief: 'Nothing waits for your yes. $44,800 is with clients. I can draft offers for the 2 deals that have none. $12,600 was signed in the last 30 days.', oto: 'rest',
+      path: [[64200, 6, 'deal'], [0, 0, 'draft'], [8200, 1, 'offer'], [44800, 3, 'offer'], [12600, 2, 'offer']] };
+    return { brief: `Nothing waits for your yes. Northline Coffee signed ${usd(pick)} and paid the ${usd(pick * 0.3)} deposit. Kickoff is booked for Monday 10:00.`, oto: 'done',
+      path: [[45800, 5, 'deal'], [0, 0, 'draft'], [8200, 1, 'offer'], [26400, 2, 'offer'], [12600 + pick, 3, 'offer']] };
+  }
+  function speak() {
+    const s = story();
+    const line = $('[data-says]', sheet);
+    if (line) says(line, s.brief);
+  }
+
+  // the pipeline: each column's count, sum and share follow its cards
+  const cols = $$('.col', sheet);
+  const home = new Map($$('.deal', sheet).map((d) => [d, d.parentElement]));
+  function sums({ animate = false } = {}) {
+    const vals = cols.map((c) => $$('.deal', c).reduce((t, d) => t + Number(d.dataset.v), 0));
+    const all = vals.reduce((t, v) => t + v, 0) || 1;
+    cols.forEach((c, i) => {
+      $('.count', c).textContent = String($$('.deal', c).length);
+      const sum = $('.sum', c);
+      let fig = $('[data-fig]', sum);
+      if (!fig) { sum.replaceChildren(Object.assign(document.createElement('span'), { className: 'cur', textContent: '$' })); fig = document.createElement('span'); sum.append(fig); }
+      const before = Number(fig.dataset.fig || 0);
+      fig.dataset.fig = String(vals[i]);
+      if (animate) countUp(fig, vals[i], { from: before, ms: 600 }); else fig.textContent = vals[i].toLocaleString('en-US');
+      $('.share i', c).style.setProperty('--w', `${Math.round((vals[i] / all) * 100)}%`);
+    });
+    const open = cols.filter((c) => !c.classList.contains('k-won'));
+    const n = open.reduce((t, c) => t + $$('.deal', c).length, 0);
+    const worth = open.reduce((t, c) => t + $$('.deal', c).reduce((s, d) => s + Number(d.dataset.v), 0), 0);
+    const lineEl = $('[data-open-line]', sheet);
+    if (lineEl) lineEl.textContent = `${plural(n, 'open deal')} worth ${usd(worth)}.`;
+    const badge = $('[data-open]', sheet);
+    if (badge) badge.textContent = String(n);
+  }
+  const colOf = (key) => cols.find((c) => c.dataset.stage === key);
+  function land(card, col) {
+    $('.col-b', col).append(card);
+    card.classList.remove('is-landed'); void card.offsetWidth; card.classList.add('is-landed');
+    sums({ animate: true });
+  }
+  const northline = $('[data-deal="northline"]', sheet);
+  function northlineAs(status) {
+    if (!northline) return;
+    setThread($('.thread', northline), status);
+    const next = $('.deal-next', northline);
+    const [text, cls, col] = { draft: ['Offer waiting for your yes', 'is-gate', 'call'], sent: ['With the client · just now', '', 'sent'], accepted: ['Signed and won · deposit paid', 'is-signed', 'won'] }[status];
+    next.textContent = text;
+    next.className = `deal-next${cls ? ` ${cls}` : ''}`;
+    // the deal is worth the largest option until she signs one
+    const v = status === 'accepted' ? OPTS[chosen][1] : OPTS.b[1];
+    const changed = Number(northline.dataset.v) !== v;
+    northline.dataset.v = String(v);
+    $('.fig', northline).textContent = `$${v.toLocaleString('en-US')}`;
+    if (northline.parentElement !== $('.col-b', colOf(col))) land(northline, colOf(col));
+    else if (changed) sums();
+  }
+
+  // ---- the state of the story, drawn on every screen at once ----
+  function render() {
+    sheet.dataset.state = state;
+    const s = story();
+    $$('.oto.dock-oto, .oto.brief-oto', sheet).forEach((o) => otoState(o, s.oto));
+    $$('.station', sheet).forEach((st, i) => {
+      const [fig, n, unit] = s.path[i];
+      const f = $('[data-fig]', st);
+      const was = Number(f.dataset.fig);
+      f.dataset.fig = String(fig);
+      if (!$('.pane--today', sheet).hidden) countUp(f, fig, { from: was, ms: 700 }); else f.textContent = fig.toLocaleString('en-US');
+      $('small', st).textContent = plural(n, unit);
+      if (i === 1) { st.classList.toggle('is-gate', n > 0); st.classList.toggle('is-zero', n === 0); }
+    });
+    const steps = ['draft', 'approved', 'sent', 'accepted'];
+    const at = { draft: 0, sent: 2, signed: 3 }[state];
+    $$('.vthread li', sheet).forEach((li) => {
+      const i = steps.indexOf(li.dataset.step);
+      li.className = i < at ? 'is-done' : i === at ? `is-now${state === 'draft' ? ' k-draft' : state === 'signed' ? ' k-accepted' : ''}` : '';
+    });
+    northlineAs({ draft: 'draft', sent: 'sent', signed: 'accepted' }[state]);
+    $$('[data-opt-name]', sheet).forEach((el) => { el.textContent = OPTS[chosen][0]; });
+    $$('[data-opt-total]', sheet).forEach((el) => { el.textContent = OPTS[chosen][1].toLocaleString('en-US'); });
+    $$('[data-deposit]', sheet).forEach((el) => { el.textContent = Math.round(OPTS[chosen][1] * 0.3).toLocaleString('en-US'); });
+    $$('.doc-opt', sheet).forEach((o) => {
+      const on = o.dataset.opt === chosen;
+      o.classList.toggle('is-chosen', on);
+      const b = $('.choose', o);
+      if (b) { b.classList.toggle('is-on', on); b.textContent = on ? 'Chosen' : 'Choose this option'; }
+    });
+    // the "Accepted" stamp sits on the option she chose
+    const stamp = $('.doc .stamp', sheet);
+    const chosenCard = $(`.doc-opt[data-opt="${chosen}"]`, sheet);
+    if (stamp && chosenCard && stamp.parentElement !== chosenCard) chosenCard.append(stamp);
+    if (!$('.pane--today', sheet).hidden) speak();
+  }
+
+  const toastEl = $('.sheet-toast', sheet);
+  let toastTimer = 0;
+  function toast(text) {
+    if (!toastEl) return;
+    $('[data-toast]', toastEl).textContent = text;
+    toastEl.classList.add('is-on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('is-on'), 3200);
+  }
+  function celebrate(el) {
+    if (!el || calm) return;
+    const sweep = document.createElement('span');
+    sweep.className = 'a-sweep';
+    el.append(sweep);
+    setTimeout(() => sweep.remove(), 2600);
+  }
+
+  // ---- the Seal: the yes is given by holding, so it is never a slip (as js/core.js seal() in the app) ----
+  const seal = $('[data-seal]', sheet);
+  let sealed = false;
+  if (seal) {
+    const HOLD = 850;
+    let t0 = 0, raf = 0;
+    const set = (p) => seal.style.setProperty('--p', p.toFixed(3));
+    const reset = () => { cancelAnimationFrame(raf); seal.classList.remove('is-holding'); if (!sealed) set(0); };
+    const finish = () => {
+      sealed = true;
+      seal.classList.remove('is-holding'); seal.classList.add('is-sealed'); set(1);
+      setTimeout(() => { state = 'sent'; render(); toast('Sent to Dana Whitfield'); }, calm ? 0 : 950);
+    };
+    const tick = (now) => { if (sealed) return; const p = Math.min(1, (now - t0) / HOLD); set(p); if (p >= 1) finish(); else raf = requestAnimationFrame(tick); };
+    const start = () => { if (sealed || seal.classList.contains('is-holding')) return; t0 = performance.now(); seal.classList.add('is-holding'); raf = requestAnimationFrame(tick); };
+    seal.addEventListener('pointerdown', (e) => { if (e.button !== 0) return; e.preventDefault(); seal.setPointerCapture?.(e.pointerId); start(); });
+    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur']) seal.addEventListener(ev, reset);
+    seal.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); start(); } });
+    seal.addEventListener('keyup', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); reset(); } });
+    seal.addEventListener('contextmenu', (e) => e.preventDefault());
+    seal.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (sealed || seal.classList.contains('is-holding')) return;
+      // a click with no pointer behind it (a screen reader, voice control, switch access) cannot hold: it approves at once
+      if (e.detail === 0) { finish(); return; }
+      seal.classList.remove('is-nudge'); void seal.offsetWidth; seal.classList.add('is-nudge');
+      setTimeout(() => seal.classList.remove('is-nudge'), 500);
     });
   }
-  const replay = $('.replay', sheet);
-  if (replay) replay.addEventListener('click', play);
-  if ('IntersectionObserver' in window) {
-    const seen = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) { play(); seen.disconnect(); } }, { threshold: 0.25 });
-    seen.observe(sheet);
-  } else play();
 
-  // The proposal is approved; the client signs. Each is one click.
-  const send = $('[data-send]', sheet);
-  if (send) send.addEventListener('click', () => { send.textContent = 'Sent'; send.disabled = true; $('.pane__state', sheet).hidden = false; });
-  const sign = $('[data-sign]', sheet);
-  if (sign) sign.addEventListener('click', () => { sign.hidden = true; $('.portal__pick', sheet).hidden = true; $('.portal__hello', sheet).textContent = 'Thank you, Dana. You are booked.'; $('.portal__done', sheet).hidden = false; });
+  // ---- the client's page: she chooses an option, ticks the sentence, accepts ----
+  for (const b of $$('.doc .choose', sheet)) b.addEventListener('click', () => { chosen = b.closest('.doc-opt').dataset.opt; render(); });
+  const agree = $('[data-agree]', sheet), err = $('[data-err]', sheet);
+  if (agree) agree.addEventListener('change', () => { if (agree.checked && err) err.hidden = true; });
+  const accept = $('[data-accept]', sheet);
+  if (accept) accept.addEventListener('click', () => {
+    if (!agree.checked) { err.hidden = true; void err.offsetWidth; err.hidden = false; return; }
+    state = 'signed'; render();
+    celebrate($('.doc-done', sheet));
+  });
+
+  // ---- the pipeline's cards move: drag one to another stage, or use the arrow keys on it ----
+  let dragged = null;
+  for (const d of $$('.deal', sheet)) {
+    d.addEventListener('dragstart', (e) => { dragged = d; d.classList.add('is-drag'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', d.dataset.deal); });
+    d.addEventListener('dragend', () => { d.classList.remove('is-drag'); dragged = null; cols.forEach((c) => c.classList.remove('is-over')); });
+    d.addEventListener('keydown', (e) => {
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (step) { const i = cols.indexOf(d.closest('.col')); const to = cols[i + step]; if (to) { e.preventDefault(); land(d, to); d.focus(); } return; }
+      if (e.key === 'Enter' && d === northline) show('proposal', { focus: true });
+    });
+  }
+  if (northline) northline.addEventListener('click', () => show('proposal', { focus: true }));
+  for (const c of cols) {
+    c.addEventListener('dragover', (e) => { if (!dragged) return; e.preventDefault(); e.dataTransfer.dropEffect = 'move'; c.classList.add('is-over'); });
+    c.addEventListener('dragleave', (e) => { if (!c.contains(e.relatedTarget)) c.classList.remove('is-over'); });
+    c.addEventListener('drop', (e) => { e.preventDefault(); c.classList.remove('is-over'); if (dragged && dragged.closest('.col') !== c) land(dragged, c); });
+  }
+
+  // ---- start again: the story and the cards go back to where they began ----
+  for (const r of $$('[data-reset]', sheet)) r.addEventListener('click', () => {
+    state = 'draft'; chosen = 'b'; sealed = false;
+    if (seal) { seal.classList.remove('is-sealed', 'is-holding'); seal.style.setProperty('--p', '0'); }
+    if (agree) agree.checked = false;
+    if (err) err.hidden = true;
+    for (const [d, parent] of home) if (d.parentElement !== parent) parent.append(d);
+    render(); sums();
+    show('today', { focus: true });
+  });
+
+  sums();
+  render();
+  show('today');
+  // the first time the preview comes into view, its screen plays from the start
+  if ('IntersectionObserver' in window) {
+    const seen = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      seen.disconnect();
+      show(sheet.dataset.on || 'today');
+    }, { threshold: 0.3 });
+    seen.observe(sheet);
+  }
 }
 
 // ---- the configurator ----
@@ -268,6 +698,46 @@ if (boxes.length) {
     el.replaceChildren(mark, document.createTextNode(ed.slice(4)));
   }
 
+  // The app's sidebar draws every place with its icon, as the app does (2026-12-06). Each word of every trade's menu has one.
+  const ICON_PATHS = {
+    today: '<circle cx="12" cy="12" r="3.5"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>',
+    pipeline: '<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',
+    doc: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',
+    folder: '<path d="M3 7.5h18v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M8 7.5V5.5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+    people: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5"/><path d="M15.5 5.6a3 3 0 0 1 0 5.8M17.5 14.8c1.5.7 2.6 2.4 3 4.7"/>',
+    money: '<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 14.5h4"/>',
+    chart: '<path d="M5 20V11M12 20V5M19 20v-6"/>',
+    phone: '<path d="M6 3.5h3l1.5 4.5-2 1.3a10 10 0 0 0 6.2 6.2l1.3-2 4.5 1.5v3A2 2 0 0 1 18.5 20 15 15 0 0 1 4 5.5a2 2 0 0 1 2-2z"/>',
+    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    pin: '<path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+    layers: '<path d="m12 4 9 5-9 5-9-5z"/><path d="m3 14 9 5 9-5"/>',
+    box: '<path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/>',
+    bays: '<rect x="3.5" y="5" width="7" height="14" rx="1.5"/><rect x="13.5" y="5" width="7" height="14" rx="1.5"/>',
+    car: '<path d="M4 16.5v-4l2-5h12l2 5v4zM6.5 16.5V19M17.5 16.5V19M4 12.5h16"/>',
+    dot: '<circle cx="12" cy="12" r="3"/>',
+  };
+  const NAV_ICONS = { Today: 'today', Pipeline: 'pipeline', Enquiries: 'pipeline', Applications: 'pipeline', Proposals: 'doc', Quotes: 'doc', 'Fee proposals': 'doc',
+    'Sales calls': 'phone', Holds: 'clock', Jobs: 'folder', Projects: 'folder', Programmes: 'folder', Events: 'folder', Clients: 'people', Students: 'people',
+    Money: 'money', Reports: 'chart', Schedule: 'calendar', Sites: 'pin', Drawings: 'layers', Suppliers: 'box', Bays: 'bays', Cars: 'car' };
+  function navIcon(word) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    for (const [k, v] of Object.entries({ viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.7', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' })) svg.setAttribute(k, v);
+    svg.innerHTML = ICON_PATHS[NAV_ICONS[word] || 'dot'];
+    return svg;
+  }
+  // What Ōto has ready on Today, in each trade's own words: the kind of offer, where he drafted it from, and for whom.
+  // Every name and figure is invented.
+  const NEXT = {
+    agency: ['proposal', 'Tuesday’s call', 'Northline Coffee: brand refresh', 18400],
+    consulting: ['enrolment offer', 'her application and call', 'Sam Ortiz: 12-week programme', 4800],
+    trades: ['quote', 'Tuesday’s site visit', 'Hale kitchen: full refit', 24600],
+    architecture: ['fee proposal', 'the brief and the site survey', 'Linden House: stages 2 to 4', 38000],
+    events: ['offer', 'Saturday’s viewing', 'Moreno wedding: 120 guests', 21400],
+    detailing: ['quote', 'the check-in photos', 'Avery: ceramic coating', 2400],
+    other: ['proposal', 'Tuesday’s call', 'Northline Coffee: new project', 18400],
+  };
+
   // The preview: its name, address and opening screen follow the industry and the brand switch.
   const branded = () => Boolean(box('brand')?.checked);
   function dress() {
@@ -278,7 +748,20 @@ if (boxes.length) {
     if (brandName) brandName.textContent = name;
     if (logo) logo.textContent = name.charAt(0).toUpperCase();
     url.textContent = box('white')?.checked ? `portal.${slug}.com` : `${slug}.noti.app`;
-    $$('.app__nav li[data-base]').forEach((li, i) => { li.textContent = ind.nav[i] || ''; });
+    $$('.app__nav li[data-base]').forEach((li, i) => {
+      const word = ind.nav[i] || '';
+      const label = document.createElement('span'); label.textContent = word;
+      const parts = [navIcon(word), label];
+      if (i === 0) { const gate = document.createElement('b'); gate.className = 'app__gate'; gate.textContent = '1'; parts.push(gate); }
+      li.replaceChildren(...parts);
+    });
+    const [noun, from, what, fig] = NEXT[industry] || NEXT.agency;
+    const brief = $('[data-app-brief]');
+    const said = `One ${noun} waits for your yes. I drafted it from ${from} and checked every figure.`;
+    if (brief && brief.dataset.said !== said) { brief.dataset.said = said; says(brief, said); }
+    const next = $('[data-app-next]'), nextFig = $('[data-app-fig]');
+    if (next) next.textContent = what;
+    if (nextFig) nextFig.textContent = usd(fig);
     $$('.w[data-base]').forEach((w) => {
       const [label, big, sub] = ind.w[Number(w.dataset.base)];
       $('.w__label', w).textContent = label;
