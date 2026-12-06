@@ -1227,7 +1227,7 @@ input, textarea { caret-color: var(--red); }
 .demo__stage > * { min-width: 0; }
 
 /* ---- Ōto, in your pocket: a phone held in the light, playing four moments in a loop, with the list beside it lit in step
-   (Wiktor, 2026-12-06). One transform on the phone, no 3D context inside it: the hero taught that nested 3D flickers. ---- */
+   (Wiktor, 2026-12-06). ---- */
 .pocket { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; gap: clamp(32px, 6vw, 104px); margin-top: clamp(96px, 11vw, 168px); }
 .pocket__title { margin-top: 12px; font: 400 clamp(30px, 3.6vw, 54px)/1.02 var(--serif); letter-spacing: -.022em; text-wrap: balance; }
 .pocket__list { display: grid; gap: 4px; margin-top: clamp(24px, 3vw, 40px); }
@@ -1243,16 +1243,53 @@ input, textarea { caret-color: var(--red); }
 .pocket__list button:hover b { color: #fff; }
 .pocket__note { margin-top: 22px; padding-left: 22px; font-size: 14px; color: rgba(255, 255, 255, .5); }
 
-.pocket__stage { position: relative; display: grid; place-items: center; min-height: clamp(560px, 50vw, 720px); perspective: 1700px; }
+.pocket__stage { position: relative; display: grid; place-items: center; min-height: clamp(560px, 50vw, 720px); perspective: 1050px; perspective-origin: 50% 40%; }
 /* the light it stands in: the brand's horizon, low behind the phone */
 .pocket__stage::before { content: ""; position: absolute; inset: -12% -30% -16%; z-index: -1; pointer-events: none;
   background: radial-gradient(34% 26% at 50% 80%, rgba(142, 155, 255, .42), rgba(74, 91, 255, .18) 45%, transparent 100%), radial-gradient(30% 36% at 50% 48%, rgba(42, 62, 244, .3), transparent 100%); }
 .pocket__shade { position: absolute; left: 50%; bottom: 4%; width: min(300px, 60%); height: 34px; margin-left: max(-150px, -30%); border-radius: 50%; background: rgba(0, 0, 12, .85); filter: blur(18px); }
-.phone { position: relative; width: clamp(240px, 21vw, 300px); aspect-ratio: 9 / 19.2; padding: 3.1%; border-radius: 15.5% / 7.3%;
-  background: linear-gradient(140deg, #4b4e6b 0%, #17182e 22%, #0b0c19 55%, #2c2e48 82%, #121326 100%);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2), inset 0 0 0 2.5px rgba(0, 0, 0, .7), 0 60px 110px -30px rgba(0, 0, 12, .95), 0 0 140px -10px rgba(42, 62, 244, .45);
-  transform: rotateY(-17deg) rotateX(7deg) rotateZ(2deg); }
-.phone__screen { position: relative; height: 100%; border-radius: 12.6% / 5.9%; overflow: hidden; container-type: inline-size; color: #fff;
+/* A phone with real depth (Wiktor, 2026-12-06: "redesign the phone 3D model ... so that maybe it can have a subtle
+   animation too"): one slab in 3D. A brushed-titanium wall (site.js cuts its rounded outline into flat strips and stands
+   them on edge, with the keys and antenna lines), a thin metal lip at the front, black glass, and the live chat on it.
+   Sizes are fractions of the width --w, so every part scales together. Nothing under .phone may take opacity, filter,
+   overflow or a mask: each of those flattens the 3D. */
+.phone { --w: clamp(240px, 21.5vw, 310px); --h: 2.1333; --r: .165; --t: .105; --lip: .0075; --bezel: .026;
+  position: relative; width: var(--w); height: calc(var(--w) * var(--h)); transform-style: preserve-3d;
+  transform: rotateX(calc(10deg - var(--py, 0) * 7deg)) rotateY(calc(-31deg + var(--px, 0) * 11deg)) rotateZ(5deg);
+  transition: transform 1.4s var(--ease); }
+.phone__body, .phone__wall { position: absolute; inset: 0; transform-style: preserve-3d; }
+.phone__back { position: absolute; inset: 0; border-radius: calc(var(--r) * var(--w)); background: linear-gradient(160deg, #3a3c48, #15161d 60%, #24252f);
+  transform: translateZ(calc(var(--t) * var(--w) / -2));
+  box-shadow: 0 70px 120px -30px rgba(0, 0, 12, .95), 0 0 150px -10px rgba(42, 62, 244, .5); }
+/* the wall: each strip is a short piece of the outline, its face lit by how it turns to the light (--s) and to the blue
+   horizon below (--b); across its depth it is brushed metal with a bright chamfer at each edge */
+.phone__wall i { position: absolute; left: 0; top: 0; --sl: calc(var(--l) * var(--w) + 1.2px); --sd: calc(var(--th, 1) * var(--t) * var(--w));
+  width: var(--sl); height: var(--sd); margin: calc(var(--sd) / -2) 0 0 calc(var(--sl) / -2);
+  transform: translate3d(calc(var(--x) * var(--w)), calc(var(--y) * var(--w)), 0) rotate(var(--a)) rotateX(90deg);
+  background:
+    linear-gradient(180deg, rgba(74, 91, 255, calc(var(--b) * .34)), rgba(142, 155, 255, calc(var(--b) * .5)) 50%, rgba(74, 91, 255, calc(var(--b) * .34))),
+    linear-gradient(180deg,
+      rgb(calc(var(--s) * 40) calc(var(--s) * 42) calc(var(--s) * 50)) 0%,
+      rgb(calc(var(--s) * 252) calc(var(--s) * 253) calc(var(--s) * 255)) 7%,
+      rgb(calc(var(--s) * 120) calc(var(--s) * 123) calc(var(--s) * 136)) 17%,
+      rgb(calc(var(--s) * 222) calc(var(--s) * 225) calc(var(--s) * 234)) 46%,
+      rgb(calc(var(--s) * 168) calc(var(--s) * 171) calc(var(--s) * 182)) 60%,
+      rgb(calc(var(--s) * 92) calc(var(--s) * 95) calc(var(--s) * 108)) 82%,
+      rgb(calc(var(--s) * 230) calc(var(--s) * 232) calc(var(--s) * 240)) 93%,
+      rgb(calc(var(--s) * 34) calc(var(--s) * 36) calc(var(--s) * 44)) 100%); }
+.phone__wall i.is-key { --th: .46; border-radius: 1px; }
+.phone__wall i.is-key-under { --th: .5; background: #17181f; }
+.phone__wall i.is-band { background: linear-gradient(180deg, #2a2c35, #4a4c58 50%, #2a2c35); }
+/* the front: a thin lip of the same metal, then black glass with the screen set in it */
+.phone__front { position: absolute; inset: 0; padding: calc(var(--lip) * var(--w)); border-radius: calc(var(--r) * var(--w));
+  background: linear-gradient(135deg, #f4f5fa 0%, #8c8f9b 26%, #dcdee6 52%, #6c6f7b 78%, #c6c8d2 100%);
+  transform: translateZ(calc(var(--t) * var(--w) / 2)); }
+.phone__glass { position: relative; height: 100%; padding: calc(var(--bezel) * var(--w)); border-radius: calc((var(--r) - var(--lip)) * var(--w)); background: #010103;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1), inset 0 1px 1px rgba(255, 255, 255, .22); }
+/* the light on the glass itself, above the screen: a broad sheen from the top left, and a soft edge reflection */
+.phone__glass::after { content: ""; position: absolute; z-index: 8; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(118deg, rgba(255, 255, 255, .13) 0%, rgba(255, 255, 255, .04) 22%, transparent 38%, transparent 74%, rgba(142, 155, 255, .07) 100%); }
+.phone__screen { position: relative; height: 100%; border-radius: calc((var(--r) - var(--lip) - var(--bezel)) * var(--w)); overflow: hidden; container-type: inline-size; color: #fff;
   background: radial-gradient(120% 60% at 50% 112%, rgba(74, 91, 255, .55), rgba(42, 62, 244, .18) 45%, transparent 70%), #05060f; }
 /* the island, and the light moving over the glass */
 .phone__screen::before { content: ""; position: absolute; z-index: 6; top: 2.6cqw; left: 50%; width: 29cqw; height: 8.4cqw; margin-left: -14.5cqw; border-radius: 9cqw; background: #000; }
@@ -1335,8 +1372,11 @@ input, textarea { caret-color: var(--red); }
 .ph-home { position: absolute; z-index: 4; left: 50%; bottom: 2.4cqw; width: 34cqw; height: 1.3cqw; margin-left: -17cqw; border-radius: 1cqw; background: rgba(255, 255, 255, .72); }
 
 @media (prefers-reduced-motion: no-preference) {
-  .phone { animation: phone-float 9s ease-in-out infinite alternate; }
-  @keyframes phone-float { from { translate: 0 -6px; } to { translate: 0 10px; } }
+  /* held in the hand: a slow breath of height and turn; it turns in as the section arrives (site.js sets is-away) */
+  .phone__body { animation: phone-sway 11s ease-in-out infinite alternate; }
+  @keyframes phone-sway { from { transform: translateY(-8px) rotateY(-3deg) rotateX(1.5deg); } to { transform: translateY(10px) rotateY(3deg) rotateX(-1.5deg); } }
+  .phone.is-away { transform: rotateX(16deg) rotateY(-62deg) rotateZ(9deg) translate3d(30px, 70px, -160px); transition-duration: 0s; }
+  .phone.is-coming { transition: transform 2.2s cubic-bezier(.16, .84, .24, 1); }
   .phone__screen::after { animation: glass 7s ease-in-out infinite; }
   @keyframes glass { 0%, 55% { translate: -40% 0; } 85%, 100% { translate: 40% 0; } }
   .phone.is-rec .wa-rec { animation: wa-blink 1s steps(2, jump-none) infinite; }
@@ -1345,7 +1385,7 @@ input, textarea { caret-color: var(--red); }
 @media (max-width: 1020px) {
   .pocket { grid-template-columns: minmax(0, 1fr); }
   .pocket__stage { order: -1; min-height: clamp(520px, 120vw, 620px); }
-  .phone { transform: rotateY(-10deg) rotateX(5deg) rotateZ(1deg); }
+  .phone { transform: rotateX(8deg) rotateY(-22deg) rotateZ(3deg); }
 }
 
 .sheet { position: relative; display: grid; grid-template-columns: 220px minmax(0, 1fr); width: min(1160px, 100%); border-radius: 22px; background: #000; color: #fff; font-size: 14px; line-height: 1.5; font-variant-numeric: tabular-nums; text-align: left;

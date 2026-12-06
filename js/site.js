@@ -262,9 +262,53 @@ if (plane) {
 // He writes first; the deposit invoice is approved with one tap on his question; a voice note updates a deal; a question is
 // answered from the records. The thread grows from the bottom. It plays while it is on screen; a click on the list jumps
 // to a moment (the chat before it is already there).
+// The phone's metal wall: its rounded outline cut into flat strips, each stood on edge where it belongs and lit by the
+// way it faces the light (up and to the right) and the blue horizon (below). Then the keys and the antenna lines.
+// Fractions of the phone's width, read from the same variables the CSS draws the front with.
+const wall = $('.phone__wall');
+if (wall) {
+  const cs = getComputedStyle(wall);
+  const H = parseFloat(cs.getPropertyValue('--h')) || 2.1333;
+  const R = parseFloat(cs.getPropertyValue('--r')) || 0.165;
+  const KEY = (-50 * Math.PI) / 180, N = 10, f = (n) => n.toFixed(4);
+  const strip = (x, y, phi, len, cls = '', out = 0) => {
+    const i = document.createElement('i');
+    if (cls) i.className = cls;
+    const s = 0.6 + 0.5 * Math.max(0, Math.cos(phi - KEY)), b = Math.max(0, Math.cos(phi - Math.PI / 2));
+    i.style.cssText = `--x:${f(x + Math.cos(phi) * out)};--y:${f(y + Math.sin(phi) * out)};--a:${((phi * 180) / Math.PI + 90).toFixed(2)}deg;--l:${f(len)};--s:${s.toFixed(3)};--b:${b.toFixed(3)}`;
+    wall.append(i);
+  };
+  const P = Math.PI;
+  strip(1, H / 2, 0, H - 2 * R); strip(0.5, H, P / 2, 1 - 2 * R); strip(0, H / 2, P, H - 2 * R); strip(0.5, 0, -P / 2, 1 - 2 * R);
+  [[1 - R, H - R, 0], [R, H - R, P / 2], [R, R, P], [1 - R, R, 1.5 * P]].forEach(([cx, cy, a0]) => {
+    const d = P / 2 / N, rm = R * Math.cos(d / 2);
+    for (let k = 0; k < N; k++) { const a = a0 + (k + 0.5) * d; strip(cx + rm * Math.cos(a), cy + rm * Math.sin(a), a, 2 * R * Math.sin(d / 2)); }
+  });
+  // the side key on the right; the action key and the two volume keys on the left (each on a dark seat)
+  [[1, 0, 0.255 * H, 0.23], [0, P, 0.175 * H, 0.08], [0, P, 0.265 * H, 0.15], [0, P, 0.355 * H, 0.15]].forEach(([x, a, y, len]) => {
+    strip(x, y, a, len + 0.012, 'is-key-under', 0.0015);
+    strip(x, y, a, len, 'is-key', 0.0085);
+  });
+  // antenna bands, where the metal is cut
+  [[1, 0, R + 0.05], [1, 0, H - R - 0.05], [0, P, H - R - 0.05]].forEach(([x, a, y]) => strip(x, y, a, 0.014, 'is-band', 0.0008));
+  [[0.72, H], [0.28, 0]].forEach(([x, y]) => strip(x, y, y ? P / 2 : -P / 2, 0.014, 'is-band', 0.0008));
+}
+
 const pocket = $('.pocket');
 if (pocket) {
   const phone = $('.phone', pocket);
+  // held in the light: it turns in as the section arrives, and leans a little toward the pointer
+  let turned = false;
+  if (!calm) phone.classList.add('is-away');
+  if (!calm && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const lim = (v) => Math.max(-1, Math.min(1, v));
+    pocket.addEventListener('pointermove', (e) => {
+      const r = phone.getBoundingClientRect();
+      phone.style.setProperty('--px', lim((e.clientX - (r.left + r.width / 2)) / 700).toFixed(3));
+      phone.style.setProperty('--py', lim((e.clientY - (r.top + r.height / 2)) / 500).toFixed(3));
+    });
+    pocket.addEventListener('pointerleave', () => { phone.style.setProperty('--px', '0'); phone.style.setProperty('--py', '0'); });
+  }
   const thread = $('.wa-thread', pocket);
   const msgs = $$('.wa-m[data-s]', pocket);
   const items = $$('.pocket__list li', pocket);
@@ -336,6 +380,11 @@ if (pocket) {
   items.forEach((li, k) => $('button', li).addEventListener('click', () => show(k)));
   new IntersectionObserver(([e]) => {
     live = e.isIntersecting;
+    if (live && !turned) {
+      turned = true;
+      phone.classList.add('is-coming'); phone.classList.remove('is-away');
+      setTimeout(() => phone.classList.remove('is-coming'), 2300);
+    }
     if (live) show(at); else { timers.forEach(clearTimeout); timers = []; }
   }, { threshold: 0.35 }).observe(pocket);
 }
