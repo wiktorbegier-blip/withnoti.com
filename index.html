@@ -16,7 +16,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://withnoti.com/#org","name":"NōTI","alternateName":["Noti","withnoti"],"url":"https://withnoti.com/","logo":"https://withnoti.com/assets/noti-touch-icon.png","email":"contact@withnoti.com"},{"@type":"WebSite","@id":"https://withnoti.com/#site","url":"https://withnoti.com/","name":"NōTI","publisher":{"@id":"https://withnoti.com/#org"}},{"@type":"SoftwareApplication","@id":"https://withnoti.com/#app","name":"NōTI","url":"https://withnoti.com/","applicationCategory":"BusinessApplication","operatingSystem":"Web","description":"NōTI replaces the tools a service business pays for one by one: clients, booking, e-signed proposals, invoices and projects. Ōto, its AI, does the busywork.","publisher":{"@id":"https://withnoti.com/#org"},"offers":{"@type":"Offer","price":"399","priceCurrency":"USD","availability":"https://schema.org/PreOrder","url":"https://withnoti.com/#early-access","priceSpecification":{"@type":"UnitPriceSpecification","price":"399","priceCurrency":"USD","unitText":"month","referenceQuantity":{"@type":"QuantitativeValue","value":1,"unitCode":"MON"}}},"featureList":["Front Desk","Films","Visuals","Forecast","Scope watch","Capacity","Client flows","Reviews and referrals","White label","Priority support","Custom brand","Onboarding film","Moving your data in","Team training","A custom feature"]},{"@type":"FAQPage","@id":"https://withnoti.com/#faq","mainEntity":[{"@type":"Question","name":"Can I use NōTI today?","acceptedAnswer":{"@type":"Answer","text":"Not yet. It is in development. Book a free demo: we show you the product on a call, set up for your business, and tell you when your place opens."}},{"@type":"Question","name":"Who is Ōto?","acceptedAnswer":{"@type":"Answer","text":"The AI assistant inside NōTI. He reads, compares and drafts: the offer after a call, the change order when a client asks for more. Nothing reaches a client until a person approves it."}},{"@type":"Question","name":"Who is it for?","acceptedAnswer":{"@type":"Answer","text":"Companies that run their client work on a stack of tools: proposals, contracts, scheduling, projects, time and invoices. Each trade has its own edition: agencies and studios, architects and engineers, online mentors and coaches, events, trades and car detailing studios. One price covers up to fifteen people."}},{"@type":"Question","name":"Do my clients need an account?","acceptedAnswer":{"@type":"Answer","text":"No. A client gets one link for the proposal, files, approvals, messages and status. Clients are always free."}},{"@type":"Question","name":"Do I keep my accounting tool?","acceptedAnswer":{"@type":"Answer","text":"Yes. Accounting, payroll, email and team chat stay where they are. NōTI syncs with them."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://withnoti.com/#org","name":"NōTI","alternateName":["Noti","withnoti"],"url":"https://withnoti.com/","logo":"https://withnoti.com/assets/noti-touch-icon.png","email":"contact@withnoti.com"},{"@type":"WebSite","@id":"https://withnoti.com/#site","url":"https://withnoti.com/","name":"NōTI","publisher":{"@id":"https://withnoti.com/#org"}},{"@type":"SoftwareApplication","@id":"https://withnoti.com/#app","name":"NōTI","url":"https://withnoti.com/","applicationCategory":"BusinessApplication","operatingSystem":"Web","description":"NōTI replaces the tools a service business pays for one by one: clients, booking, e-signed proposals, invoices and projects. Ōto, its AI, does the busywork.","publisher":{"@id":"https://withnoti.com/#org"},"offers":{"@type":"Offer","price":"399","priceCurrency":"USD","availability":"https://schema.org/PreOrder","url":"https://withnoti.com/#early-access","priceSpecification":{"@type":"UnitPriceSpecification","price":"399","priceCurrency":"USD","unitText":"month","referenceQuantity":{"@type":"QuantitativeValue","value":1,"unitCode":"MON"}}},"featureList":["Front Desk","Films","Visuals","Forecast","Scope watch","Capacity","Client flows","Reviews and referrals","White label","Priority support","Custom brand","Onboarding film","Moving your data in","Team training","A custom feature"]},{"@type":"FAQPage","@id":"https://withnoti.com/#faq","mainEntity":[{"@type":"Question","name":"Can I use NōTI today?","acceptedAnswer":{"@type":"Answer","text":"Not yet. It is in development. Book a free demo: we show you the product on a call, set up for your business, and tell you when your place opens."}},{"@type":"Question","name":"Who is Ōto?","acceptedAnswer":{"@type":"Answer","text":"The AI assistant inside NōTI. He reads, compares and drafts: the offer after a call, the change order when a client asks for more. Nothing reaches a client until a person approves it. Watch him at work (1:26)"}},{"@type":"Question","name":"Who is it for?","acceptedAnswer":{"@type":"Answer","text":"Companies that run their client work on a stack of tools: proposals, contracts, scheduling, projects, time and invoices. Each trade has its own edition: agencies and studios, architects and engineers, online mentors and coaches, events, trades and car detailing studios. One price covers up to fifteen people."}},{"@type":"Question","name":"Do my clients need an account?","acceptedAnswer":{"@type":"Answer","text":"No. A client gets one link for the proposal, files, approvals, messages and status. Clients are always free."}},{"@type":"Question","name":"Do I keep my accounting tool?","acceptedAnswer":{"@type":"Answer","text":"Yes. Accounting, payroll, email and team chat stay where they are. NōTI syncs with them."}}]}]}</script>
 <meta name="theme-color" content="#2A3EF4">
 <link rel="icon" href="./favicon.ico?v=2" sizes="32x32">
 <link rel="icon" href="./assets/noti-icon.svg?v=2" type="image/svg+xml">
@@ -131,6 +131,7 @@
       <div class="hero__actions">
         <a class="btn btn--light" href="#early-access">Book a free demo</a>
         <a class="link link--light" href="#configure">Build your plan</a>
+        <button type="button" class="watch-oto" data-watch="oto-dialog"><span class="watch__play" aria-hidden="true"></span>Watch <span class="wm">Ōto</span> at work<span class="watch__len">1:26</span></button>
       </div>
       <p class="rating"><span class="rating__stars" style="--fill: 98%" aria-hidden="true">★★★★★</span><b>4.9</b><span>from 134 reviews</span></p>
     </div>
@@ -358,6 +359,14 @@
   <button type="button" class="film-dialog__close" data-close aria-label="Close">Close</button>
 </dialog>
 
+<!-- Ōto at work (Wiktor, 2026-12-06: "add a button on our website where we mention Oto to watch the video about Oto ai
+     agent"): the welcome film v2, "The Engine", with his voice, so it opens with sound and controls. -->
+<dialog class="film-dialog" id="oto-dialog" aria-label="Ōto at work, a film">
+  <video controls playsinline preload="none" data-src="./films/oto-engine.mp4" poster="./films/oto-engine.jpg"></video>
+  <p>One night with <span class="wm">Ōto</span>, the AI engine at the core of <span class="wm">NōTI</span>. His voice is AI-generated. Names and figures are example data.</p>
+  <button type="button" class="film-dialog__close" data-close aria-label="Close">Close</button>
+</dialog>
+
 <section class="config" id="configure">
   <div class="wrap">
     <div class="section-head">
@@ -441,7 +450,7 @@ billed yearly</small></p>
                   <li><b>Renewals</b><span>A renewal deal appears before a retainer ends.</span></li>
                 </ul></div>
                 <div class="feats__group"><p class="feats__stage">Every day</p><ul>
-                  <li><b>Import and set-up</b><span>Your export, spreadsheet or website turned into clients and services.</span></li>
+                  <li><b>Import and set-up</b><span>Your export or spreadsheet turned into clients and services.</span></li>
                   <li><b>Ready-made automations</b><span>Reminders and follow-ups for your trade, on with one tap.</span></li>
                   <li><b>Connections</b><span>QuickBooks or Xero, Stripe, Google and Microsoft calendars and mail, Slack. Export everything, any time.</span></li>
                   <li><b>Team and roles</b><span>Owners approve prices and settings; everyone else does the work.</span></li>
@@ -727,7 +736,7 @@ billed yearly</small></p>
       </details>
       <details>
         <summary><span>Who is <span class="wm">Ōto</span>?</span></summary>
-        <p>The AI assistant inside <span class="wm">NōTI</span>. He reads, compares and drafts: the offer after a call, the change order when a client asks for more. Nothing reaches a client until a person approves it.</p>
+        <p>The AI assistant inside <span class="wm">NōTI</span>. He reads, compares and drafts: the offer after a call, the change order when a client asks for more. Nothing reaches a client until a person approves it. <button type="button" class="link watch-inline" data-watch="oto-dialog">Watch him at work (1:26)</button></p>
       </details>
       <details>
         <summary><span>Who is it for?</span></summary>

@@ -1100,11 +1100,10 @@ if (boxes.length) {
   });
 }
 
-// ---- the example film ----
-const filmDialog = $('#film-dialog');
-if (filmDialog) {
+// ---- the films: the add-on's example (data-watch with no value) and Ōto at work (data-watch="oto-dialog", 2026-12-06) ----
+for (const filmDialog of $$('.film-dialog')) {
   const v = $('video', filmDialog);
-  for (const b of $$('[data-watch]')) b.addEventListener('click', () => {
+  for (const b of $$('[data-watch]').filter((x) => (x.dataset.watch || 'film-dialog') === filmDialog.id)) b.addEventListener('click', () => {
     if (!v.src) v.src = v.dataset.src;
     if (typeof filmDialog.showModal === 'function') filmDialog.showModal(); else filmDialog.setAttribute('open', '');
     v.play().catch(() => {});
@@ -1344,3 +1343,344 @@ if (form) {
     if (note) note.hidden = false;
   });
 }
+
+// ---- each add-on at work (2026-12-06; Wiktor: "for each addon on the website lets have an animation of what it does so
+// that the viewer understand its use"). A small window beside the card plays a short scene of the add-on's job in the app's
+// own pieces, rests on its last frame and plays again, only while it is open. With a mouse it opens on hover (after a
+// moment) or keyboard focus and is never on the card, so the click that ticks it still lands. On a touch screen the card's
+// picture becomes a "See it work" button. Claims follow docs/16 (the add-on menu) and docs/22: Ōto drafts and holds, and
+// nothing reaches a client before the owner's yes. Names and figures are example data, and the window says so.
+(() => {
+  const cards = $$('.step--adds .add, .step--once .add');
+  if (!cards.length) return;
+  const tick = '<svg class="dm-tick" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7"/><path d="M5 8.3l2 2 4-4.3"/></svg>';
+  const gate = (text, d) => `<span class="dm-chip dm-chip--gate${d === undefined ? '' : ' dm-a'}"${d === undefined ? '' : ` style="--d:${d}"`}><span class="dm-dot"></span>${text}</span>`;
+  const oto = (gear, moods, extra = '') => `<span class="dm-oto ${extra}" data-gear="${gear}" data-moods="${moods}"></span>`;
+  const SCENES = {
+    lead: {
+      len: 5.6,
+      cap: 'Answers your website chat and enquiry email at any hour. It says it is AI, quotes only from your price book, and holds the call time until you say yes.',
+      html: `<div class="dm-col">
+        <p class="dm-s dm-a" style="--d:0;align-self:flex-end">Website chat · 01:37</p>
+        <p class="dm-bub dm-bub--me dm-a" style="--d:.25">Do you do brand refreshes?</p>
+        <div class="dm-row" style="align-items:flex-end">${oto('headset', '0:listening,1.0:working,2.1:rest,4.6:yes', 'dm-a" style="--d:.8')}
+          <div class="dm-stack" style="flex:1;justify-items:start;align-items:end"><span class="dm-dots dm-mid" style="--d:1.0;--e:1.9"><i></i><i></i><i></i></span>
+          <p class="dm-bub dm-a" style="--d:2.0;max-width:94%">I&rsquo;m <span class="wm">Ōto</span>, an AI assistant. Yes: brand identity is <b>$6,800</b>, from the price book. A call on Thu at 10:00?</p></div></div>
+        <p class="dm-bub dm-bub--me dm-a" style="--d:3.4">Thu at 10:00 works.</p>
+        <div class="dm-card dm-row dm-slide" style="--d:4.4"><span class="dm-t">Call · Thu 10:00 · Dana</span><span class="dm-sp"></span>${gate('Held for your yes')}</div>
+      </div>`,
+    },
+    offerfilm: {
+      len: 5.6,
+      cap: 'Your approved offer becomes a short film in your brand, with the price from your price book and an AI voice that says it is AI. It goes to the client after your yes.',
+      html: `<div class="dm-col">
+        <div class="dm-row dm-a" style="--d:0"><span class="dm-k">Offer · Northline Coffee</span><span class="dm-chip dm-chip--ok"><span class="dm-dot dm-dot--ok"></span>Approved</span><span class="dm-sp"></span>${oto('clapper', '0:working,4.3:yes')}</div>
+        <div class="dm-film dm-pop" style="--d:.5">
+          <p class="dm-film__title dm-type" style="--d:1.3;--t:.9;--n:25">A new brand for Northline</p>
+          <p class="dm-film__fig dm-a" style="--d:2.2">$18,400<span>from the price book</span></p>
+          <span class="dm-film__ai dm-a" style="--d:2.8">AI voice</span>
+          <i class="dm-film__play dm-pop" style="--d:3.9"></i>
+          <span class="dm-film__bar"><i class="dm-grow" style="--d:.6;animation-duration:3.2s"></i></span>
+        </div>
+        <div class="dm-stack"><p class="dm-s dm-mid" style="--d:.6;--e:3.7">Making the film from the offer</p>${gate('Film ready. Yours to approve', 3.9)}</div>
+      </div>`,
+    },
+    visuals: {
+      len: 5.4,
+      cap: 'A photo or a sketch in, three concept images for the offer out in about a minute. Each is marked as an AI visualisation.',
+      html: `<div class="dm-col">
+        <div class="dm-row" style="align-items:stretch;gap:10px;flex:1">
+          <div class="dm-card dm-a" style="--d:0;width:104px;flex:none;display:flex;flex-direction:column;gap:7px"><span class="dm-k">Your sketch</span>
+            <div class="dm-scanbox" style="margin:auto 0"><svg class="dm-sketch" viewBox="0 0 100 74" aria-hidden="true">
+              <path class="dm-draw" pathLength="1" style="--d:.15;--t:1" d="M6 68H94M14 68V32H86V68"/>
+              <path class="dm-draw" pathLength="1" style="--d:.5;--t:.9" d="M9 32l8-11h66l8 11M9 32q4 6 8 0q4 6 8 0q4 6 8 0q4 6 8 0q4 6 8 0q4 6 8 0q4 6 8 0q4 6 8 0q4 6 8 0q4 6 8 0"/>
+              <path class="dm-draw" pathLength="1" style="--d:.9;--t:.7" d="M44 68V46H56V68M20 44H37V58H20ZM63 44H80V58H63Z"/>
+            </svg><i class="dm-scanline dm-scan" style="--d:1.3"></i></div></div>
+          <div class="dm-col" style="flex:1;gap:7px;min-width:0;justify-content:center">
+            <div class="dm-row dm-a" style="--d:1.2;gap:6px">${oto('', '0:reading,1.4:working,3.6:pleased')}<span class="dm-k">Three concepts</span></div>
+            <div class="dm-vis"><figure class="dm-vi dm-pop" style="--d:2.0"><svg viewBox="0 0 64 88" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="dmv1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7E6C8"/><stop offset="1" stop-color="#E6C391"/></linearGradient></defs><rect width="64" height="88" fill="url(#dmv1)"/><rect y="72" width="64" height="16" fill="#B4916A"/><rect x="8" y="40" width="48" height="32" fill="#F4F5FB"/><rect x="18" y="23" width="28" height="7" rx="1.5" fill="#14231C"/><path d="M5 40l5-9h44l5 9z" fill="#1F5A45"/><path d="M15 31h6l-1.5 9h-6.5zM27 31h5v9h-6zM38 31h5l1.5 9h-6zM49 31h5l3.5 9h-6.5z" fill="#F4F5FB"/><rect x="12" y="46" width="13" height="12" rx="1" fill="#2A3EF4" opacity=".3"/><rect x="39" y="46" width="13" height="12" rx="1" fill="#2A3EF4" opacity=".3"/><rect x="28" y="50" width="8" height="22" rx="1" fill="#14231C"/></svg><figcaption>AI</figcaption></figure><figure class="dm-vi dm-pop" style="--d:2.4"><svg viewBox="0 0 64 88" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="dmv2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A3EF4"/><stop offset="1" stop-color="#0E0F28"/></linearGradient></defs><rect width="64" height="88" fill="url(#dmv2)"/><rect y="72" width="64" height="16" fill="#0B0C22"/><rect x="8" y="40" width="48" height="32" fill="#1C2350"/><rect x="18" y="23" width="28" height="7" rx="1.5" fill="#C08A3E"/><path d="M5 40l5-9h44l5 9z" fill="#C08A3E"/><path d="M15 31h6l-1.5 9h-6.5zM27 31h5v9h-6zM38 31h5l1.5 9h-6zM49 31h5l3.5 9h-6.5z" fill="#14231C"/><rect x="12" y="46" width="13" height="12" rx="1" fill="#FFD58A" opacity=".95"/><rect x="39" y="46" width="13" height="12" rx="1" fill="#FFD58A" opacity=".95"/><rect x="28" y="50" width="8" height="22" rx="1" fill="#0B0C22"/></svg><figcaption>AI</figcaption></figure><figure class="dm-vi dm-pop" style="--d:2.8"><svg viewBox="0 0 64 88" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="dmv3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9C3FF"/><stop offset="1" stop-color="#6E7CFF"/></linearGradient></defs><rect width="64" height="88" fill="url(#dmv3)"/><rect y="72" width="64" height="16" fill="#2B2E52"/><rect x="8" y="40" width="48" height="32" fill="#22243F"/><rect x="18" y="23" width="28" height="7" rx="1.5" fill="#F4F5FB"/><path d="M5 40l5-9h44l5 9z" fill="#E4E5F2"/><path d="M15 31h6l-1.5 9h-6.5zM27 31h5v9h-6zM38 31h5l1.5 9h-6zM49 31h5l3.5 9h-6.5z" fill="#8E9BFF"/><rect x="12" y="46" width="13" height="12" rx="1" fill="#B9F0FF" opacity=".85"/><rect x="39" y="46" width="13" height="12" rx="1" fill="#B9F0FF" opacity=".85"/><rect x="28" y="50" width="8" height="22" rx="1" fill="#0E0F28"/></svg><figcaption>AI</figcaption></figure></div>
+            <p class="dm-s dm-a" style="--d:3.1">Each marked as an AI visualisation</p>
+          </div></div>
+        <div class="dm-card dm-row dm-slide" style="--d:3.8"><span class="dm-t">Added to the offer · Northline Coffee</span><span class="dm-sp"></span>${tick}</div>
+      </div>`,
+    },
+    forecast: {
+      len: 5.4,
+      cap: 'Cash for the next 90 days from your pipeline, invoices and retainers, and a warning before a job goes over budget.',
+      html: `<div class="dm-col" style="gap:6px">
+        <div class="dm-row dm-a" style="--d:0;align-items:flex-start"><div><p class="dm-k">Cash, next 90 days</p><p class="dm-big" style="margin-top:3px"><span class="cur">$</span><span data-dm-n="48200" data-dm-d=".3" data-dm-ms="1400">48,200</span></p></div><span class="dm-sp"></span>${oto('visor', '0:reading,3.0:concerned,4.4:rest')}</div>
+        <svg class="dm-chart" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="dm-grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A5BFF" stop-opacity=".45"/><stop offset="1" stop-color="#4A5BFF" stop-opacity="0"/></linearGradient></defs>
+          <path class="dm-area dm-a" style="--d:1.4" d="M0 50C40 46 60 34 100 36S160 24 200 26S260 12 300 14V60H0Z"/>
+          <path class="dm-line dm-draw" pathLength="1" style="--d:.3;--t:1.4" d="M0 50C40 46 60 34 100 36S160 24 200 26S260 12 300 14"/></svg>
+        <div class="dm-row dm-s dm-a" style="--d:1.2"><span>30 days</span><span class="dm-sp"></span><span>60</span><span class="dm-sp"></span><span>90</span></div>
+        <div class="dm-row dm-a" style="--d:1.9;gap:5px"><span class="dm-s">From</span><span class="dm-chip">Pipeline</span><span class="dm-chip">Invoices</span><span class="dm-chip">Retainers</span></div>
+        <div class="dm-card dm-row dm-slide" style="--d:3.0"><span class="dm-dot dm-dot--ember"></span><div style="min-width:0"><p class="dm-t">Harbor &amp; Pine is heading over budget</p><p class="dm-s">82% of the budget spent, 60% of the work done</p></div></div>
+      </div>`,
+    },
+    co: {
+      len: 5.6,
+      cap: 'Spots extra work in client messages, and time running past the offer, and drafts the change order. You send it.',
+      html: `<div class="dm-col">
+        <div class="dm-card dm-a" style="--d:0"><div class="dm-row"><span class="dm-k">Dana · Northline Coffee</span><span class="dm-sp"></span><span class="dm-s">Message</span></div>
+          <p class="dm-t" style="margin-top:3px">Could you <span class="dm-hl" style="--d:1.0">also add a menu page</span>?</p></div>
+        <div class="dm-row dm-a" style="--d:1.1">${oto('monocle', '0:reading,1.0:caught,2.2:working,4.3:yes')}<span class="dm-chip dm-chip--blue">Not in the signed offer</span></div>
+        <div class="dm-card dm-slide" style="--d:2.1"><div class="dm-row"><span class="dm-k">Change order · Menu page</span><span class="dm-sp"></span><span class="dm-big" style="font-size:22px"><span class="cur">$</span><span data-dm-n="450" data-dm-d="2.4" data-dm-ms="700">450</span></span></div>
+          <div class="dm-row" style="margin-top:4px"><span class="dm-chip dm-chip--blue">Price book</span><span class="dm-sp"></span><span class="dm-s dm-a" style="--d:3.1">Extras on this project: 3 · $1,350</span></div></div>
+        ${gate('Drafted. Waits for your yes', 4.2)}
+      </div>`,
+    },
+    cap: {
+      len: 5.6,
+      cap: 'Each person&rsquo;s booked work against their hours, weeks ahead, and a proposed plan for next month.',
+      html: `<div class="dm-col">
+        <div class="dm-row dm-a" style="--d:0"><span class="dm-k">Next month · booked against hours</span><span class="dm-sp"></span>${oto('', '0:reading,2.6:thinking,3.7:yes')}</div>
+        <div class="dm-capr dm-a" style="--d:.15"><span class="dm-t">Ana</span><div class="dm-bar"><i class="dm-grow" style="--d:.3;width:86%"></i></div><span class="dm-s">86%</span></div>
+        <div class="dm-capr dm-a" style="--d:.3"><span class="dm-t">Leo</span><div class="dm-bar"><i class="dm-grow" style="--d:.45;width:52%"></i></div><span class="dm-s">52%</span></div>
+        <div class="dm-capr dm-a" style="--d:.45"><span class="dm-t">Sam</span><div class="dm-bar dm-bar--split"><i class="dm-grow" style="--d:.6;width:30%"></i><i class="dm-prop dm-grow" style="--d:3.0;width:14%"></i></div><span class="dm-stack"><span class="dm-s dm-old" style="--e:3.0">30%</span><span class="dm-s dm-a" style="--d:3.1;color:#fff">44%</span></span></div>
+        <div class="dm-card dm-row dm-slide" style="--d:1.7"><span class="dm-t">New: Northline menu page</span><span class="dm-sp"></span><span class="dm-s">12 hours</span></div>
+        <div class="dm-row dm-a" style="--d:3.5;gap:6px"><span class="dm-chip dm-chip--blue">Proposed: Sam</span>${gate('Waits for your yes')}</div>
+      </div>`,
+    },
+    flows: {
+      len: 6,
+      cap: 'One guided journey for each client: forms, files, signatures, then review rounds with comments and versions until they approve.',
+      html: `<div class="dm-paper dm-col dm-a" style="--d:0;padding:10px 11px;gap:7px">
+        <div class="dm-row"><span class="dm-brand"><i></i>Ridgeway Studio</span><span class="dm-sp"></span><span class="dm-s">For Dana · Northline Coffee</span></div>
+        <div class="dm-pips"><i class="is-done"></i><i class="is-done"></i><i class="is-done"></i><i class="is-done"></i><i class="is-done dm-grow" style="--d:4.1"></i><i></i></div>
+        <p class="dm-s">Brief, files, kickoff and signature done · Step 5: review</p>
+        <div class="dm-row" style="align-items:stretch;gap:8px">
+          <figure class="dm-proof"><span class="dm-s">Round 1</span><div class="dm-art" style="--s:18px;--y:38%"></div><span class="dm-pin dm-pop" style="--d:.9"></span><span class="dm-note dm-a" style="--d:1.2">Larger logo, please</span></figure>
+          <figure class="dm-proof dm-slide" style="--d:2.4"><span class="dm-s">Round 2</span><div class="dm-art" style="--s:34px"></div></figure>
+        </div>
+        <div class="dm-row"><span class="dm-approve dm-press" style="--d:3.6">Approve</span><span class="dm-sp"></span><span class="dm-stack" style="justify-items:end"><span class="dm-s dm-old" style="--e:3.8">Versions side by side</span><span class="dm-chip dm-chip--okl dm-a" style="--d:3.9">Approved by Dana · recorded</span></span></div>
+      </div>`,
+    },
+    reviews: {
+      len: 5.8,
+      cap: 'After every project, a request for a review at the client&rsquo;s happiest moment, and the referrals they send. Each request waits for your yes.',
+      html: `<div class="dm-col">
+        <div class="dm-row dm-a" style="--d:0"><span class="dm-k">Northline Coffee · work approved</span><span class="dm-sp"></span><span class="dm-chip dm-chip--ok"><span class="dm-dot dm-dot--ok"></span>Approved</span></div>
+        <div class="dm-card dm-a" style="--d:.5"><div class="dm-row">${oto('pen', '0:working,2.1:yes,3.3:pleased')}<span class="dm-k">Drafted for you</span><span class="dm-sp"></span><span class="dm-stack" style="justify-items:end">${gate('Waits for your yes').replace('dm-chip--gate"', 'dm-chip--gate dm-mid" style="--d:2.1;--e:3.1"')}<span class="dm-chip dm-chip--blue dm-a" style="--d:3.2">Sent after your yes</span></span></div>
+          <p class="dm-t dm-a" style="--d:1.0;margin-top:5px">Dana, would you share a few words about the new brand?</p></div>
+        <div class="dm-card dm-row dm-slide" style="--d:4.0"><span class="dm-stars">★★★★★</span><span class="dm-t">&ldquo;Calm, clear and on budget.&rdquo;</span></div>
+        <div class="dm-row dm-a" style="--d:4.7"><span class="dm-big" style="font-size:22px">4.9</span><span class="dm-s">average</span><span class="dm-sp"></span><span class="dm-chip">2 referrals · rewards tracked</span></div>
+      </div>`,
+    },
+    white: {
+      len: 5.2,
+      cap: 'Your domain and sending address, and your brand on offers, the client&rsquo;s page and messages. Our name is gone.',
+      html: `<div class="dm-col">
+        <div class="dm-stack"><span class="dm-url dm-old" style="--e:1.0">app.withnoti.com/ridgeway</span><span class="dm-url dm-a" style="--d:1.0;color:#fff"><span class="dm-type" style="--d:1.05;--t:.8;--n:25">portal.ridgewaystudio.com</span></span></div>
+        <div class="dm-paper" style="padding:10px 11px">
+          <div class="dm-row"><span class="dm-stack"><span class="dm-k dm-old" style="--e:1.8">Client page</span><span class="dm-brand dm-a" style="--d:1.9"><i></i>Ridgeway Studio</span></span><span class="dm-sp"></span><span class="dm-s">For Dana · Northline Coffee</span></div>
+          <div class="dm-row" style="margin-top:8px;gap:7px"><span class="dm-t" style="color:#0E0F28">Offer · Brand and website</span><span class="dm-sp"></span><span class="dm-stack"><span class="dm-approve dm-old" style="--e:2.4">Accept</span><span class="dm-approve dm-a" style="--d:2.5;background:#1F5A45;border-radius:999px">Accept</span></span></div>
+        </div>
+        <div class="dm-card dm-row dm-a" style="--d:3.0"><span class="dm-s">From</span><span class="dm-t">hello@ridgewaystudio.com</span><span class="dm-sp"></span>${tick}</div>
+        <p class="dm-s dm-a" style="--d:3.6">Offers, the client&rsquo;s page and messages, in your brand</p>
+      </div>`,
+    },
+    support: {
+      len: 4.8,
+      cap: 'A named person at NōTI who answers you the same day.',
+      html: `<div class="dm-col">
+        <div class="dm-row dm-a" style="--d:0"><b class="dm-ini">M</b><div><p class="dm-t">Maya</p><p class="dm-s">Your contact at <span class="wm">NōTI</span></p></div><span class="dm-sp"></span><span class="dm-chip dm-chip--ok dm-a" style="--d:3.2"><span class="dm-dot dm-dot--ok"></span>Same day</span></div>
+        <p class="dm-bub dm-bub--me dm-a" style="--d:.5">Can we bring in last year&rsquo;s invoices?</p>
+        <div class="dm-stack" style="justify-items:start"><span class="dm-dots dm-mid" style="--d:1.2;--e:2.1"><i></i><i></i><i></i></span><p class="dm-bub dm-a" style="--d:2.2">Yes. I&rsquo;ll walk you through it today at 15:00.</p></div>
+        <div class="dm-card dm-row dm-slide" style="--d:3.7"><span class="dm-k">Today 15:00</span><span class="dm-t">Importing invoices, with Maya</span><span class="dm-sp"></span>${tick}</div>
+      </div>`,
+    },
+    brand: {
+      len: 5.4,
+      cap: 'Your logo, two colours and a typeface on every screen, offer, client page and email. Set once.',
+      html: `<div class="dm-row" style="height:100%;align-items:center;gap:10px">
+        <div class="dm-card dm-col dm-a" style="--d:0;width:112px;flex:none;gap:9px;height:auto"><span class="dm-k">Brand form</span>
+          <div class="dm-row dm-pop" style="--d:.3"><i class="dm-logo-mark"></i><span class="dm-s">Logo</span></div>
+          <div class="dm-row" style="gap:5px"><i class="dm-sw dm-pop" style="--d:.8;background:#1F5A45"></i><i class="dm-sw dm-pop" style="--d:1.05;background:#C08A3E"></i><span class="dm-s">Colours</span></div>
+          <div class="dm-row dm-pop" style="--d:1.35"><span class="dm-aa">Aa</span><span class="dm-s">Typeface</span></div></div>
+        <div class="dm-col" style="flex:1;min-width:0;height:auto">
+          <div class="dm-stack">
+            <div class="dm-offer dm-offer--noti"><p class="dm-offer__h">Offer · Northline Coffee</p><p class="dm-ln"><span>Brand identity</span><span>$6,800</span></p><p class="dm-ln"><span>Website, 8 pages</span><span>$9,200</span></p><p class="dm-ln"><span>Photography day</span><span>$1,900</span></p><span class="dm-offer__btn">Accept</span></div>
+            <div class="dm-offer dm-offer--brand dm-wipe" style="--d:2.0"><p class="dm-offer__h"><span class="dm-brand"><i></i>Ridgeway Studio</span></p><p class="dm-ln"><span>Brand identity</span><span>$6,800</span></p><p class="dm-ln"><span>Website, 8 pages</span><span>$9,200</span></p><p class="dm-ln"><span>Photography day</span><span>$1,900</span></p><span class="dm-offer__btn">Accept</span></div>
+          </div>
+          <p class="dm-s dm-a" style="--d:3.2;white-space:normal">Every screen, offer, client page and email</p></div>
+      </div>`,
+    },
+    film: {
+      len: 5.6,
+      cap: 'A short film in your brand that welcomes each new client and shows how working with you goes.',
+      html: `<div class="dm-col">
+        <div class="dm-thread dm-a" style="--d:0"><span class="is-done"><i></i>Offer</span><span class="is-ok"><i></i>Signed</span><span><i></i>Kickoff</span></div>
+        <div class="dm-paper dm-slide" style="--d:.7;padding:9px 10px">
+          <div class="dm-row"><span class="dm-brand"><i></i>Ridgeway Studio</span><span class="dm-sp"></span><span class="dm-s">Welcome, Dana</span></div>
+          <div class="dm-row" style="gap:10px;margin-top:8px;align-items:stretch">
+            <div class="dm-ofilm"><span class="dm-s">Working with us</span><i class="dm-film__play dm-pop" style="--d:1.3"></i><span class="dm-film__bar"><i class="dm-grow" style="--d:1.7;animation-duration:3s"></i></span></div>
+            <div class="dm-col" style="gap:6px;justify-content:center;min-width:0">
+              <div class="dm-row dm-a" style="--d:2.1;gap:6px">${tick}<span class="dm-t" style="color:#0E0F28">Kickoff</span></div>
+              <div class="dm-row dm-a" style="--d:2.8;gap:6px">${tick}<span class="dm-t" style="color:#0E0F28">Reviews</span></div>
+              <div class="dm-row dm-a" style="--d:3.5;gap:6px">${tick}<span class="dm-t" style="color:#0E0F28">Launch</span></div></div></div></div>
+        <span class="dm-chip dm-chip--blue dm-a" style="--d:4.2;align-self:flex-start">Plays for every new client who signs</span>
+      </div>`,
+    },
+    move: {
+      len: 5,
+      cap: 'We move your data in from a spreadsheet export and one old tool. Importing it yourself stays free.',
+      html: `<div class="dm-row" style="height:100%;gap:6px">
+        <div class="dm-col" style="width:122px;flex:none;gap:8px;justify-content:center">
+          <div class="dm-card dm-a" style="--d:0"><p class="dm-t">clients.csv</p><p class="dm-s">Spreadsheet export</p></div>
+          <div class="dm-card dm-a" style="--d:.3"><p class="dm-t">Your old tool</p><p class="dm-s">Deals and notes</p></div></div>
+        <div class="dm-pipe" aria-hidden="true"><i class="dm-flow" style="--d:.8;top:30px"></i><i class="dm-flow" style="--d:1.1;top:52px"></i><i class="dm-flow" style="--d:1.4;top:74px"></i><i class="dm-flow" style="--d:1.7;top:40px"></i><i class="dm-flow" style="--d:2.0;top:64px"></i><i class="dm-flow" style="--d:2.3;top:86px"></i></div>
+        <div class="dm-card dm-col dm-a" style="--d:.5;flex:1;gap:5px;min-width:0;height:auto;align-self:center"><span class="dm-k">In <span class="wm">NōTI</span></span>
+          <div class="dm-row"><span class="dm-t">Clients</span><span class="dm-sp"></span><span class="dm-big" style="font-size:20px" data-dm-n="214" data-dm-d="1.0" data-dm-ms="1500">214</span></div>
+          <div class="dm-row"><span class="dm-t">Deals</span><span class="dm-sp"></span><span class="dm-big" style="font-size:20px" data-dm-n="37" data-dm-d="1.3" data-dm-ms="1300">37</span></div>
+          <div class="dm-row"><span class="dm-t">Services</span><span class="dm-sp"></span><span class="dm-big" style="font-size:20px" data-dm-n="18" data-dm-d="1.6" data-dm-ms="1100">18</span></div>
+          <div class="dm-row dm-a" style="--d:3.0;gap:6px;margin-top:3px">${tick}<span class="dm-s">Moved in by us</span></div></div>
+      </div>`,
+    },
+    training: {
+      len: 5,
+      cap: 'Two live sessions shaped to your trade: the whole team on the daily work, then owners on prices, approvals and reports. Both recorded and kept in your workspace.',
+      html: `<div class="dm-col">
+        <div class="dm-card dm-a" style="--d:0"><div class="dm-row"><span class="dm-k">Session 1 · 60 min</span><span class="dm-sp"></span><span class="dm-stack" style="justify-items:end"><span class="dm-chip dm-chip--blue dm-old" style="--e:2.2"><span class="dm-dot"></span>Live</span><span class="dm-chip dm-chip--ok dm-a" style="--d:2.3">Recorded</span></span></div>
+          <p class="dm-t" style="margin-top:3px">The whole team: the daily work</p><div class="dm-ava" style="margin-top:6px"><i>A</i><i>L</i><i>S</i><i>M</i><i>J</i><i>+3</i></div></div>
+        <div class="dm-card dm-a" style="--d:1.0"><div class="dm-row"><span class="dm-k">Session 2 · 60 min</span><span class="dm-sp"></span><span class="dm-stack" style="justify-items:end"><span class="dm-chip dm-chip--blue dm-old" style="--e:2.9"><span class="dm-dot"></span>Live</span><span class="dm-chip dm-chip--ok dm-a" style="--d:3.0">Recorded</span></span></div>
+          <p class="dm-t" style="margin-top:3px">Owners and admins: price book, approvals, reports</p></div>
+        <span class="dm-chip dm-a" style="--d:3.6;align-self:flex-start">Kept in your workspace for new people</span>
+      </div>`,
+    },
+    custom: {
+      len: 5,
+      cap: 'Describe it. You get a fixed price, and nothing is built before your yes.',
+      html: `<div class="dm-col">
+        <div class="dm-card dm-a" style="--d:0"><p class="dm-k">What should it do?</p><p class="dm-t dm-a" style="--d:.4;margin-top:4px">Every approved change order lands in our accounting as a draft invoice.</p></div>
+        <div class="dm-thread" style="margin-top:4px"><span class="is-done dm-a" style="--d:1.3"><i></i>Described</span><span class="is-done dm-a" style="--d:2.0"><i></i>Fixed price</span><span class="is-gate dm-a" style="--d:2.7"><i></i>Your yes</span><span class="dm-a" style="--d:3.2"><i></i>Built</span></div>
+        <div class="dm-card dm-row dm-slide" style="--d:2.2"><div><p class="dm-k">Quote</p><p class="dm-t">A fixed price, in writing</p></div><span class="dm-sp"></span>${gate('Waits for your yes', 2.8)}</div>
+      </div>`,
+    },
+  };
+
+  const hoverable = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const win = document.createElement('div');
+  win.className = 'dm';
+  win.innerHTML = '<div class="dm__h"><span class="dm__name"></span><span class="dm__ex">Example data</span><button type="button" class="dm__x" aria-label="Close"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div><div class="dm__stage" aria-hidden="true"></div><p class="dm__cap" id="dm-cap"></p>';
+  document.body.append(win);
+  const stage = $('.dm__stage', win), capEl = $('.dm__cap', win), nameEl = $('.dm__name', win);
+  let cur = null, touch = false, timers = [], hoverT = 0, raf = 0, seeBtn = null, hold = null;
+  const later = (s, fn) => timers.push(setTimeout(fn, s * 1000));
+  const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
+
+  function play(scene) {
+    clearTimers();
+    const otos = $$('svg.oto', stage);
+    const moods = otos.map((svg) => (svg.dataset.moods || '').split(',').filter(Boolean).map((m) => { const [at, mood] = m.split(':'); return [Number(at), mood]; }));
+    if (calm) { stage.classList.add('is-calm'); return; }
+    stage.classList.remove('is-play', 'is-reset');
+    void stage.offsetWidth;
+    stage.classList.add('is-play');
+    otos.forEach((svg, i) => moods[i].forEach(([at, mood]) => (at <= 0 ? otoMood(svg, mood) : later(at, () => otoMood(svg, mood)))));
+    for (const el of $$('[data-dm-n]', stage)) countUp(el, Number(el.dataset.dmN), { ms: Number(el.dataset.dmMs || 1200), delay: Number(el.dataset.dmD || 0) * 1000 });
+    // it rests on its last frame, then plays again
+    later(scene.len + 2.8, () => { stage.classList.add('is-reset'); later(0.32, () => play(scene)); });
+  }
+  function place() {
+    if (!cur) return;
+    const r = cur.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    if (r.bottom < 0 || r.top > vh) { close(); return; }
+    const w = win.offsetWidth, h = win.offsetHeight, g = 14, m = 12;
+    let x, y;
+    if (vw - r.right - g - m >= w) { x = r.right + g; y = r.top + r.height / 2 - h / 2; win.style.transformOrigin = '0 50%'; }
+    else if (r.left - g - m >= w) { x = r.left - g - w; y = r.top + r.height / 2 - h / 2; win.style.transformOrigin = '100% 50%'; }
+    else {
+      x = Math.min(Math.max(m, r.left), vw - w - m);
+      const below = r.bottom + g + h <= vh - m;
+      y = below || r.top - g - h < m ? r.bottom + g : r.top - g - h;
+      win.style.transformOrigin = below ? '50% 0' : '50% 100%';
+    }
+    y = Math.min(Math.max(m, y), vh - h - m);
+    win.style.left = `${Math.round(x)}px`;
+    win.style.top = `${Math.round(y)}px`;
+  }
+  const follow = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(place); };
+  function open(card, { viaTouch = false, btn = null } = {}) {
+    const input = $('input', card), scene = SCENES[input?.dataset.key];
+    if (!scene) return;
+    if (cur === card && touch === viaTouch) return;
+    if (cur) close(true);
+    cur = card; touch = viaTouch; seeBtn = btn;
+    nameEl.textContent = input.dataset.name || '';
+    capEl.innerHTML = scene.cap;
+    stage.className = 'dm__stage';
+    stage.innerHTML = scene.html;
+    for (const slot of $$('.dm-oto', stage)) {
+      // with less motion asked for he is drawn in his last mood, so not even his features move
+      const last = (slot.dataset.moods || '').split(',').filter(Boolean).at(-1)?.split(':')[1];
+      const svg = otoSvg({ mood: calm && last ? last : 'rest', gear: slot.dataset.gear || '' });
+      svg.dataset.moods = slot.dataset.moods || '';
+      for (const c of slot.classList) if (c !== 'dm-oto') svg.classList.add(c);
+      if (slot.getAttribute('style')) svg.setAttribute('style', slot.getAttribute('style'));
+      slot.replaceWith(svg);
+    }
+    win.classList.toggle('is-touch', touch);
+    win.setAttribute('role', touch ? 'dialog' : 'tooltip');
+    if (touch) { win.setAttribute('aria-label', `${input.dataset.name}: how it works`); btn?.setAttribute('aria-expanded', 'true'); }
+    else { win.removeAttribute('aria-label'); input.setAttribute('aria-describedby', 'dm-cap'); }
+    place();
+    win.classList.add('is-open');
+    play(scene);
+    window.addEventListener('scroll', follow, { passive: true });
+    window.addEventListener('resize', follow);
+  }
+  function close(swap = false, quick = false) {
+    if (!cur) return;
+    $('input', cur)?.removeAttribute('aria-describedby');
+    seeBtn?.setAttribute('aria-expanded', 'false');
+    cur = null; seeBtn = null; clearTimers();
+    window.removeEventListener('scroll', follow);
+    window.removeEventListener('resize', follow);
+    if (swap) return;
+    if (quick) { win.style.transition = 'none'; requestAnimationFrame(() => requestAnimationFrame(() => { win.style.transition = ''; })); }
+    win.classList.remove('is-open');
+    later(0.36, () => stage.classList.remove('is-play'));
+  }
+
+  for (const card of cards) {
+    const input = $('input', card);
+    if (!SCENES[input?.dataset.key]) continue;
+    // with a mouse: hover for a moment, or keyboard focus
+    card.addEventListener('pointerenter', (e) => {
+      if (e.pointerType !== 'mouse' || !hoverable.matches || hold === card) return;
+      clearTimeout(hoverT);
+      hoverT = setTimeout(() => open(card), cur && !touch ? 90 : 250);
+    });
+    card.addEventListener('pointerleave', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      // ticking runs a view transition, which takes the pointer from the card while it stays where it was: not a leave
+      const r = card.getBoundingClientRect();
+      if (e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom) return;
+      clearTimeout(hoverT);
+      if (hold === card) hold = null;
+      if (cur === card && !touch) close();
+    });
+    input.addEventListener('focus', () => { if (input.matches(':focus-visible')) open(card); });
+    // (a click on the card's label blurs and refocuses its box; the pointer still on the card keeps the window)
+    input.addEventListener('blur', () => { if (cur === card && !touch && !card.matches(':hover')) close(); });
+    // ticked: the window steps aside at once (before the page's own transition takes its picture), so the add-on is
+    // seen flying into the app; it opens again only after the pointer has left the card
+    input.addEventListener('change', () => { clearTimeout(hoverT); if (input.checked && cur === card && !touch) { hold = card; close(false, true); } }, true);
+    // on a touch screen: the card's picture is the button
+    const cell = document.createElement('div');
+    cell.className = 'add-cell';
+    card.before(cell);
+    cell.append(card);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'add__see';
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-label', `See ${input.dataset.name} at work`);
+    btn.innerHTML = '<span>See it work</span>';
+    btn.addEventListener('click', () => { if (cur === card) close(); else open(card, { viaTouch: true, btn }); });
+    cell.append(btn);
+  }
+  $('.dm__x', win).addEventListener('click', () => close());
+  document.addEventListener('pointerdown', (e) => { if (cur && touch && !win.contains(e.target) && !e.target.closest?.('.add__see')) close(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && cur) close(); });
+})();
