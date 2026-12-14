@@ -1,131 +1,83 @@
 # NōTI
 
-> NōTI Practice runs a mentor's closers and students in one app: every lead offered to a closer within two minutes, then the enrolment agreement, the instalments and the onboarding. Ōto, its AI, does the busywork.
+> We build the platform your business runs on, in your brand, connected to Gmail, WhatsApp, Stripe, your calendars, your accounting and the rest of your tools. Ōto, the AI agent inside it, reads across them, drafts the work and waits for your yes.
 
-NōTI (also written Noti) is one web app for a business that sells to clients through a sales team. The edition on sale, NōTI Practice, is for online mentors and coaches who sell a high-ticket programme through setters and closers: every new lead is offered to one working closer at a time, the closer calls from their own phone (NōTI does not dial or record calls), and the sale, the enrolment agreement, the instalments and the student's onboarding live in the same app. Its AI assistant, Ōto, reads, ranks and drafts (the enrolment agreement after a sales call, an upsell note a week after a sale); nothing reaches a student until a person approves it. Accounting, payroll, email and team chat stay where they are; everything can be exported at any time.
+NōTI (also written Noti) builds custom software for service businesses: one platform made around how a business works, in its own brand, connected to the tools it already uses. Every platform has Ōto inside, an AI agent set up on the business's own services, prices, clients and tone. He reads across the connected tools, drafts the work (offers, replies, invoices, follow-ups), checks the figures and answers questions with their source. He never sends, charges or deletes by himself: anything that leaves the business waits for a person's yes, and his first message on any channel says he is AI.
 
-## Status
+## How to start
 
-- In development. Early access is open: book a free 30-minute demo, in which NōTI Practice is set up for your programme on the call.
-- NōTI Practice: $499 a month for a team of up to 15 people, the core, Booking and Payments included; a year paid up front costs ten months. Students never pay and need no account.
+- A free call: 30 minutes. Tell us the three things that cost your business the most time, and we show you what we would build, with Ōto inside. Free, with nothing to buy.
+- Or a written brief: https://withnoti.com/brief/
+- Every build is quoted after the call: a proposal with options and the full price before any work starts, then one monthly plan after launch.
 
-## Who it is for
+## What we build
 
-- Online mentors and coaches who sell a programme through a sales team: closers, setters and the people who onboard students. NōTI Practice holds the leads, the calls’ outcomes, the enrolment, the payments and the student’s first steps in one app. One price covers up to fifteen people.
+- Sales and pipeline: Every lead from every channel you connect, on one board, with the next step drafted by Ōto.
+- Client portals: A page for each client, in your brand: what is next, what to sign, what to pay.
+- Bookings: Booking pages on your own calendars, shared fairly across your team.
+- Payments: Deposits and instalments on your own Stripe. A failed payment waits for your yes.
+- Documents and e-signatures: Offers and agreements from your templates, signed online.
+- Automations, with your yes: The busywork runs on its own. Anything that leaves your business stops for your yes.
+- Your own dashboards: The numbers you steer by, live, and Ōto’s picture of your week.
+- Projects and delivery: Phases, tasks and sign-offs, with your client in the loop.
+- Money and forecasts: Invoices, costs, cash and the months ahead, in step with your books.
 
-## What NōTI Practice adds to the core
+## Ōto, the AI agent in every platform: one day (example data)
 
-### The sales floor
+- 07:30, Your morning brief: Three calls today. One offer waits for your yes. Oda Bakery is six days late.
+- 10:14, A lead, handled: An enquiry in Gmail became a lead for Ola, and Lena booked her own call for Thursday.
+- 12:40, The offer, drafted: From the call notes and your price book, every figure checked.
+- 15:05, Paid and filed: Stripe took the deposit, and the paid invoice went to your books.
+- Monday, Your week in one picture: Money in, money at risk, and the one thing to do next.
 
-- Two minutes per closer: Each new lead goes to one closer, then the next, then the queue.
-- Their own list: Calls due, next tries, follow-ups, leads hot again.
-- Scripts and outcomes: A script per stage. Every call ends with an outcome or a lost reason.
-- Their own phone: NōTI does not dial or record calls. A do-not-call list is kept.
-- The live board: Who is on a call, the queue, speed to lead, sales against targets.
-- Consent, kept: A lead who did not agree on your form is never called.
+## Tools we connect
 
-### Enrolments
+Through each tool's official API: Gmail, WhatsApp, Google Calendar, Stripe, QuickBooks, HubSpot, Google Drive, Zoom, Xero, Notion, Shopify, Meta, Instagram, PayPal, Calendly, Google Meet, Zapier, Make, Mailchimp, Airtable, Dropbox, Asana, Google Sheets, Trello, and most tools with an official API.
 
-- The sale starts it: First payment, agreement, community invite, course access, onboarding call.
-- Paid-to-access check: Paid students still missing a step, listed.
-- Renewal or next programme: Two months before a programme ends, the renewal or the next step comes up.
-- Upsells, drafted: A week after a sale, Ōto drafts a note for your yes.
+- Official connections only: Each tool through its own API. You sign in to it yourself; we never ask for your passwords.
+- Both ways: Ōto reads from your tools and, after your yes, writes back: the offer from your Gmail, the invoice to your books.
+- Keep what works: Keep the tools your team likes. We connect them, and move in what you would rather replace.
 
-### Booking and payments
+## How it works
 
-- Applications to calls: An application first, then the right closer’s calendar: routing and round robin.
-- Shows, not no-shows: Reminders before each call, no-show rebooking and show rates.
-- Instalments: On a card the student saved, with their consent.
-- Failed payments, chased: Retries on your schedule, a collections board, commission on money collected.
-
-
-## The core, included in NōTI Practice
-
-- Pipeline: Every lead lands as a deal your closers follow, stage by stage.
-- Agreements and signature: Enrolment offers priced from your own price book, signed online.
-- Invoices and instalments: Deposits, instalments and reminders, billed from the signed agreement.
-- The student’s room: One page per student: the next step, documents, invoices and messages. No password.
-- Programmes: Tasks, owners and dates, set up the moment a student says yes.
-- Ōto, your assistant: Ask about your business, and get the agreement drafted when the call ends. Nothing goes out without your yes.
-- Forms and enquiry inbox: Application forms on your site; every application becomes a contact and a deal.
-- Call notes and handover: Notes typed or spoken after the call, and the brief that hands a new student to your team.
-- Price book: Your programmes and prices, approved by an owner. Every figure on an agreement comes from it.
-- Change orders: Extra sessions or work priced and signed before they start.
-- Onboarding on yes: Forms, files and first steps start when the student signs.
-- Messages: One thread per student, in their room.
-- Calendar and files: Calls and due dates in one calendar; each student’s files in one place.
-- Time and profit: Time against each programme, its costs and its profit.
-- Taxes and currencies: VAT or sales tax per line, any currency, repeating invoices.
-- Card payments: Students pay by card from the invoice, into your own Stripe.
-- Reports: Pipeline, money owed and cash collected.
-- Renewals: A renewal deal appears before a programme or membership ends.
-- Import and set-up: Your export or spreadsheet turned into students, leads and programmes.
-- Ready-made automations: Reminders and follow-ups, on with one tap.
-- Export: Export everything, any time.
-- Team and roles: Owners approve prices and settings; closers and setters do the work.
-
-## Add-ons, a month
-
-Each is added to NōTI Practice at its own price a month; a year paid up front costs ten months.
-
-- Client Portal ($149 a month; $1,490 a year paid up front, $124.17 a month): A journey you design for each student, step by step, then videos and documents they comment on and approve, round after round. Instead of Frame.io Pro, 5 seats: $75 a month; $65 a month billed yearly, at the vendors' list prices read on 2026-12-13; and Moxo, no public price.
-
-## Ōto, the AI agent
-
-Ōto comes in two forms. Ōto Help is included in every plan; Ōto Pro is a paid upgrade, billed with the plan; a year paid up front costs ten months.
-
-- Ōto Help (included in every plan): Inside your app, for when anyone is stuck. Answers how anything works, right in your app. Fixes a problem, or tells you exactly how. Takes your requests for necessary changes.
-- Ōto Pro ($99 a month; $990 a year paid up front, $82.50 a month): Everything in Help, and Ōto on WhatsApp, where your day happens. A voice note after a call becomes the record, after your yes. Your week in one picture, every Monday. Personal changes that make the app yours.
-
-## Services, once
-
-- Custom brand ($99 once): Your logo, colours and typeface everywhere. Switch it on to see an example.
-- Onboarding film ($199 once): A short film in your brand that welcomes every new student.
-- Moving your data in ($290 once): We move your data in from a spreadsheet export and one old tool. Importing it yourself stays free.
-- Team training ($390 once): Two live sessions for your whole team, recorded for new people.
-- A custom feature (Quoted): Describe it. You get a fixed price before anything is built.
+1. A free call: 30 minutes on the three things that cost you most time. We show you what we would build.
+2. Your proposal: Your process mapped, then options with the full price, before any work starts.
+3. The build: In phases you sign off. We connect your tools and move your data in.
+4. Ōto goes to work: And we stay on: monitoring, backups, updates and small changes, on one monthly plan.
 
 ## Questions
 
-### Can I use NōTI today?
+### What does a build cost?
 
-Through early access: we set NōTI Practice up with each programme ourselves. Book a free demo, see it on a call set up for your programme, and we tell you when your place opens.
+It depends on what your platform has to do. After the free call you get a proposal with options and the full price, before any work starts. After launch, one monthly plan keeps it monitored, backed up and up to date.
+
+### How long does it take?
+
+The proposal gives a date for each phase. You see the platform grow while it is built, and you sign off each phase before the next one starts.
 
 ### Who is Ōto?
 
-The AI agent inside NōTI. He reads, ranks and drafts: the enrolment agreement after a closer’s call, the upsell note a week after a sale. He never sends or charges by himself: nothing reaches a student until a person says yes. Ōto Help, in your app, is included in every plan; Ōto Pro, the premium upgrade, works with you on WhatsApp too. Meet him ({{oto_film}})
+An AI agent built into your platform. He reads your records and the tools connected to it, drafts the work (offers, replies, invoices, follow-ups), checks the figures and answers questions with their source. He never sends, charges or deletes by himself: anything that leaves your business waits for a person’s yes. His first message on any channel says he is AI.
 
-### Who is it for?
+### Which tools can you connect?
 
-Online mentors and coaches who sell a programme through a sales team: closers, setters and the people who onboard students. NōTI Practice holds the leads, the calls’ outcomes, the enrolment, the payments and the student’s first steps in one app. One price covers up to fifteen people.
+Most tools with an official API: Gmail and Outlook, Google and Microsoft calendars, WhatsApp, Slack, Zoom, Stripe and PayPal, QuickBooks and Xero, Google Drive, Notion, HubSpot, Shopify, Zapier and Make, and many more. You connect each one with its own sign-in; we never ask for your passwords. Tell us yours on the call.
 
-### Do my students need an account?
+### Do we have to switch everything at once?
 
-No. A student gets one link for the agreement, invoices, documents, messages and the next step. Students are always free.
+No. We start with the part that costs you most, keep the tools your team likes, and move in what you would rather replace.
 
-### What does Booking replace, and what does it need?
+### Is it only for sales teams?
 
-Calendly Teams for your closers, included in NōTI Practice: routing forms that qualify first, round robin across the floor, reminders, no-show rebooking and show rates. Its Front Desk, a chat on your site that says it is an AI, offers real times and holds the one picked for your team’s yes. At set-up we connect your team’s Google or Microsoft calendars, and Zoom, Stripe or PayPal if you use them.
+No. The example on this page is a mentoring business with closers. We build for agencies, consultancies, trades, studios and more: whatever your work runs on.
 
-### What does Payments replace, and what does it need?
+### Who owns the data?
 
-SamCart’s payment plans and Churn Buster’s failed-payment recovery, included in NōTI Practice: instalments on a card the student saves with their consent, retries on your schedule, reminders that wait for your yes, a collections board and commission on money collected. At set-up we connect your own Stripe account.
-
-### What does Client Portal add to the core, and what does it replace?
-
-The core already gives each student their room on one link, with no account (the agreement, invoices, documents, messages and the next step), and starts onboarding when they sign. Client Portal adds, at $149 a month for the team: journeys you design step by step, in order or side by side (questions, files, the agreement to sign, a payment, a call, approvals); your videos, images and documents to comment on at a moment or on a page and approve, round after round, with the versions side by side; files up to 10 GB, and 500 GB of storage instead of the core’s 5 GB. A review can take a passphrase and a watermark with the viewer’s name. You see who holds things up across every student, and the student’s pages carry your name, with no mark of ours. It replaces Moxo’s client journeys and Frame.io’s review rounds. At set-up we build your journeys with you.
-
-### Does NōTI dial or record calls?
-
-No. Your closers call from their own phones. NōTI hands each lead to one closer at a time, shows the script and keeps the outcome the closer marks. Nothing is recorded or transcribed.
-
-### Do I keep my accounting tool?
-
-Yes. NōTI is not accounting software: your accounting, payroll, email and team chat stay where they are. You can export everything from NōTI any time.
+You do. Your platform runs apart from every other client’s, and Ōto reads it only to work for you.
 
 ## Links
 
-- [Home and plan builder](https://withnoti.com/)
+- [Home](https://withnoti.com/)
 - [Start a brief for a custom build](https://withnoti.com/brief/)
 - [Privacy notice](https://withnoti.com/privacy/)
 - Contact: contact@withnoti.com

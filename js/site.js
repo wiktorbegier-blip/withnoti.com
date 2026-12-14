@@ -412,943 +412,430 @@ if (pocket) {
   }, { threshold: 0.35 }).observe(pocket);
 }
 
-// ---- the live preview: four screens of the app, in its own look and motion (rebuilt 2026-12-06; a mentor's, 2026-12-11) ----
-// One student goes the whole way: Today says what waits; the sales floor holds the sale; the enrolment agreement is approved
-// with the Seal (press and hold) and goes out; the student accepts it on his own page. Each screen follows what happened on
-// the others. Every name and figure is invented.
-const sheet = $('.sheet');
-if (sheet) {
-  const tabs = $$('[role="tab"]', sheet);
-  const panes = $$('.pane', sheet);
-  const light = $('.nav-light', sheet);
-  const usd = (v) => `$${Math.round(v).toLocaleString('en-US')}`;
-  const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-  let state = 'draft';
-  let chosen = 'b';
-  // two ways to pay for the same programme: [name, total, payments]; the first payment is due on signing
-  const OPTS = { a: ['Paid in full', 4500, 1], b: ['Three instalments', 4800, 3] };
-  const firstPay = (o) => Math.round(OPTS[o][1] / OPTS[o][2]);
-
-  function placeLight() {
-    const on = tabs.find((t) => t.getAttribute('aria-selected') === 'true');
-    if (!on || !light) return;
-    light.style.setProperty('--x', `${on.offsetLeft}px`);
-    light.style.setProperty('--y', `${on.offsetTop}px`);
-    light.style.setProperty('--w', `${on.offsetWidth}px`);
-    light.style.setProperty('--h', `${on.offsetHeight}px`);
-  }
-  function figures(root) { $$('[data-fig]', root).forEach((el, i) => countUp(el, Number(el.dataset.fig), { delay: i * 70 })); }
-
-  function show(name, { focus = false } = {}) {
-    for (const t of tabs) { const on = t.dataset.pane === name; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; if (on && focus) t.focus({ preventScroll: true }); }
-    for (const p of panes) p.hidden = p.dataset.pane !== name;
-    const pane = panes.find((p) => p.dataset.pane === name);
-    // shown again, a screen plays again: its parts rise in turn and its figures count up
-    if (pane) { pane.hidden = true; void pane.offsetWidth; pane.hidden = false; }
-    sheet.dataset.on = name;
-    placeLight();
-    if (pane) figures(pane);
-    if (name === 'today') speak();
-    if (name === 'pipeline') $$('.col-b > .deal', sheet).forEach((d, i) => d.style.setProperty('--i', String(i % 6)));
-  }
-  tabs.forEach((t, i) => {
-    t.addEventListener('click', () => show(t.dataset.pane));
-    t.addEventListener('keydown', (e) => {
-      const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
-      if (!step) return;
-      e.preventDefault();
-      show(tabs[(i + step + tabs.length) % tabs.length].dataset.pane, { focus: true });
-    });
-  });
-  // a button inside a screen opens another, and brings the preview into view if it was scrolled past
-  sheet.addEventListener('click', (e) => {
-    const go = e.target instanceof Element ? e.target.closest('[data-go]') : null;
-    if (!go) return;
-    show(go.dataset.go, { focus: true });
-    if (sheet.getBoundingClientRect().top < 0) sheet.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
-  });
-  window.addEventListener('resize', placeLight);
-  if (document.fonts) document.fonts.ready.then(placeLight);
-
-  // ---- what each screen shows in each state: before the yes, sent, and signed ----
-  function story() {
-    const pick = OPTS[chosen][1];
-    if (state === 'draft') return { brief: 'One thing waits for your yes. $14,400 is with students to sign. 2 new leads are with your closers. $14,400 was signed in the last 30 days.', oto: 'yes',
-      path: [[33600, 6, 'deal'], [4800, 1, 'draft'], [4800, 1, 'agreement'], [14400, 2, 'agreement'], [14400, 2, 'agreement']] };
-    if (state === 'sent') return { brief: 'Nothing waits for your yes. $19,200 is with students to sign. 2 new leads are with your closers. $14,400 was signed in the last 30 days.', oto: 'rest',
-      path: [[33600, 6, 'deal'], [0, 0, 'draft'], [4800, 1, 'agreement'], [19200, 3, 'agreement'], [14400, 2, 'agreement']] };
-    return { brief: `Nothing waits for your yes. Sam Ortiz signed ${usd(pick)} and paid ${usd(firstPay(chosen))}. His enrolment has started.`, oto: 'done',
-      path: [[28800, 5, 'deal'], [0, 0, 'draft'], [4800, 1, 'agreement'], [14400, 2, 'agreement'], [14400 + pick, 3, 'agreement']] };
-  }
-  function speak() {
-    const s = story();
-    const line = $('[data-says]', sheet);
-    if (line) says(line, s.brief);
-  }
-
-  // the pipeline: each column's count, sum and share follow its cards
-  const cols = $$('.col', sheet);
-  const home = new Map($$('.deal', sheet).map((d) => [d, d.parentElement]));
-  function sums({ animate = false } = {}) {
-    const vals = cols.map((c) => $$('.deal', c).reduce((t, d) => t + Number(d.dataset.v), 0));
-    const all = vals.reduce((t, v) => t + v, 0) || 1;
-    cols.forEach((c, i) => {
-      $('.count', c).textContent = String($$('.deal', c).length);
-      const sum = $('.sum', c);
-      let fig = $('[data-fig]', sum);
-      if (!fig) { sum.replaceChildren(Object.assign(document.createElement('span'), { className: 'cur', textContent: '$' })); fig = document.createElement('span'); sum.append(fig); }
-      const before = Number(fig.dataset.fig || 0);
-      fig.dataset.fig = String(vals[i]);
-      if (animate) countUp(fig, vals[i], { from: before, ms: 600 }); else fig.textContent = vals[i].toLocaleString('en-US');
-      $('.share i', c).style.setProperty('--w', `${Math.round((vals[i] / all) * 100)}%`);
-    });
-    const open = cols.filter((c) => !c.classList.contains('k-won'));
-    const n = open.reduce((t, c) => t + $$('.deal', c).length, 0);
-    const worth = open.reduce((t, c) => t + $$('.deal', c).reduce((s, d) => s + Number(d.dataset.v), 0), 0);
-    const lineEl = $('[data-open-line]', sheet);
-    if (lineEl) lineEl.textContent = `${plural(n, 'open deal')} worth ${usd(worth)}.`;
-    const badge = $('[data-open]', sheet);
-    if (badge) badge.textContent = String(n);
-  }
-  const colOf = (key) => cols.find((c) => c.dataset.stage === key);
-  function land(card, col) {
-    $('.col-b', col).append(card);
-    card.classList.remove('is-landed'); void card.offsetWidth; card.classList.add('is-landed');
-    sums({ animate: true });
-  }
-  const sam = $('[data-deal="sam"]', sheet);
-  function samAs(status) {
-    if (!sam) return;
-    setThread($('.thread', sam), status);
-    const next = $('.deal-next', sam);
-    const [text, cls, col] = { draft: ['Agreement waiting for your yes', 'is-gate', 'call'], sent: ['With the student · just now', '', 'sent'], accepted: ['Signed and enrolled · first payment in', 'is-signed', 'won'] }[status];
-    next.textContent = text;
-    next.className = `deal-next${cls ? ` ${cls}` : ''}`;
-    // the deal is worth the largest option until he signs one
-    const v = status === 'accepted' ? OPTS[chosen][1] : OPTS.b[1];
-    const changed = Number(sam.dataset.v) !== v;
-    sam.dataset.v = String(v);
-    $('.fig', sam).textContent = `$${v.toLocaleString('en-US')}`;
-    if (sam.parentElement !== $('.col-b', colOf(col))) land(sam, colOf(col));
-    else if (changed) sums();
-  }
-
-  // ---- the state of the story, drawn on every screen at once ----
-  function render() {
-    sheet.dataset.state = state;
-    sheet.dataset.opt = chosen;
-    const s = story();
-    $$('.oto.dock-oto, .oto.brief-oto', sheet).forEach((o) => otoState(o, s.oto));
-    $$('.station', sheet).forEach((st, i) => {
-      const [fig, n, unit] = s.path[i];
-      const f = $('[data-fig]', st);
-      const was = Number(f.dataset.fig);
-      f.dataset.fig = String(fig);
-      if (!$('.pane--today', sheet).hidden) countUp(f, fig, { from: was, ms: 700 }); else f.textContent = fig.toLocaleString('en-US');
-      $('small', st).textContent = plural(n, unit);
-      if (i === 1) { st.classList.toggle('is-gate', n > 0); st.classList.toggle('is-zero', n === 0); }
-    });
-    const steps = ['draft', 'approved', 'sent', 'accepted'];
-    const at = { draft: 0, sent: 2, signed: 3 }[state];
-    $$('.vthread li', sheet).forEach((li) => {
-      const i = steps.indexOf(li.dataset.step);
-      li.className = i < at ? 'is-done' : i === at ? `is-now${state === 'draft' ? ' k-draft' : state === 'signed' ? ' k-accepted' : ''}` : '';
-    });
-    samAs({ draft: 'draft', sent: 'sent', signed: 'accepted' }[state]);
-    $$('[data-opt-name]', sheet).forEach((el) => { el.textContent = OPTS[chosen][0]; });
-    $$('[data-opt-total]', sheet).forEach((el) => { el.textContent = OPTS[chosen][1].toLocaleString('en-US'); });
-    $$('[data-deposit]', sheet).forEach((el) => { el.textContent = firstPay(chosen).toLocaleString('en-US'); });
-    $$('.doc-opt', sheet).forEach((o) => {
-      const on = o.dataset.opt === chosen;
-      o.classList.toggle('is-chosen', on);
-      const b = $('.choose', o);
-      if (b) { b.classList.toggle('is-on', on); b.textContent = on ? 'Chosen' : 'Choose this option'; }
-    });
-    // the "Accepted" stamp sits on the option he chose
-    const stamp = $('.doc .stamp', sheet);
-    const chosenCard = $(`.doc-opt[data-opt="${chosen}"]`, sheet);
-    if (stamp && chosenCard && stamp.parentElement !== chosenCard) chosenCard.append(stamp);
-    if (!$('.pane--today', sheet).hidden) speak();
-  }
-
-  const toastEl = $('.sheet-toast', sheet);
-  let toastTimer = 0;
-  function toast(text) {
-    if (!toastEl) return;
-    $('[data-toast]', toastEl).textContent = text;
-    toastEl.classList.add('is-on');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove('is-on'), 3200);
-  }
-  function celebrate(el) {
-    if (!el || calm) return;
-    const sweep = document.createElement('span');
-    sweep.className = 'a-sweep';
-    el.append(sweep);
-    setTimeout(() => sweep.remove(), 2600);
-  }
-
-  // ---- the Seal: the yes is given by holding, so it is never a slip (as js/core.js seal() in the app) ----
-  const seal = $('[data-seal]', sheet);
-  let sealed = false;
-  if (seal) {
-    const HOLD = 850;
-    let t0 = 0, raf = 0;
-    const set = (p) => seal.style.setProperty('--p', p.toFixed(3));
-    const reset = () => { cancelAnimationFrame(raf); seal.classList.remove('is-holding'); if (!sealed) set(0); };
-    const finish = () => {
-      sealed = true;
-      seal.classList.remove('is-holding'); seal.classList.add('is-sealed'); set(1);
-      setTimeout(() => { state = 'sent'; render(); toast('Sent to Sam Ortiz'); }, calm ? 0 : 950);
-    };
-    const tick = (now) => { if (sealed) return; const p = Math.min(1, (now - t0) / HOLD); set(p); if (p >= 1) finish(); else raf = requestAnimationFrame(tick); };
-    const start = () => { if (sealed || seal.classList.contains('is-holding')) return; t0 = performance.now(); seal.classList.add('is-holding'); raf = requestAnimationFrame(tick); };
-    seal.addEventListener('pointerdown', (e) => { if (e.button !== 0) return; e.preventDefault(); seal.setPointerCapture?.(e.pointerId); start(); });
-    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur']) seal.addEventListener(ev, reset);
-    seal.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); start(); } });
-    seal.addEventListener('keyup', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); reset(); } });
-    seal.addEventListener('contextmenu', (e) => e.preventDefault());
-    seal.addEventListener('click', (e) => {
-      e.preventDefault();
-      if (sealed || seal.classList.contains('is-holding')) return;
-      // a click with no pointer behind it (a screen reader, voice control, switch access) cannot hold: it approves at once
-      if (e.detail === 0) { finish(); return; }
-      seal.classList.remove('is-nudge'); void seal.offsetWidth; seal.classList.add('is-nudge');
-      setTimeout(() => seal.classList.remove('is-nudge'), 500);
-    });
-  }
-
-  // ---- the student's page: he chooses how to pay, ticks the sentence, accepts ----
-  for (const b of $$('.doc .choose', sheet)) b.addEventListener('click', () => { chosen = b.closest('.doc-opt').dataset.opt; render(); });
-  const agree = $('[data-agree]', sheet), err = $('[data-err]', sheet);
-  if (agree) agree.addEventListener('change', () => { if (agree.checked && err) err.hidden = true; });
-  const accept = $('[data-accept]', sheet);
-  if (accept) accept.addEventListener('click', () => {
-    if (!agree.checked) { err.hidden = true; void err.offsetWidth; err.hidden = false; return; }
-    state = 'signed'; render();
-    celebrate($('.doc-done', sheet));
-  });
-
-  // ---- the pipeline's cards move: drag one to another stage, or use the arrow keys on it ----
-  let dragged = null;
-  for (const d of $$('.deal', sheet)) {
-    d.addEventListener('dragstart', (e) => { dragged = d; d.classList.add('is-drag'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', d.dataset.deal); });
-    d.addEventListener('dragend', () => { d.classList.remove('is-drag'); dragged = null; cols.forEach((c) => c.classList.remove('is-over')); });
-    d.addEventListener('keydown', (e) => {
-      const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-      if (step) { const i = cols.indexOf(d.closest('.col')); const to = cols[i + step]; if (to) { e.preventDefault(); land(d, to); d.focus(); } return; }
-      if (e.key === 'Enter' && d === sam) show('proposal', { focus: true });
-    });
-  }
-  if (sam) sam.addEventListener('click', () => show('proposal', { focus: true }));
-  for (const c of cols) {
-    c.addEventListener('dragover', (e) => { if (!dragged) return; e.preventDefault(); e.dataTransfer.dropEffect = 'move'; c.classList.add('is-over'); });
-    c.addEventListener('dragleave', (e) => { if (!c.contains(e.relatedTarget)) c.classList.remove('is-over'); });
-    c.addEventListener('drop', (e) => { e.preventDefault(); c.classList.remove('is-over'); if (dragged && dragged.closest('.col') !== c) land(dragged, c); });
-  }
-
-  // ---- start again: the story and the cards go back to where they began ----
-  for (const r of $$('[data-reset]', sheet)) r.addEventListener('click', () => {
-    state = 'draft'; chosen = 'b'; sealed = false;
-    if (seal) { seal.classList.remove('is-sealed', 'is-holding'); seal.style.setProperty('--p', '0'); }
-    if (agree) agree.checked = false;
-    if (err) err.hidden = true;
-    for (const [d, parent] of home) if (d.parentElement !== parent) parent.append(d);
-    render(); sums();
-    show('today', { focus: true });
-  });
-
-  sums();
-  render();
-  show('today');
-  // the first time the preview comes into view, its screen plays from the start
-  if ('IntersectionObserver' in window) {
-    const seen = new IntersectionObserver((entries) => {
-      if (!entries.some((e) => e.isIntersecting)) return;
-      seen.disconnect();
-      show(sheet.dataset.on || 'today');
-    }, { threshold: 0.3 });
-    seen.observe(sheet);
-  }
-}
-
-// ---- the rest, by name (2026-12-13): the tools a mentor with five closers pays for today fold into one app ----
-// Wiktor's task "website emphasise one app replacing a lot". The cards start apart (a tool, a login and a bill for every
-// job), then fold into NōTI Practice while the counts fall: logins and bills to one, hand-offs to none, the month's bill
-// to NōTI's. The page holds the folded state, so without the script, or for a person who asked for less motion, it reads
-// as the end of the story. The figures follow the configurator's billing switch: restPrices is called from its update()
-// with NōTI's price for Practice and every add-on on sale, computed there by the founders' rules (ten months for a year,
-// 10% off three or more add-ons), and with the configurator's own comparison total as a check.
-let restPrices = null, restKeys = [];
-const restStack = $('.rest__stack');
-if (restStack) {
-  const tally = $('.rest__tally');
-  const rows = $$('.rest__row', restStack);
-  const figs = rows.map((r) => $('.rest__fig s', r));
-  const one = (k) => $(`[data-rest="${k}"]`);
-  const all = (k) => $$(`[data-rest="${k}"]`);
-  const again = $('.rest__again', restStack);
-  const usd = (v) => `$${Math.round(v).toLocaleString('en-US')}`;
-  const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
-  const n = rows.length;
-  const addonNames = [...new Set(rows.map((r) => r.dataset.addonName).filter(Boolean))];
-  restKeys = [...new Set(rows.map((r) => r.dataset.addonKey).filter(Boolean))];
-  const list = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`);
-  rows.forEach((r, i) => r.style.setProperty('--i', i));
-  restStack.style.setProperty('--n', n);
-  const counts = [[one('logins'), 1, 'Login', 'Logins'], [one('bills'), 1, 'Bill', 'Bills'], [one('hands'), 0, 'Hand-off between tools', 'Hand-offs between tools']];
-  const fig = { tools: 0, noti: 0 };
-  let phase = 'one';
-  const kOf = (el) => el.closest('.rest__count').querySelector('.rest__k');
-  function words() {
-    for (const el of all('tools-n')) el.textContent = n;
-    for (const el of all('hand-n')) el.textContent = n - 1;
-    one('tools-word').textContent = WORDS[n] ?? n;
-    one('with').textContent = addonNames.length ? `with ${list(addonNames)}` : '';
-    const src = one('src-addons');
-    if (src && !addonNames.length) src.textContent = '';
-  }
-  function draw() { // the figures as the current phase shows them
-    const apart = phase === 'apart';
-    counts.forEach(([el, after, single, plural], i) => {
-      const v = apart ? (i === 2 ? n - 1 : n) : after;
-      el.textContent = v; kOf(el).textContent = v === 1 ? single : plural;
-    });
-    one('tools').textContent = fig.tools.toLocaleString('en-US');
-    one('noti').textContent = fig.noti.toLocaleString('en-US');
-  }
-  restPrices = ({ yearly, noti, notiYear, core, check }) => {
-    const bill = yearly ? 'year' : 'month';
-    let tools = 0;
-    for (const s of figs) { const v = Number(s.dataset[bill]); tools += v; s.textContent = usd(v); }
-    if (check !== undefined && check !== tools) console.warn(`The rest, by name: its tools add up to ${tools}, the configurator's comparison to ${check}.`);
-    fig.tools = tools; fig.noti = noti;
-    one('per').textContent = yearly ? 'a month, billed yearly' : 'a month';
-    one('foot').textContent = yearly ? 'List prices a month, billed yearly.' : 'List prices a month, billed monthly.';
-    // the month's saving as shown; the year's from the year's totals (NōTI's year is ten months when paid yearly)
-    one('keep').textContent = `${usd(tools - noti)} a month`;
-    one('keep-year').textContent = `${usd(tools * 12 - notiYear)} a year`;
-    const split = one('split');
-    if (split) split.textContent = addonNames.length ? `${usd(core)} for Practice, ${usd(noti - core)} for the ${addonNames.length === 1 ? 'add-on' : `${WORDS[addonNames.length].toLowerCase()} add-ons`}${addonNames.length >= 3 ? ' (10% off)' : ''}` : (split.dataset.none ?? '');
-    draw();
+// ---- the demo (2026-12-14, evening; Wiktor: "we need a better demo here"): one platform, four example businesses ----
+// Picking a business rebuilds the platform in its words, steps, brand and tools, with Ōto inside. Four screens each: Today,
+// its board, what its client sees, and Ōto. Ōto drafts; anything that leaves the business stops for a yes, given by holding
+// (as the app's Seal). Every business, name and figure is invented; the sidebar and the caption say so.
+const bzRoot = $('[data-bz]');
+if (bzRoot) {
+  const TOOL = { gmail: 'Gmail', googlecalendar: 'Google Calendar', stripe: 'Stripe', zoom: 'Zoom', instagram: 'Instagram', googledrive: 'Google Drive', notion: 'Notion', whatsapp: 'WhatsApp', quickbooks: 'QuickBooks', hubspot: 'HubSpot', xero: 'Xero' };
+  // [column, name, detail, amount, tool]; steps: [what, when, 1 done / 0 now / -1 next]
+  const BIZ = [
+    {
+      key: 'coach', pick: 'Coaching programme', name: 'Summit Mentoring', host: 'app.summit.example', acc: '#8C9BFF',
+      mark: '<path d="M2.5 19.5 9 8l3.6 6.2L15 10.5l6.5 9z"/>',
+      tools: ['instagram', 'gmail', 'googlecalendar', 'zoom', 'stripe'],
+      nav: ['Today', 'Pipeline', 'Elena’s page', 'Ōto'],
+      hello: 'Good morning, Jo',
+      brief: '2 new leads came in overnight, from Instagram and your website; both are with Ola. One agreement waits for your yes, and $3,200 is due this week.',
+      kpis: [['New leads, this week', '14', '6 from Instagram'], ['Calls booked', '9', 'show rate 82%'], ['Signed, 30 days', '$14,400', '3 students'], ['Due this week', '$3,200', '2 instalments']],
+      next: { what: 'Sam Ortiz’s agreement', meta: '12-week programme · $4,800 · drafted by Ōto from Ola’s call notes', checks: ['Price matches your price book', '3 instalments of $1,600', 'Starts on 6 January'], done: 'Approved by you. Sent to Sam from your email.' },
+      list: [['Jade Okafor', 'Opened your offer twice', 'Follow up'], ['Priya Nair', 'Instalment 2 failed on Monday', 'Retry'], ['Marcus Lee', 'Programme ends in 3 weeks', 'Renew']],
+      cols: ['New lead', 'Call booked', 'Offer', 'Enrolled, 30 days'],
+      arrive: ['', 'Ōto adds your call-notes template to the call.', 'Ōto drafts the offer from the call notes, for your yes.', 'Ōto opens the student’s page and drafts the first invoice, for your yes.'],
+      cards: [[0, 'Lena Hart', 'Instagram form · last night', '', 'instagram'], [0, 'Tom Reyes', 'Website form · last night', '', 'gmail'], [1, 'Ava Brooks', 'Today 11:30 with Ola', '', 'googlecalendar'], [1, 'Ravi Shah', 'Friday 15:30 with Kai', '', 'zoom'], [2, 'Sam Ortiz', '12 weeks · waits for your yes', '$4,800', 'gmail'], [2, 'Jade Okafor', '12 weeks · opened twice', '$4,800', 'gmail'], [3, 'Elena Petrov', 'Week 2 of 12', '$4,800', 'stripe'], [3, 'Nina Holt', 'Week 3 of 12', '$4,800', 'stripe'], [3, 'Omar Haddad', 'Starts Monday', '$4,800', 'stripe']],
+      client: {
+        at: 'summit.example/elena', hello: 'Welcome back, Elena.', sub: 'Week 2 of 12 in your programme.',
+        steps: [['Agreement', 'Signed', 1], ['First payment', 'Paid', 1], ['Welcome questions', 'Answered', 1], ['Week 3 call', 'Pick a time', 0], ['Module 2', 'Opens Monday', -1]],
+        act: { title: 'Your week 3 call', sub: '30 minutes with Jo, on Zoom', slots: ['Mon 10:00', 'Tue 14:30', 'Wed 09:00'], primary: 'Book {slot}', done: 'Booked: {slot} with Jo. It is in both calendars.' },
+      },
+      ask: [
+        { q: 'Who should Ola call first?', a: 'Lena Hart. She asked for a call in her form and opened your programme page twice. Ola is free at 10:00.', src: [['Instagram lead form', 'instagram'], ['Google Calendar', 'googlecalendar']] },
+        { q: 'What is due this week?', a: '$3,200 in 2 instalments: Elena Petrov’s, due today, and Priya Nair’s, which failed on Monday; a retry on Friday waits for your yes.', src: [['Stripe', 'stripe']] },
+        { q: 'Write to Priya about her payment', a: 'Here is a draft. It goes from your email only after your yes.', draft: ['To Priya Nair', 'Hi Priya, your second instalment did not go through on Monday. You can pay it here, by the same card or another one. Thank you!'], done: 'Approved by you. Sent to Priya from your email.' },
+      ],
+    },
+    {
+      key: 'agency', pick: 'Creative agency', name: 'Fieldhouse Studio', host: 'app.fieldhouse.example', acc: '#E3BE7A',
+      mark: '<path fill-rule="evenodd" d="M4 4h16v16H4zm8 4.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6z"/>',
+      tools: ['gmail', 'googledrive', 'notion', 'zoom', 'stripe'],
+      nav: ['Today', 'Projects', 'Juniper’s room', 'Ōto'],
+      hello: 'Good morning, Maya',
+      brief: 'Fern & Flour’s feedback is in: 3 changes, all inside the scope. Kite Labs asked for a third round, which is outside it. One invoice waits for your yes.',
+      kpis: [['Projects', '6', '2 in client review'], ['Invoiced, this month', '$38,500', '5 invoices'], ['Unpaid', '$8,320', '1 late'], ['Team, this week', '76%', 'on client work']],
+      next: { what: 'Brightside’s milestone invoice', meta: 'Identity, milestone 2 of 3 · $6,400 · drafted by Ōto when Brightside signed off round 2', checks: ['Matches the signed proposal', 'Milestone 2 of 3', 'Due in 14 days'], done: 'Approved by you. Sent to Brightside from your email.' },
+      list: [['Fern & Flour', '3 changes, all inside the scope', 'Plan'], ['Kite Labs', 'Round 3 is outside the scope', 'Change order'], ['Northline Coffee', 'Kickoff on Tuesday, 10:00', 'Prep']],
+      cols: ['Brief', 'In design', 'Client review', 'Signed off'],
+      arrive: ['', 'Ōto sets up the design checklist and the files folder.', 'Ōto drafts the review note to the client, for your yes.', 'Ōto drafts the milestone invoice, for your yes.'],
+      cards: [[0, 'Northline Coffee', 'Brand refresh · kickoff Tuesday', '$18,400', 'gmail'], [1, 'Fern & Flour', 'Packaging · 3 changes in', '$7,200', 'gmail'], [1, 'Harbor Books', 'Catalogue · pages 1–24', '$5,600', 'googledrive'], [2, 'Juniper Yoga', 'Website · version 2', '$12,800', 'notion'], [2, 'Kite Labs', 'Website · round 3 asked', '$9,600', 'zoom'], [3, 'Brightside', 'Identity · milestone 2 of 3', '$19,200', 'googledrive']],
+      client: {
+        at: 'fieldhouse.example/juniper', hello: 'Hello, Juniper Yoga.', sub: 'Your website, version 2, is ready for you.',
+        steps: [['Discovery', 'Done', 1], ['Design direction', 'Approved', 1], ['Website, version 2', 'Your review', 0], ['Build and launch', 'From 6 January', -1]],
+        act: { title: 'Website, version 2', sub: '3 pages · uploaded this morning', thumbs: 3, primary: 'Approve version 2', secondary: 'Ask for changes', altDone: 'A note box opens; what you write goes to Fieldhouse, pinned to the page it is about.', done: 'Approved. Fieldhouse starts the build on 6 January.' },
+      },
+      ask: [
+        { q: 'Is Kite Labs’ round 3 in scope?', a: 'No. The signed proposal includes two rounds. Round 3 is $1,200 from your price book, and a change order is drafted.', src: [['Proposal, signed 2 October', 'gmail'], ['Price book', 'notion']] },
+        { q: 'What is unpaid?', a: '$8,320: Kite Labs’ $2,800, 12 days late, and Northline Coffee’s $5,520 deposit, due on Friday.', src: [['Stripe', 'stripe']] },
+        { q: 'Send Kite Labs the change order', a: 'Here it is. It goes from your email only after your yes.', draft: ['To Kite Labs', 'Hi Leo, happy to do a third round. It sits outside the two in our proposal, so here is a change order for $1,200. Once you accept it, we start on Monday.'], done: 'Approved by you. Sent to Kite Labs from your email.' },
+      ],
+    },
+    {
+      key: 'trades', pick: 'Electricians', name: 'Voltwise Electric', host: 'app.voltwise.example', acc: '#FFD54A',
+      mark: '<path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6.2z"/>',
+      tools: ['whatsapp', 'googlecalendar', 'quickbooks', 'stripe', 'googledrive'],
+      nav: ['Today', 'Jobs', 'Jon’s quote', 'Ōto'],
+      hello: 'Good morning, Dan',
+      brief: '4 jobs today across 2 vans. A new request came in on WhatsApp overnight: a fuse box on Elm Road. Its quote waits for your yes.',
+      kpis: [['Jobs today', '4', '2 vans'], ['Quotes out', '3', '$4,090'], ['Booked, this week', '$11,840', '14 jobs'], ['Unpaid', '$2,310', '1 invoice, 9 days']],
+      next: { what: 'the quote for Ana Silva', meta: 'Fuse box replacement · $1,180 · drafted by Ōto from her photos and your price list', checks: ['Parts from your price list', 'Labour: 5 hours', 'Earliest slot: Monday 08:00'], done: 'Approved by you. Sent to Ana from your business number.' },
+      list: [['Van 2', '25 minutes behind at Kemp Street', 'Text the next customer'], ['Tom Avery', 'Invoice 1047, 9 days late', 'Remind'], ['Green Street', 'Yesterday’s job: photos in, certificate drafted', 'Check']],
+      cols: ['New request', 'Quote', 'Booked', 'Invoice'],
+      arrive: ['', 'Ōto drafts the quote from the photos and your price list, for your yes.', 'Ōto puts the job in a van’s calendar and the parts on the list.', 'Ōto drafts the invoice in QuickBooks, for your yes.'],
+      cards: [[0, 'Ana Silva', 'Fuse box · Elm Road · 3 photos', '$1,180', 'whatsapp'], [1, 'Jon Reed', 'EV charger', '$1,450', 'whatsapp'], [1, 'Lisa Moreau', 'Kitchen sockets', '$640', 'gmail'], [1, 'Ben Ward', 'Garden lights', '$2,000', 'gmail'], [2, 'Patel house', 'Lighting · today 08:00', '$860', 'googlecalendar'], [2, 'Kemp Street', '6 sockets · today 08:00', '$540', 'googlecalendar'], [2, 'Birch Court flat', 'Smoke alarms · today 10:30', '$320', 'googlecalendar'], [2, 'Hill Road', 'EV check · today 15:30', '$180', 'googlecalendar'], [3, 'Tom Avery', 'Invoice 1047 · 9 days', '$2,310', 'quickbooks']],
+      client: {
+        at: 'voltwise.example/q/1052', hello: 'Your quote, Jon.', sub: 'EV charger installation at 14 Ash Grove.',
+        steps: [['Request', 'Sent on WhatsApp', 1], ['Photos', '3 received', 1], ['Quote', 'Your yes', 0], ['Installation', 'Pick a date', -1]],
+        act: { title: 'EV charger installation', sub: 'Quote 1052 · valid for 30 days', lines: [['7 kW charger and cable', '$780'], ['Labour, 4 hours', '$520'], ['Test and certificate', '$150']], total: '$1,450', slots: ['Mon 08:00', 'Wed 13:00', 'Fri 08:00'], primary: 'Accept and book {slot}', done: 'Booked: {slot}. It is in the van’s calendar.' },
+      },
+      ask: [
+        { q: 'Where are the vans?', a: 'Van 1 (Mo) is at the Patel house, on time. Van 2 (Ali) is at Kemp Street, 25 minutes behind; a text to the next customer is drafted.', src: [['Google Calendar', 'googlecalendar'], ['Job sheets', '']] },
+        { q: 'Can we fit Ana in?', a: 'Monday 08:00 with van 1. The quote says 5 hours, so it ends before the 14:00 job on Mill Lane.', src: [['Google Calendar', 'googlecalendar'], ['Quote 1053', '']] },
+        { q: 'Remind Tom Avery about 1047', a: 'Here is a friendly reminder. It goes on WhatsApp only after your yes.', draft: ['To Tom Avery', 'Hi Tom, a quick reminder that invoice 1047 for $2,310 is now 9 days past due. You can pay it here by card or bank transfer. Thanks!'], done: 'Approved by you. Sent to Tom on WhatsApp.' },
+      ],
+    },
+    {
+      key: 'consult', pick: 'Consultancy', name: 'Kestrel Advisory', host: 'app.kestrel.example', acc: '#5ED3B4',
+      mark: '<path d="M3 17 12 5l9 12h-4.2L12 10.6 7.2 17z"/>',
+      tools: ['gmail', 'googlecalendar', 'hubspot', 'xero', 'zoom'],
+      nav: ['Today', 'Engagements', 'Client room', 'Ōto'],
+      hello: 'Good morning, Elif',
+      brief: 'Harbor Group opened your proposal 3 times yesterday. Two timesheets from last week are missing. One proposal waits for your yes.',
+      kpis: [['Pipeline', '$100,000', '2 proposals'], ['Engagements live', '3', 'all on plan'], ['Billed, this month', '$64,800', '4 invoices'], ['Unbilled time', '$12,600', '2 engagements']],
+      next: { what: 'the proposal for Alder Logistics', meta: 'Operations review, 6 weeks · $42,000 · drafted by Ōto from the discovery call', checks: ['Scope matches the call notes', 'Day rate from your rate card', '3 milestones, invoiced on each'], done: 'Approved by you. Sent to Alder Logistics from your email.' },
+      list: [['Harbor Group', 'Opened the proposal 3 times', 'Follow up'], ['Timesheets', '2 missing from last week', 'Remind'], ['Brook & Vale', 'Workshop on Tuesday, 10:00', 'Open the pack']],
+      cols: ['Discovery', 'Proposal', 'Live', 'Wrap-up'],
+      arrive: ['', 'Ōto drafts the proposal from the discovery notes, for your yes.', 'Ōto opens the client room and the first milestone.', 'Ōto drafts the final invoice and a thank-you, for your yes.'],
+      cards: [[0, 'Pine Street Hotels', 'Discovery call Monday', '', 'zoom'], [1, 'Alder Logistics', 'Operations review · waits for your yes', '$42,000', 'gmail'], [1, 'Harbor Group', 'Growth plan · opened 3 times', '$58,000', 'hubspot'], [2, 'Brook & Vale', 'Pricing review · week 3 of 8', '$64,000', 'googlecalendar'], [2, 'Moss Foods', 'Operations redesign · week 5 of 6', '$36,000', 'xero'], [2, 'Ridge Partners', 'Hiring plan · week 2 of 4', '$18,000', 'zoom'], [3, 'Orchard Retail', 'Final report sent', '$24,000', 'gmail']],
+      client: {
+        at: 'kestrel.example/brook-vale', hello: 'Brook & Vale: pricing review', sub: 'Week 3 of 8, on plan.',
+        steps: [['Kickoff', 'Done', 1], ['Interviews', '12 of 12', 1], ['Interim findings', 'Your review', 0], ['Workshop', 'Tuesday, 10:00', -1], ['Final report', 'Week 8', -1]],
+        act: { title: 'Interim findings, version 2', sub: '14 pages · uploaded on Monday', doc: true, primary: 'Approve', secondary: 'Comment', altDone: 'A comment box opens; what you write goes to Kestrel, pinned to the page it is about.', done: 'Approved. The workshop on Tuesday builds on it.' },
+      },
+      ask: [
+        { q: 'How is Brook & Vale going?', a: 'On plan: week 3 of 8, with 36% of the budgeted days used. The interim findings have been with them since Monday.', src: [['Timesheets', ''], ['Client room', '']] },
+        { q: 'What is unbilled?', a: '$12,600 across 2 engagements: Moss Foods $8,400 and Ridge Partners $4,200. Both invoices are drafted in Xero; they wait for Ben’s and Ines’s timesheets, then your yes.', src: [['Timesheets', ''], ['Xero', 'xero']] },
+        { q: 'Chase the missing timesheets', a: 'Two people: Ben (Moss Foods) and Ines (Ridge Partners). Here is a note to both; it goes only after your yes.', draft: ['To Ben and Ines', 'Hi both, last week’s timesheets are still open. Could you fill them in by noon today? It keeps the invoices on time. Thanks!'], done: 'Approved by you. Sent to Ben and Ines.' },
+      ],
+    },
+  ];
+  const ICON = {
+    today: '<circle cx="12" cy="12" r="3.6"/><path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6 18 18M6 18l1.4-1.4M16.6 7.4 18 6"/>',
+    board: '<rect x="3.5" y="4.5" width="4.6" height="15" rx="1.4"/><rect x="9.7" y="4.5" width="4.6" height="10" rx="1.4"/><rect x="15.9" y="4.5" width="4.6" height="6.5" rx="1.4"/>',
+    client: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.4"/><circle cx="12" cy="10.6" r="2.4"/><path d="M7.6 17.2c.9-1.9 2.5-2.9 4.4-2.9s3.5 1 4.4 2.9"/>',
+    oto: '<path d="M8.5 4.5h7"/><circle cx="12" cy="14" r="6.2"/>',
   };
-  words();
-  // "Build this plan" takes the plan the section priced into the configurator: the visitor's click ticks those add-ons
-  // (nothing is ticked before it), so the configurator's total is the one they just read.
-  $('[data-rest-plan]')?.addEventListener('click', () => {
-    for (const key of restKeys) {
-      const b = $(`.config input[type="checkbox"][data-key="${key}"]`);
-      if (b && !b.checked) { b.checked = true; b.dispatchEvent(new Event('change')); }
-    }
-  });
+  const SCREENS = ['today', 'board', 'client', 'oto'];
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const ic = (slug, cls = 'ic') => (slug ? `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ic-${slug}"/></svg>` : '');
+  const svgI = (d) => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const pick = $('.bz__pick', bzRoot);
+  const app = $('.bz__app', bzRoot);
+  const states = new Map();   // what the visitor did in each business: kept when they switch away and back
+  const stateOf = (b) => {
+    if (!states.has(b.key)) states.set(b.key, { approved: false, cols: b.cards.map((c) => c[0]), client: '', slot: 0, asked: [], sent: [], picked: [] });
+    return states.get(b.key);
+  };
+  let cur = 0, screen = 'today', busy = false;
 
-  if (!calm && 'IntersectionObserver' in window) {
-    const timers = [];
-    const later = (fn, ms) => timers.push(setTimeout(fn, ms));
-    const setPhase = (p) => { phase = p; restStack.dataset.state = p; tally.dataset.state = p; };
-    function fold() {
-      setPhase('one');
-      counts.forEach(([el, after, single, plural], i) => {
-        const from = i === 2 ? n - 1 : n;
-        countUp(el, after, { from, ms: 700, delay: 380 + i * 120 });
-        later(() => { kOf(el).textContent = after === 1 ? single : plural; }, 700 + i * 120);
+  // the frame: the bar, the side with the business's own mark and menu, Ōto, and the screen
+  app.innerHTML = `
+    <div class="bz__bar"><span class="bz__dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="bz__url"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg><span data-url></span></span><span class="bz__tools" data-tools></span></div>
+    <div class="bz__body">
+      <div class="bz__side">
+        <div class="bz__brand"><span class="bz__mark" data-mark aria-hidden="true"></span><b data-name></b></div>
+        <div class="bz__nav" role="tablist" aria-label="Screens">${SCREENS.map((k) => `<button type="button" role="tab" data-screen="${k}" aria-selected="false">${svgI(ICON[k])}<span data-l></span><em class="bz__badge" hidden>1</em></button>`).join('')}</div>
+        <div class="bz__oto"><span class="oto-slot bz-oto" data-oto="rest"></span><p><b><span class="wm">Ōto</span></b><span data-oto-status>Ready</span></p></div>
+        <p class="bz__ex">Example data</p>
+      </div>
+      <div class="bz__main" data-main role="tabpanel"></div>
+    </div>`;
+  for (const slot of $$('.oto-slot', app)) { const svg = otoSvg({ mood: 'rest' }); svg.classList.add('bz-oto'); slot.replaceWith(svg); }
+  const main = $('[data-main]', app), sideOto = $('.bz__oto svg', app), status = $('[data-oto-status]', app);
+  const navBtns = $$('[data-screen]', app);
+  pick.innerHTML = BIZ.map((b, i) => `<button type="button" role="tab" aria-selected="${i === 0}" data-biz="${i}" style="--acc:${b.acc}"><span class="bz__pmark" aria-hidden="true"><svg viewBox="0 0 24 24">${b.mark}</svg></span><span><b>${esc(b.pick)}</b><small>${esc(b.name)}</small></span><i class="bz__timer" aria-hidden="true"></i></button>`).join('');
+  const pickBtns = $$('[data-biz]', pick);
+
+  // press and hold to give a yes; a click alone says how
+  function hold(btn, done) {
+    let t = 0;
+    const start = (e) => {
+      if (btn.disabled || (e.type === 'keydown' && (e.repeat || (e.key !== 'Enter' && e.key !== ' ')))) return;
+      if (e.type === 'keydown') e.preventDefault();
+      btn.classList.add('is-holding');
+      clearTimeout(t);
+      t = setTimeout(() => { btn.classList.remove('is-holding'); btn.disabled = true; done(); }, 1100);
+    };
+    const stop = () => { if (!btn.classList.contains('is-holding')) return; btn.classList.remove('is-holding'); clearTimeout(t); btn.classList.add('is-nudge'); setTimeout(() => btn.classList.remove('is-nudge'), 600); };
+    btn.addEventListener('pointerdown', start);
+    btn.addEventListener('keydown', start);
+    for (const ev of ['pointerup', 'pointerleave', 'pointercancel', 'keyup', 'blur']) btn.addEventListener(ev, stop);
+    btn.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
+  const holdBtn = (label = 'Hold to approve') => `<button type="button" class="bz-hold"><span class="bz-hold__fill" aria-hidden="true"></span><span class="bz-hold__t">${label}</span></button>`;
+  const sayOto = (mood, text) => { otoMood(sideOto, mood); status.textContent = text; };
+
+  // ---- the four screens ----
+  function today(b, st) {
+    const n = b.next;
+    return `<div class="bz-scr bz-today">
+      <p class="bz-day">Thursday</p>
+      <h3 class="bz-hello">${esc(b.hello)}</h3>
+      <div class="bz-brief"><span class="bz-brief__oto" aria-hidden="true"></span><p>${esc(b.brief)}</p></div>
+      <div class="bz-kpis">${b.kpis.map(([k, v, s], i) => `<div class="bz-kpi" style="--i:${i}"><span>${esc(k)}</span><b class="bz-fig">${esc(v)}</b><small>${esc(s)}</small></div>`).join('')}</div>
+      <div class="bz-two">
+        <article class="bz-next${st.approved ? ' is-done' : ''}">
+          <p class="bz-next__tag"><i aria-hidden="true"></i><span>${st.approved ? 'Done' : 'Waits for your yes'}</span></p>
+          <h4><em>${st.approved ? 'Approved:' : 'Approve'}</em> ${esc(n.what)}</h4>
+          <p class="bz-next__meta">${esc(n.meta)}</p>
+          <ul class="bz-checks">${n.checks.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
+          <div class="bz-next__act">${st.approved ? `<p class="bz-next__done">${esc(n.done)}</p>` : `${holdBtn()}<span class="bz-next__how">Press and hold. Nothing leaves without it.</span>`}</div>
+        </article>
+        <div class="bz-list"><h4>Also on your list <span>${b.list.length}</span></h4>${b.list.map(([who, what, act], i) => `<div class="bz-li"><div><b>${esc(who)}</b><span>${esc(what)}</span></div><button type="button" class="bz-pill${st.picked.includes(i) ? ' is-drafted' : ''}" data-li="${i}">${st.picked.includes(i) ? 'Drafted for your yes' : esc(act)}</button></div>`).join('')}</div>
+      </div>
+    </div>`;
+  }
+  function board(b, st) {
+    return `<div class="bz-scr bz-board">
+      <p class="bz-hint"><span class="bz-hint__dot" aria-hidden="true"></span><span data-hint>Click a card to move it on to the next stage.</span></p>
+      <div class="bz-cols">${b.cols.map((c, ci) => `<section class="bz-col"><h4>${esc(c)} <span data-count="${ci}"></span></h4><div class="bz-col__cards" data-col="${ci}"></div></section>`).join('')}</div>
+    </div>`;
+  }
+  function cardEl(b, st, k) {
+    const [, name, detail, amount, tool] = b.cards[k];
+    const last = st.cols[k] >= b.cols.length - 1;
+    return `<button type="button" class="bz-card${last ? ' is-last' : ''}" data-card="${k}"${last ? ' aria-disabled="true"' : ` aria-label="${esc(name)}: move to ${esc(b.cols[st.cols[k] + 1])}"`}><span class="bz-card__top"><b>${esc(name)}</b>${ic(tool)}</span><span class="bz-card__d">${esc(detail)}</span>${amount ? `<em class="bz-fig">${esc(amount)}</em>` : ''}</button>`;
+  }
+  function fillBoard(b, st) {
+    for (const col of $$('[data-col]', main)) {
+      const ci = Number(col.dataset.col);
+      col.innerHTML = b.cards.map((c, k) => (st.cols[k] === ci ? cardEl(b, st, k) : '')).join('');
+      $(`[data-count="${ci}"]`, main).textContent = String(st.cols.filter((x) => x === ci).length);
+    }
+  }
+  function client(b, st) {
+    const c = b.client, a = c.act, done = st.client === 'done';
+    const slot = a.slots ? a.slots[st.slot] : '';
+    const fill = (t) => esc(t.replace('{slot}', slot));
+    return `<div class="bz-scr bz-client">
+      <p class="bz-hint"><span class="bz-hint__eye" aria-hidden="true">${svgI('<path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.6"/>')}</span>What the client sees, at <b>${esc(c.at)}</b></p>
+      <div class="bz-paper">
+        <header class="bz-paper__head"><span class="bz-paper__mark" aria-hidden="true"><svg viewBox="0 0 24 24">${b.mark}</svg></span><b>${esc(b.name)}</b></header>
+        <div class="bz-paper__body">
+          <div><h4>${esc(c.hello)}</h4><p class="bz-paper__sub">${esc(c.sub)}</p>
+            <ol class="bz-steps">${c.steps.map(([w, when, s], i) => { const now = s === 0 && !done; const ok = s === 1 || (s === 0 && done); return `<li class="${ok ? 'is-done' : now ? 'is-now' : ''}"><b>${esc(w)}</b><span>${esc(ok && s === 0 ? 'Done' : when)}</span></li>`; }).join('')}</ol></div>
+          <div class="bz-act${done ? ' is-done' : ''}">
+            <h5>${esc(a.title)}</h5><p class="bz-act__sub">${esc(a.sub || c.sub)}</p>
+            ${a.thumbs ? `<div class="bz-thumbs" aria-hidden="true">${'<i><b></b><s></s><s></s></i>'.repeat(a.thumbs)}</div>` : ''}
+            ${a.doc ? '<div class="bz-docp" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><b></b></div>' : ''}
+            ${a.lines ? `<table class="bz-lines">${a.lines.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}<tr class="bz-lines__t"><td>Total</td><td>${esc(a.total)}</td></tr></table>` : ''}
+            ${a.slots && !done ? `<div class="bz-slots" role="radiogroup" aria-label="Times">${a.slots.map((s, i) => `<button type="button" role="radio" aria-checked="${i === st.slot}" data-slot="${i}">${esc(s)}</button>`).join('')}</div>` : ''}
+            ${done ? `<p class="bz-act__done">${fill(a.done)}</p>` : st.client === 'alt' ? `<p class="bz-act__done is-note">${esc(a.altDone)}</p>` : `<div class="bz-act__btns"><button type="button" class="bz-act__go" data-client>${fill(a.primary)}</button>${a.secondary ? `<button type="button" class="bz-act__alt" data-client-alt>${esc(a.secondary)}</button>` : ''}</div>`}
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+  function chat(b, st) {
+    return `<div class="bz-scr bz-chat">
+      <div class="bz-msgs" data-msgs><div class="bz-msg bz-msg--oto"><span class="bz-msg__oto" aria-hidden="true"></span><p>I am <span class="wm">Ōto</span>, an AI agent in ${esc(b.name)}’s platform. I read your records and the tools connected to it, and I draft; you decide. Ask me something.</p></div></div>
+      <div class="bz-asks">${b.ask.map((x, i) => `<button type="button" class="bz-ask" data-ask="${i}"${st.asked.includes(i) ? ' disabled' : ''}>${esc(x.q)}</button>`).join('')}</div>
+    </div>`;
+  }
+  function answerEl(b, st, i) {
+    const x = b.ask[i], sent = st.sent.includes(i);
+    const src = x.src ? `<span class="bz-src">${x.src.map(([t, s]) => `<span>${ic(s)}${esc(t)}</span>`).join('')}</span>` : '';
+    const draft = x.draft ? `<div class="bz-draft${sent ? ' is-done' : ''}" data-draft="${i}"><p class="bz-draft__to">${esc(x.draft[0])}</p><p>${esc(x.draft[1])}</p><div class="bz-draft__act">${sent ? `<p class="bz-next__done">${esc(x.done)}</p>` : `${holdBtn('Hold to send')}<span class="bz-next__how">Waits for your yes</span>`}</div></div>` : '';
+    return `<div class="bz-msg bz-msg--me"><p>${esc(x.q)}</p></div><div class="bz-msg bz-msg--oto"><span class="bz-msg__oto" aria-hidden="true"></span><div><p>${esc(x.a)}</p>${src}${draft}</div></div>`;
+  }
+  const minis = (root) => { for (const el of $$('.bz-brief__oto, .bz-msg__oto, .bz-hint__dot', root)) if (!el.firstChild) el.append(otoSvg({ mood: el.classList.contains('bz-hint__dot') ? 'working' : 'rest' })); };
+
+  // ---- drawing a screen, and what clicking in it does ----
+  function show(k, { focus = false } = {}) {
+    screen = k;
+    const b = BIZ[cur], st = stateOf(b);
+    for (const btn of navBtns) btn.setAttribute('aria-selected', String(btn.dataset.screen === k));
+    main.innerHTML = { today, board, client, oto: chat }[k](b, st);
+    main.classList.remove('is-in'); void main.offsetWidth; main.classList.add('is-in');
+    minis(main);
+    if (k === 'today') wireToday(b, st);
+    if (k === 'board') fillBoard(b, st);
+    if (k === 'client') wireClient(b, st);
+    if (k === 'oto') { for (const i of st.asked) $('[data-msgs]', main).insertAdjacentHTML('beforeend', answerEl(b, st, i)); minis(main); wireChat(b, st); }
+    badge(b, st);
+    sayOto(st.approved ? 'pleased' : 'rest', st.approved ? 'Done for now' : 'Ready for your yes');
+    if (focus) $(`[data-screen="${k}"]`, app).focus();
+  }
+  function badge(b, st) {
+    const t = $('[data-screen="today"] .bz__badge', app);
+    t.hidden = st.approved;
+  }
+  function wireToday(b, st) {
+    const h = $('.bz-hold', main);
+    if (h) {
+      h.addEventListener('pointerdown', () => sayOto('yes', 'Waiting for your yes'));
+      hold(h, () => {
+        st.approved = true;
+        const card = $('.bz-next', main);
+        card.classList.add('is-done');
+        $('.bz-next__tag span', card).textContent = 'Done';
+        $('h4 em', card).textContent = 'Approved:';
+        $('.bz-next__act', card).innerHTML = `<p class="bz-next__done">${esc(b.next.done)}</p>`;
+        sayOto('pleased', 'Done for now');
+        badge(b, st);
       });
-      countUp(one('noti'), fig.noti, { from: fig.tools, ms: 1300, delay: 560 });
-      later(() => { restStack.classList.add('is-lit'); if (again) again.hidden = false; }, 1500);
     }
-    function play({ first = false } = {}) {
-      timers.splice(0).forEach(clearTimeout);
-      restStack.classList.remove('is-lit');
-      setPhase('apart');
-      draw();
-      if (first) {
-        for (const [el, , , plural] of counts) kOf(el).textContent = plural;
-        counts.forEach(([el], i) => countUp(el, i === 2 ? n - 1 : n, { from: 0, ms: 700, delay: i * 120 }));
-        countUp(one('tools'), fig.tools, { from: 0, ms: 1000 });
+    for (const p of $$('.bz-pill', main)) p.addEventListener('click', () => {
+      const i = Number(p.dataset.li);
+      if (st.picked.includes(i)) return;
+      st.picked.push(i);
+      p.classList.add('is-drafted');
+      p.textContent = 'Drafted for your yes';
+      sayOto('working', 'Drafting');
+      setTimeout(() => sayOto(st.approved ? 'pleased' : 'rest', st.approved ? 'Done for now' : 'Ready for your yes'), 1400);
+    });
+  }
+  // one listener for the board, whichever business is shown (the screen is drawn again on every visit)
+  main.addEventListener('click', (e) => {
+    if (screen !== 'board') return;
+    const b = BIZ[cur], st = stateOf(b);
+    {
+      const btn = e.target.closest('.bz-card');
+      if (!btn || btn.classList.contains('is-last')) return;
+      const k = Number(btn.dataset.card);
+      // FLIP: note where every card is, move this one on, then let each glide from where it was
+      const before = new Map($$('.bz-card', main).map((c) => [c.dataset.card, c.getBoundingClientRect()]));
+      st.cols[k] += 1;
+      fillBoard(b, st);
+      for (const c of $$('.bz-card', main)) {
+        const was = before.get(c.dataset.card);
+        if (!was || calm) continue;
+        const now = c.getBoundingClientRect();
+        const dx = was.left - now.left, dy = was.top - now.top;
+        if (!dx && !dy) continue;
+        c.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: c.dataset.card === String(k) ? 520 : 360, easing: 'cubic-bezier(.2, .8, .2, 1)' });
       }
-      later(fold, first ? 1900 : 1700);
+      const moved = $(`[data-card="${k}"]`, main);
+      moved.classList.add('is-moved');
+      moved.focus({ preventScroll: true });
+      $('[data-hint]', main).textContent = `${b.cards[k][1]}: ${b.cols[st.cols[k]]}. ${b.arrive[st.cols[k]]}`;
+      sayOto('working', 'On it');
+      setTimeout(() => sayOto('rest', 'Ready for your yes'), 1600);
     }
-    // apart until it is seen, then it plays once; "Play it again" replays it
-    setPhase('apart');
-    draw();
-    const seen = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      seen.disconnect();
-      play({ first: true });
-    }, { threshold: 0.45 });
-    seen.observe(restStack);
-    again?.addEventListener('click', () => { again.hidden = true; play(); });
+  });
+  function wireClient(b, st) {
+    for (const s of $$('[data-slot]', main)) s.addEventListener('click', () => { st.slot = Number(s.dataset.slot); show('client'); $(`[data-slot="${st.slot}"]`, main)?.focus(); });
+    $('[data-client]', main)?.addEventListener('click', () => { st.client = 'done'; show('client'); sayOto('pleased', 'Your client said yes'); });
+    $('[data-client-alt]', main)?.addEventListener('click', () => { st.client = 'alt'; show('client'); });
+  }
+  function wireChat(b, st) {
+    const msgs = $('[data-msgs]', main);
+    const wireDrafts = () => { for (const d of $$('.bz-draft:not(.is-done)', msgs)) { const h = $('.bz-hold', d); if (!h || h.dataset.w) continue; h.dataset.w = '1'; hold(h, () => { const i = Number(d.dataset.draft); st.sent.push(i); d.classList.add('is-done'); $('.bz-draft__act', d).innerHTML = `<p class="bz-next__done">${esc(b.ask[i].done)}</p>`; sayOto('pleased', 'Sent, after your yes'); }); } };
+    wireDrafts();
+    for (const a of $$('.bz-ask', main)) a.addEventListener('click', () => {
+      const i = Number(a.dataset.ask);
+      if (st.asked.includes(i)) return;
+      st.asked.push(i);
+      a.disabled = true;
+      msgs.insertAdjacentHTML('beforeend', `<div class="bz-msg bz-msg--me"><p>${esc(b.ask[i].q)}</p></div><div class="bz-msg bz-msg--oto bz-msg--typing"><span class="bz-msg__oto" aria-hidden="true"></span><p><i></i><i></i><i></i></p></div>`);
+      minis(msgs);
+      sayOto('thinking', 'Reading your records');
+      msgs.scrollTop = msgs.scrollHeight;
+      setTimeout(() => {
+        $('.bz-msg--typing', msgs)?.previousElementSibling?.remove();
+        $('.bz-msg--typing', msgs)?.remove();
+        msgs.insertAdjacentHTML('beforeend', answerEl(b, st, i));
+        minis(msgs);
+        wireDrafts();
+        msgs.scrollTop = msgs.scrollHeight;
+        sayOto(b.ask[i].draft ? 'yes' : 'rest', b.ask[i].draft ? 'Waiting for your yes' : 'Ready');
+      }, calm ? 0 : 900);
+    });
+  }
+  for (const btn of navBtns) btn.addEventListener('click', () => show(btn.dataset.screen));
+  $('.bz__nav', app).addEventListener('keydown', (e) => {
+    const i = SCREENS.indexOf(screen);
+    const to = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? i - 1 : null;
+    if (to === null) return;
+    e.preventDefault();
+    show(SCREENS[(to + SCREENS.length) % SCREENS.length], { focus: true });
+  });
+
+  // ---- switching business: the platform is taken down to its frame and built again in the new one's words ----
+  function typeUrl(text) {
+    const el = $('[data-url]', app);
+    if (calm) { el.textContent = text; return; }
+    let i = 0;
+    clearInterval(el.timer);
+    el.timer = setInterval(() => { i += 1; el.textContent = text.slice(0, i); if (i >= text.length) clearInterval(el.timer); }, 22);
+  }
+  function dress(b) {
+    bzRoot.style.setProperty('--acc', b.acc);
+    $('[data-mark]', app).innerHTML = `<svg viewBox="0 0 24 24">${b.mark}</svg>`;
+    $('[data-name]', app).textContent = b.name;
+    $('[data-tools]', app).innerHTML = `<span>Connected</span>${b.tools.map((t) => `<span class="bz__tool" title="${esc(TOOL[t])}">${ic(t)}</span>`).join('')}`;
+    navBtns.forEach((btn, i) => { $('[data-l]', btn).textContent = b.nav[i]; });
+    typeUrl(b.host);
+  }
+  function switchTo(i, { user = false } = {}) {
+    if (i === cur && main.firstChild) return;
+    if (busy) return;
+    cur = i;
+    pickBtns.forEach((p, j) => p.setAttribute('aria-selected', String(j === i)));
+    if (user) stopTour();
+    if (calm || !main.firstChild) { dress(BIZ[i]); show('today'); return; }
+    busy = true;
+    app.classList.add('is-building');
+    sayOto('working', `Building ${BIZ[i].name}`);
+    setTimeout(() => {
+      dress(BIZ[i]);
+      show('today');
+      app.classList.remove('is-building');
+      busy = false;
+    }, 520);
+  }
+  pickBtns.forEach((p, i) => p.addEventListener('click', () => switchTo(i, { user: true })));
+  pick.addEventListener('keydown', (e) => {
+    const to = e.key === 'ArrowRight' ? cur + 1 : e.key === 'ArrowLeft' ? cur - 1 : null;
+    if (to === null) return;
+    e.preventDefault();
+    const n = (to + BIZ.length) % BIZ.length;
+    switchTo(n, { user: true });
+    pickBtns[n].focus();
+  });
+
+  // ---- the tour: until the visitor touches it, the demo moves to the next business every 9 seconds ----
+  let tour = 0, toured = false, paused = false;
+  const TOUR_MS = 9000;
+  function arm() {
+    clearTimeout(tour);
+    pickBtns.forEach((p) => p.classList.remove('is-timing'));
+    if (toured || paused || calm) return;
+    const p = pickBtns[cur];
+    void p.offsetWidth;
+    p.classList.add('is-timing');
+    tour = setTimeout(() => { switchTo((cur + 1) % BIZ.length); setTimeout(arm, 600); }, TOUR_MS);
+  }
+  function stopTour() { toured = true; clearTimeout(tour); pickBtns.forEach((p) => p.classList.remove('is-timing')); }
+  app.addEventListener('pointerdown', stopTour);
+  app.addEventListener('keydown', stopTour);
+  app.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { paused = true; arm(); } });
+  app.addEventListener('pointerleave', () => { paused = false; arm(); });
+
+  dress(BIZ[0]);
+  show('today');
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver((entries) => {
+      for (const e of entries) { if (e.isIntersecting) arm(); else { clearTimeout(tour); pickBtns.forEach((p) => p.classList.remove('is-timing')); } }
+    }, { threshold: 0.35 }).observe(bzRoot);
   }
 }
 
-// ---- the configurator ----
-// What is on sale. Founders, 2026-12-11: only NōTI Practice is ready to sell, at one price with the core inside it, and a
-// monthly add-on goes on the site only once it passes the readiness rule (docs/16: its parity list, an independent review,
-// merged). Booking and Payments passed on 2026-12-11 (noti-platform wave 6, merged). Client Portal ($149, replacing Moxo and
-// Frame.io; its card is the old Client flows block, renamed to the platform's own site key 'portal': noti-platform's
-// SITE_ADDONS maps portal to addon.client_portal, and an older link's flows to the same through the add-on that takes it
-// in) is proposed on the branch preview/client-portal of 2026-12-12,
-// after a demo walk of noti-platform at 84b4bc8 found its parity rows working apart from what waits on a go-live key
-// (portal-review/demo-check.md); a founder's yes puts it on sale. Profit is never on this site.
-// ON_SALE lists the editions the configurator offers: with one, it opens as that edition and shows no trade picker; with
-// more, the picker comes back and builds itself from this list. ADDONS_ON_SALE lists the add-on keys whose cards, preview
-// widgets, scenes and the bundle return: build.mjs reads this very line and leaves every other add-on's marked markup
-// (<!-- addon:key --> ... <!-- /addon:key -->) out of the built page, and the "Add what you need" step with it while the
-// list is empty. A key here needs its card in index.html, which is still there, marked.
-const ON_SALE = ['consulting'];
-// Booking and Payments are in NōTI Practice since 2026-12-14 (Wiktor: "yes to all four, go ahead"; docs/08), so they are
-// no longer add-ons: their parts of the page are Practice's own and unmarked.
+// What build.mjs keeps of the parts marked <!-- addon:key --> in index.html: it reads this very line. Since 2026-12-14 the
+// page sells custom builds, not a plan with add-ons; 'portal' keeps the client portal's parts of the example build in it.
+// (The plan builder and its add-on scenes are archived with the page they belonged to: tag archive/saas-practice-2026-12-14.)
 const ADDONS_ON_SALE = ['portal'];
-// Four steps on the left (trade, core, add-ons, one-off set-up), the app on the right that changes as the visitor
-// chooses, and a bar with the total, the plan line by line and the ask, riding at the bottom of the screen while the
-// configurator is on it (redesign of 2026-12-04, research/configurator-ux-2026-12-04/). Each add-on card carries a
-// small copy of the widget it adds; on a wide screen the widget flies from the card into the app.
-// The price list is in the page (data-price on each add-on, data-once on one-off work, data-instead-year and
-// data-instead-month on what the same job costs bought from a known tool for 5 closers, at each billing; data-instead-note
-// for a tool named but not counted, as Moxo, which publishes no price). Two rules live here, both a founders' decision:
-// three or more add-ons take BUNDLE_OFF off the add-ons, and a year paid up front costs YEAR_MONTHS months.
-// Ōto Pro (2026-12-14) is a radio with a price: it counts as a monthly add-on; Ōto Help, its pair, has no key and no price.
-const boxes = $$('.config input[data-key]:is([type="checkbox"], [type="radio"])');
-if (boxes.length) {
-  // The edition's own price a month, core included: the page carries it (data-list-price, which build.mjs also reads for
-  // llms.txt and the search engines' data). NōTI Practice $499 (Wiktor, 2026-12-11, replacing the core's $399).
-  const CORE = Number($('[data-list-price]')?.dataset.listPrice) || 499, BUNDLE_AT = 3, BUNDLE_OFF = 0.10, YEAR_MONTHS = 10;
-  // Picking a trade offers its set of add-ons as one click; it does not switch them on by itself. Wiktor asked on 2026-12-03
-  // for the switch-on; both research strands of 2026-12-04 (research/configurator-ux-2026-12-04/) found that a pre-loaded
-  // paid choice lowers buying from visitors not yet committed, while a set the buyer picks leads to richer plans.
-  // true brings his first version back.
-  const AUTO_ON = false;
-  // What NōTI Practice replaces for a mentor with 5 closers, at the same billing as the price beside it, read on the vendors'
-  // pricing pages on 2026-12-11 (research/saas-addons-2026-12-11/): Close Growth for 5 users ($99 a user yearly, $109
-  // monthly), Typeform Plus ($56 yearly, $79 monthly) and PandaDoc Starter, one seat ($19 yearly, $35 monthly). Only tools
-  // whose job NōTI does: no dialler (NōTI does not dial or record calls), no accounting, no course host (since 2026-12-14 Calendly and SamCart too: Booking and Payments are in Practice).
-  // The page lists the same three with both figures (data-year, data-month on .core__tools s).
-  // Since 2026-12-14 Practice includes Booking and Payments, so Calendly Teams for 5 seats ($80 yearly, $100 monthly) and
-  // SamCart Pro ($149 yearly, $199 monthly) are counted here too: $799 and $958.
-  const CORE_INSTEAD = { year: 799, month: 958 };
-  const totalEl = $('#total');
-  const sumEl = $('.bar__total');
-  const line = $('#plan-line');
-  const bundle = $('#bundle');
-  const narrow = window.matchMedia('(max-width: 700px)');
-  const url = $('#url');
-  const formPlan = $('#form-plan');
-  const planField = $('#plan-field');
-  const industryField = $('#industry-field');
-  const bills = $$('.billing button');
-  const onceLine = $('#once-line');
-  const insteadLine = $('#instead-line');
-  const rcLines = $('#rc-lines'), rcOnce = $('#rc-once'), rcTotal = $('#rc-total'), rcTotalLabel = $('.receipt__total span');
-  const edNames = [$('#rc-edition'), $('#bar-edition')].filter(Boolean);
-  const app = $('.app');
-  const rcDue = $('#rc-due'), yearSaves = $$('.billing__save');
-  const pack = $('#launch-pack'), packBtn = $('#pack-btn'), packWas = $('#pack-was'), packSave = $('#pack-save');
-  const corePrice = $('#core-price'), corePer = $('#core-per'), corePerson = $('#core-person');
-  const coreCount = $$('.step--core .feat, .step--core .feats__group li').length;
-  const insteadSum = $('#instead-sum'), insteadNow = $('#instead-now'), insteadTools = $$('.core__tools s[data-year], .add__rep s[data-year]');
-  const set = $('#ed-set'), setBtn = $('#set-btn'), setName = $('#set-name'), setItems = $('#set-items'), setPrice = $('#set-price');
-  const setWas = $('#set-was'), setSave = $('#set-save'), setFor = $('#set-for');
-  const usd = (v) => `$${v.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
-  const box = (key) => boxes.find((b) => b.dataset.key === key);
-  const monthlyBoxes = boxes.filter((b) => Number(b.dataset.price) > 0 && !('once' in b.dataset) && !('quoted' in b.dataset));
-  // Ōto: Help is included and chosen until the visitor picks Pro (Wiktor, 2026-12-14); one of the two is always chosen.
-  const otoHelp = $('.config input[name="oto"][value="help"]'), otoPro = box('otopro');
-  const otoProPrice = $('#oto-pro-price');
 
-  // Each kind of business is an edition: the whole platform shaped for one trade, with its own words, records and
-  // numbers on Today (docs/19, Wiktor's direction of 2026-12-04). Named in the buyer's own word (docs/16). The add-ons
-  // it suggests are only a start: every add-on stays on the list, and the visitor can switch any of them on or off.
-  const INDUSTRIES = {
-    agency: { edition: 'NōTI Studio', name: 'agencies and studios', who: 'Your agency', example: 'Ridgeway Studio', slug: 'youragency', addons: ['co', 'portal', 'forecast'], // Forecast instead of Films: Wiktor, 2026-12-04 about 21:17 UTC (docs/08)
-      made: 'jobs with their rounds counted, retainers month by month, and rights released when the final invoice is paid.',
-      nav: ['Today', 'Pipeline', 'Proposals', 'Jobs', 'Clients', 'Money', 'Reports'],
-      w: [['Over scope, unbilled', '$2,850', 'Extra rounds on 3 jobs'], ['Margin by client', '$94/h', 'Target $110/h'], ['Owed', '$12,400', '$3,100 overdue']] },
-    consulting: { edition: 'NōTI Practice', name: 'online mentors and coaches with a sales team', who: 'Your programme', example: 'Summit Mentoring', slug: 'yourprogramme', addons: [],
-      made: 'a sales floor that hands each lead to one closer at a time, enrolments from the first payment to the onboarding call, and renewals before a programme ends.',
-      nav: ['Today', 'Applications', 'Sales floor', 'Students', 'Programmes', 'Money', 'Reports'],
-      w: [['Speed to lead', '1:40', '92% within 5 minutes'], ['Cash collected', '$38,400', 'This month'], ['Not onboarded', '3', 'Paid, a step missing']] },
-    trades: { edition: 'NōTI Field', name: 'trades and home services', who: 'Your company', example: 'Ridgeway Builders', slug: 'yourcompany', addons: ['co', 'cap', 'lead', 'reviews'],
-      made: 'jobs at each site, payments by stage, and a job sheet on the phone that works without signal.',
-      nav: ['Today', 'Enquiries', 'Quotes', 'Jobs', 'Schedule', 'Sites', 'Money'],
-      w: [['To collect', '$18,900', '3 stages done, 1 extra'], ['Quotes waiting', '$41,800', '4 past their follow-up'], ['Booked ahead', '6 weeks', 'Two crews']] },
-    architecture: { edition: 'NōTI Elevation', name: 'architects and engineers', who: 'Your practice', example: 'Ridgeway Architects', slug: 'yourpractice', addons: ['co', 'forecast', 'visuals', 'cap'],
-      made: 'fees by work stage, a drawing register, and permit deadlines on the same page as the money.',
-      nav: ['Today', 'Enquiries', 'Fee proposals', 'Projects', 'Drawings', 'Clients', 'Money'],
-      w: [['Earned, not invoiced', '$22,600', 'Stage 3 at 60%'], ['Fee at risk', '$8,900', 'Hours ahead of progress'], ['Owed', '$38,200', '41 days on average']] },
-    events: { edition: 'NōTI Host', name: 'venues, caterers and planners', who: 'Your company', example: 'Ridgeway Events', slug: 'yourevents', addons: ['portal', 'co', 'lead'],
-      made: 'date holds that expire, guest counts with minimums, and event sheets for the kitchen, bar and floor.',
-      nav: ['Today', 'Enquiries', 'Holds', 'Events', 'Suppliers', 'Clients', 'Money'],
-      w: [['Enquiries waiting', '4', 'Median reply 22 min'], ['Booked, 12 months', '$412,000', '$96,000 on hold'], ['Due in 30 days', '$12,400', '$2,100 overdue']] },
-    detailing: { edition: 'NōTI Detailing', name: 'detailing studios', who: 'Your studio', example: 'Ridgeway Detail', slug: 'yourstudio', addons: ['co', 'lead', 'reviews'],
-      made: 'quotes by vehicle, check-in photos marked on the car, and the warranty and inspection dates that bring cars back.',
-      nav: ['Today', 'Enquiries', 'Quotes', 'Jobs', 'Bays', 'Cars', 'Money'],
-      w: [['Quotes to chase', '6', '$31,400 waiting'], ['Bays booked', '78%', 'Next 14 days'], ['Due back', '9', 'Inspections in 30 days']] },
-    other: { edition: 'NōTI Core', name: 'your business', who: 'Your business', example: 'Ridgeway & Co', slug: 'yourbusiness', addons: [],
-      nav: ['Today', 'Pipeline', 'Proposals', 'Projects', 'Clients', 'Money', 'Reports'],
-      w: [['Needs you', '2', 'A proposal, a question'], ['Pipeline', '$64,200', '5 open deals'], ['Unpaid', '$3,100', 'Reminder sent']] },
-  };
-  let industry = ON_SALE[0];
-  const manual = new Set(); // add-ons the visitor switched themselves: a later industry choice leaves them alone
-  let yearly = true; // the yearly price first (stage 3, Wiktor, 2026-12-04 about 21:28 UTC; docs/16)
-  let shown = CORE;
-  let raf = 0;
-
-  function count(to) {
-    cancelAnimationFrame(raf);
-    if (calm || to === shown) { shown = to; totalEl.textContent = to.toLocaleString('en-US'); return; }
-    const from = shown; const start = performance.now(); const ms = 420;
-    const step = (now) => {
-      const k = Math.min(1, (now - start) / ms);
-      shown = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3)));
-      totalEl.textContent = shown.toLocaleString('en-US');
-      if (k < 1) raf = requestAnimationFrame(step);
-    };
-    raf = requestAnimationFrame(step);
-    sumEl.classList.remove('is-bump'); void sumEl.offsetWidth; sumEl.classList.add('is-bump');
-  }
-
-  // "NōTI Studio" with the word mark in its own face
-  function editionName(el) {
-    const ed = industry ? INDUSTRIES[industry].edition : 'NōTI';
-    const mark = document.createElement('span'); mark.className = 'wm'; mark.textContent = 'NōTI';
-    el.replaceChildren(mark, document.createTextNode(ed.slice(4)));
-  }
-
-  // The app's sidebar draws every place with its icon, as the app does (2026-12-06). Each word of every trade's menu has one.
-  const ICON_PATHS = {
-    today: '<circle cx="12" cy="12" r="3.5"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>',
-    pipeline: '<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',
-    doc: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',
-    folder: '<path d="M3 7.5h18v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M8 7.5V5.5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
-    people: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5"/><path d="M15.5 5.6a3 3 0 0 1 0 5.8M17.5 14.8c1.5.7 2.6 2.4 3 4.7"/>',
-    money: '<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 14.5h4"/>',
-    chart: '<path d="M5 20V11M12 20V5M19 20v-6"/>',
-    phone: '<path d="M6 3.5h3l1.5 4.5-2 1.3a10 10 0 0 0 6.2 6.2l1.3-2 4.5 1.5v3A2 2 0 0 1 18.5 20 15 15 0 0 1 4 5.5a2 2 0 0 1 2-2z"/>',
-    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
-    calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
-    pin: '<path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
-    layers: '<path d="m12 4 9 5-9 5-9-5z"/><path d="m3 14 9 5 9-5"/>',
-    box: '<path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/>',
-    bays: '<rect x="3.5" y="5" width="7" height="14" rx="1.5"/><rect x="13.5" y="5" width="7" height="14" rx="1.5"/>',
-    car: '<path d="M4 16.5v-4l2-5h12l2 5v4zM6.5 16.5V19M17.5 16.5V19M4 12.5h16"/>',
-    dot: '<circle cx="12" cy="12" r="3"/>',
-  };
-  const NAV_ICONS = { Today: 'today', Pipeline: 'pipeline', Enquiries: 'pipeline', Applications: 'pipeline', Proposals: 'doc', Quotes: 'doc', 'Fee proposals': 'doc',
-    'Sales calls': 'phone', 'Sales floor': 'phone', Holds: 'clock', Jobs: 'folder', Projects: 'folder', Programmes: 'folder', Events: 'folder', Clients: 'people', Students: 'people',
-    Money: 'money', Reports: 'chart', Schedule: 'calendar', Sites: 'pin', Drawings: 'layers', Suppliers: 'box', Bays: 'bays', Cars: 'car' };
-  function navIcon(word) {
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    for (const [k, v] of Object.entries({ viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.7', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' })) svg.setAttribute(k, v);
-    svg.innerHTML = ICON_PATHS[NAV_ICONS[word] || 'dot'];
-    return svg;
-  }
-  // What Ōto has ready on Today, in each trade's own words: the kind of offer, where he drafted it from, and for whom.
-  // Every name and figure is invented.
-  const NEXT = {
-    agency: ['proposal', 'Tuesday’s call', 'Northline Coffee: brand refresh', 18400],
-    consulting: ['enrolment agreement', 'the application and Ola’s notes', 'Sam Ortiz: 12-week programme', 4800],
-    trades: ['quote', 'Tuesday’s site visit', 'Hale kitchen: full refit', 24600],
-    architecture: ['fee proposal', 'the brief and the site survey', 'Linden House: stages 2 to 4', 38000],
-    events: ['offer', 'Saturday’s viewing', 'Moreno wedding: 120 guests', 21400],
-    detailing: ['quote', 'the check-in photos', 'Avery: ceramic coating', 2400],
-    other: ['proposal', 'Tuesday’s call', 'Northline Coffee: new project', 18400],
-  };
-
-  // The preview: its name, address and opening screen follow the industry and the brand switch.
-  const branded = () => Boolean(box('brand')?.checked);
-  function dress() {
-    const ind = INDUSTRIES[industry] || INDUSTRIES[ON_SALE[0]];
-    const slug = branded() ? ind.example.toLowerCase().replace(/[^a-z]+/g, '') : ind.slug;
-    const name = branded() ? ind.example : ind.who;
-    const brandName = $('#brand-name'), logo = $('.app__logo');
-    if (brandName) brandName.textContent = name;
-    if (logo) logo.textContent = name.charAt(0).toUpperCase();
-    url.textContent = box('white')?.checked ? `portal.${slug}.com` : `${slug}.noti.app`;
-    $$('.app__nav li[data-base]').forEach((li, i) => {
-      const word = ind.nav[i] || '';
-      const label = document.createElement('span'); label.textContent = word;
-      const parts = [navIcon(word), label];
-      if (i === 0) { const gate = document.createElement('b'); gate.className = 'app__gate'; gate.textContent = '1'; parts.push(gate); }
-      li.replaceChildren(...parts);
-    });
-    const [noun, from, what, fig] = NEXT[industry] || NEXT[ON_SALE[0]];
-    const brief = $('[data-app-brief]');
-    const said = `One ${noun} waits for your yes. I drafted it from ${from} and checked every figure.`;
-    if (brief && brief.dataset.said !== said) { brief.dataset.said = said; says(brief, said); }
-    const next = $('[data-app-next]'), nextFig = $('[data-app-fig]');
-    if (next) next.textContent = what;
-    if (nextFig) nextFig.textContent = usd(fig);
-    $$('.w[data-base]').forEach((w) => {
-      const [label, big, sub] = ind.w[Number(w.dataset.base)];
-      $('.w__label', w).textContent = label;
-      const b = $('.w__big', w); b.textContent = '';
-      if (big.startsWith('$')) { const c = document.createElement('span'); c.className = 'cur'; c.textContent = '$'; b.append(c, big.slice(1)); } else b.textContent = big;
-      $('.w__sub', w).textContent = sub;
-    });
-    for (const w of $$('.w[data-edition]')) w.hidden = w.dataset.edition !== industry;
-    const title = $('.app__title');
-    if (title) title.textContent = branded() ? title.dataset.brand : title.dataset.plain;
-  }
-
-  // The brand design: the preview turns into a finished example of a branded platform. Where the browser can,
-  // the new look opens out from the logo (a view transition); elsewhere it changes with a sweep of light.
-  function brandSwap(on) {
-    if (!app) return;
-    const apply = () => { app.classList.toggle('is-branded', on); dress(); };
-    if (calm) { apply(); return; }
-    if (!document.startViewTransition) { apply(); app.classList.remove('is-reskin'); void app.offsetWidth; app.classList.add('is-reskin'); return; }
-    app.style.viewTransitionName = 'brand-app';
-    document.documentElement.classList.toggle('vt-unbrand', !on);
-    const vt = document.startViewTransition(apply);
-    // A transition cut short by the next one (a quick double toggle) rejects; that is expected, not an error.
-    vt.ready.catch(() => {});
-    vt.finished.catch(() => {}).finally(() => { app.style.viewTransitionName = ''; document.documentElement.classList.remove('vt-unbrand'); });
-  }
-
-  // The example film plays in the preview while its add-on is on.
-  function filmWidget(on) {
-    const v = $('.w--film video');
-    if (!v) return;
-    if (on) { if (!v.src) v.src = v.dataset.src; if (!calm) v.play().catch(() => {}); } else v.pause();
-  }
-
-  // One line of the itemised plan: a name and a figure (a saving is shown as a minus).
-  function row(name, figure, cls) { // cls: is-save (a saving), is-part (a part of the edition, its figure "Included")
-    const li = document.createElement('li');
-    if (cls) li.className = cls;
-    const n = document.createElement('span'); n.textContent = name;
-    const f = document.createElement('b'); f.textContent = figure;
-    li.append(n, f);
-    return li;
-  }
-
-  function update(changed) {
-    if (otoHelp && otoPro && !otoPro.checked) otoHelp.checked = true;
-    const on = boxes.filter((b) => b.checked);
-    // A custom feature is quoted by us, and one-off work (the brand design, the film, the training) is paid once:
-    // none of them has a monthly price, so none is counted as an add-on.
-    const priced = on.filter((b) => !('quoted' in b.dataset) && !('once' in b.dataset));
-    const quoted = on.some((b) => 'quoted' in b.dataset);
-    const once = on.filter((b) => 'once' in b.dataset);
-    // The launch package: its four pieces of set-up, all chosen, cost the package's price (stage 3, 2026-12-04; docs/16).
-    const packItems = pack ? pack.dataset.keys.split(',').map(box).filter(Boolean) : [];
-    const packFull = packItems.reduce((sum, b) => sum + Number(b.dataset.once), 0);
-    const packOn = packItems.length > 0 && packItems.every((b) => b.checked);
-    const packCut = packOn ? packFull - Number(pack.dataset.once) : 0;
-    const onceRest = packOn ? once.filter((b) => !packItems.includes(b)) : once;
-    const onceSum = once.reduce((sum, b) => sum + Number(b.dataset.once), 0) - packCut;
-    const n = priced.length;
-    const addons = priced.reduce((sum, b) => sum + Number(b.dataset.price), 0);
-    const off = n >= BUNDLE_AT ? Math.round(addons * BUNDLE_OFF) : 0;
-    const monthly = CORE + addons - off;
-    const perMonth = yearly ? Math.round(monthly * YEAR_MONTHS / 12) : monthly;
-    const insteadOf = (b) => Number(b.dataset[yearly ? 'insteadYear' : 'insteadMonth'] ?? b.dataset.instead ?? 0);
-    const instead = CORE_INSTEAD[yearly ? 'year' : 'month'] + on.reduce((sum, b) => sum + insteadOf(b), 0);
-
-    if (changed) {
-      const key = changed.dataset.key;
-      for (const el of $$(`[data-show="${key}"]`)) { el.classList.remove('is-on'); if (changed.checked) { void el.offsetWidth; el.classList.add('is-on'); } }
-      for (const el of $$(`[data-hide="${key}"]`)) el.classList.toggle('is-off', changed.checked);
-      if (key === 'white') { dress(); url.parentElement.classList.toggle('is-new', changed.checked); }
-      if (key === 'brand') brandSwap(changed.checked);
-      if (key === 'film') filmWidget(changed.checked);
-    }
-    count(perMonth);
-    // The monthly add-ons on sale are always in the preview, each marked "add-on" (2026-12-12, Wiktor: "full with addons
-    // ... the full potential of the product"); a ticked one lights up and says "in your plan". Nothing is ticked for the
-    // visitor, and the price above counts only what is ticked.
-    for (const el of $$('[data-addon]')) {
-      const was = el.classList.contains('is-in'), now = !!box(el.dataset.addon)?.checked;
-      el.classList.toggle('is-in', now);
-      if (now && !was && changed && changed.dataset.key === el.dataset.addon && !el.classList.contains('is-flown')) { el.classList.remove('is-arrived'); void el.offsetWidth; el.classList.add('is-arrived'); }
-    }
-    // The empty places in the preview fill up as add-ons arrive.
-    const filled = $$('.w--add.is-on').length;
-    $$('.w--ghost').forEach((g, i) => g.classList.toggle('is-gone', i < filled));
-    app?.classList.toggle('is-full', filled >= 6);
-
-    // the bar
-    edNames.forEach(editionName);
-    // The plan is the edition (NōTI Practice, named above the line); the line says what it holds and what it costs.
-    // Ōto Pro is named on the line (it counts towards the three-add-on rule like any monthly add-on)
-    const pro = Boolean(otoPro?.checked), others = n - (pro ? 1 : 0);
-    line.textContent = 'Sales floor, Booking, Payments and core' + (others ? ` + ${others} add-on${others === 1 ? '' : 's'}` : '') + (pro ? ' + Ōto Pro' : '') + (quoted ? ' + a custom feature' : '') + (yearly ? `, ${usd(monthly * YEAR_MONTHS)} a year` : `, ${usd(monthly)} a month`);
-    if (onceLine) { onceLine.hidden = !onceSum; onceLine.textContent = onceSum ? `+ ${usd(onceSum)} once` : ''; }
-    const left = BUNDLE_AT - n;
-    bundle?.classList.toggle('is-won', left <= 0);
-    // A phone's bar has room for about 24 characters beside "Line by line", so it gets the short form.
-    if (bundle) bundle.textContent = narrow.matches
-      ? (left <= 0 ? `10% off: −${usd(off)} a month` : left === 3 ? '3 add-ons: 10% off' : `Add ${left} more: 10% off`)
-      : left <= 0 ? `Add-ons 10% off: you save ${usd(off)} a month`
-      : left === 1 ? 'One more add-on: 10% off all'
-      : left === 2 ? 'Two more add-ons: 10% off all'
-      : 'Three add-ons: 10% off all';
-
-    // the plan, line by line
-    if (rcLines) {
-      const ed = (INDUSTRIES[industry] || INDUSTRIES[ON_SALE[0]]).edition;
-      const lines = [row(`${ed}, a month`, usd(CORE)), row('Sales floor and enrolments', 'Included', 'is-part'), row('Booking and Payments', 'Included', 'is-part'), row(`The core, all ${coreCount} features`, 'Included', 'is-part')];
-      if (otoHelp && !otoPro?.checked) lines.push(row('Ōto Help', 'Included', 'is-part'));
-      for (const b of priced) lines.push(row(b.dataset.name, usd(Number(b.dataset.price))));
-      if (off) lines.push(row(`${n} add-ons together: 10% off`, `−${usd(off)}`, 'is-save'));
-      if (yearly) lines.push(row('Paid yearly: 2 months free', `−${usd(monthly - perMonth)}`, 'is-save'));
-      rcLines.replaceChildren(...lines);
-      rcTotal.textContent = usd(perMonth);
-      rcTotalLabel.textContent = yearly ? `A month, billed ${usd(monthly * YEAR_MONTHS)} a year` : 'A month';
-      const onceRows = onceRest.map((b) => row(b.dataset.name, `${usd(Number(b.dataset.once))} once`));
-      if (packOn) onceRows.unshift(row('The launch package', `${usd(Number(pack.dataset.once))} once`));
-      if (quoted) onceRows.push(row('A custom feature', 'Quoted'));
-      rcOnce.hidden = !onceRows.length;
-      rcOnce.replaceChildren(...onceRows);
-      const first = (yearly ? monthly * YEAR_MONTHS : monthly) + onceSum;
-      rcDue.textContent = `Due at the start: ${usd(first)} (the first ${yearly ? 'year' : 'month'}${onceSum ? ' and the set-up' : ''})${quoted ? ', the custom feature quoted apart' : ''}.`;
-    }
-    for (const y of yearSaves) y.textContent = `, save ${usd((CORE + addons - off) * (12 - YEAR_MONTHS))}`;
-    // the core's own price follows the billing choice
-    if (corePrice) {
-      const c = yearly ? Math.round(CORE * YEAR_MONTHS / 12) : CORE;
-      corePrice.textContent = c;
-      corePer.textContent = yearly ? 'a month,\nbilled yearly' : 'a month';
-      if (corePerson) corePerson.textContent = `Under ${usd(Math.floor(c / 15) + 1)} a person.`;
-      // the comparison beside it, at the same billing
-      const bill = yearly ? 'year' : 'month';
-      for (const t of insteadTools) t.textContent = usd(Number(t.dataset[bill]));
-      // each add-on card's own price at that billing too, so it stands beside its struck tool like for like
-      // (yearly: ten months over twelve, to the cent: $99 is $82.50 a month billed yearly)
-      for (const b of monthlyBoxes) {
-        const price = b.closest('.add')?.querySelector('.add__price');
-        const v = Number(b.dataset.price) * (yearly ? YEAR_MONTHS / 12 : 1);
-        if (price) price.textContent = Number.isInteger(v) ? usd(v) : `$${v.toFixed(2)}`;
-      }
-      for (const li of $$('.core__tools li[data-tool]')) li.hidden = !box(li.dataset.tool)?.checked;
-      // Ōto Pro's card follows the same billing as the add-on cards
-      if (otoPro && otoProPrice) {
-        const v = Number(otoPro.dataset.price) * (yearly ? YEAR_MONTHS / 12 : 1);
-        const fig = document.createElement('b'), per = document.createElement('small');
-        fig.textContent = Number.isInteger(v) ? usd(v) : `$${v.toFixed(2)}`;
-        per.textContent = yearly ? 'a month, billed yearly' : 'a month';
-        otoProPrice.replaceChildren(fig, per);
-      }
-      if (insteadSum) insteadSum.textContent = `${usd(instead)} a month`;
-      if (insteadNow) insteadNow.textContent = usd(perMonth);
-    }
-    if (pack) {
-      packWas.textContent = usd(packFull);
-      packSave.textContent = `You save ${usd(packFull - Number(pack.dataset.once))}`;
-      pack.classList.toggle('is-on', packOn);
-      packBtn.textContent = packOn ? 'In your plan' : 'Add all four';
-      packBtn.setAttribute('aria-pressed', String(packOn));
-    }
-    showSet();
-    // Only priced tools are counted; a tool named with no published price (Moxo, on Client Portal's card) says so here.
-    if (insteadLine) {
-      insteadLine.textContent = 'The same tools bought separately: '; const s = document.createElement('s'); s.textContent = `${usd(Math.round(instead))} a month`; insteadLine.append(s);
-      const notes = on.map((b) => b.dataset.insteadNote).filter(Boolean);
-      insteadLine.append(notes.length ? `. ${notes.join('. ')}.` : '');
-    }
-    // The rest, by name: the same jobs bought apart, against NōTI Practice with the add-ons its rows name, at this billing.
-    if (restPrices) {
-      const restBoxes = monthlyBoxes.filter((b) => restKeys.includes(b.dataset.key));
-      const allAdd = restBoxes.reduce((sum, b) => sum + Number(b.dataset.price), 0);
-      const allOff = restBoxes.length >= BUNDLE_AT ? Math.round(allAdd * BUNDLE_OFF) : 0;
-      const allMonthly = CORE + allAdd - allOff;
-      restPrices({ yearly, noti: yearly ? Math.round(allMonthly * YEAR_MONTHS / 12) : allMonthly, notiYear: yearly ? allMonthly * YEAR_MONTHS : allMonthly * 12,
-        core: yearly ? Math.round(CORE * YEAR_MONTHS / 12) : CORE, check: CORE_INSTEAD[yearly ? 'year' : 'month'] + restBoxes.reduce((sum, b) => sum + insteadOf(b), 0) });
-    }
-
-    const onceNames = [...(packOn ? ['the launch package'] : []), ...onceRest.map((b) => b.dataset.name.toLowerCase())];
-    const onceText = onceSum ? `${onceNames.join(' and ')}, ${usd(onceSum)} once` : '';
-    const names = priced.map((b) => b.dataset.name);
-    const terms = yearly ? `${usd(monthly * YEAR_MONTHS)} a year` : `${usd(monthly)} a month`;
-    const ed = industry ? INDUSTRIES[industry].edition : 'NōTI';
-    // "Your plan: NōTI Practice, $4,990 a year" (the founders' wording, 2026-12-11); the form sends this line as the plan.
-    const listed = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0];
-    if (formPlan) formPlan.textContent = (n === 0 ? `Your plan: ${ed}, ${terms}` : `Your plan: ${ed} with ${listed}, ${terms}`) + (onceSum ? `. Plus ${onceText}` : '') + (quoted ? '. Plus a custom feature, quoted separately' : '');
-    if (planField) planField.value = [ed.replace('NōTI ', '').toLowerCase(), ...on.map((b) => b.dataset.key), yearly ? 'yearly' : 'monthly'].join(',');
-    if (industryField) industryField.value = industry || '';
-  }
-
-  // The trade's set: its suggested add-ons as one choice, with what they cost together (the 10% applies from three).
-  function showSet() {
-    const ind = INDUSTRIES[industry];
-    if (!set || !ind || !ind.addons.length) { if (set) set.hidden = true; return; }
-    const items = ind.addons.map(box).filter(Boolean);
-    const sum = items.reduce((t, b) => t + Number(b.dataset.price), 0);
-    const cut = items.length >= BUNDLE_AT ? Math.round(sum * BUNDLE_OFF) : 0;
-    const all = items.every((b) => b.checked);
-    set.hidden = false;
-    set.classList.toggle('is-on', all);
-    const short = ind.edition.replace('NōTI ', '');
-    setName.textContent = `The ${short} set`;
-    setFor.textContent = `${items.length} add-ons picked for ${ind.name}`;
-    // Each add-on in the set, with the same small widget its card shows, its price and its line.
-    if (set.dataset.for !== industry) {
-      set.dataset.for = industry;
-      setItems.replaceChildren(...items.map((b) => {
-        const card = b.closest('.add'), li = document.createElement('li');
-        const mini = card && $('.add__mini', card)?.cloneNode(true);
-        const name = document.createElement('b'), price = document.createElement('span'), desc = document.createElement('span');
-        name.className = 'set__name'; name.textContent = b.dataset.name;
-        price.className = 'set__each'; price.textContent = usd(Number(b.dataset.price));
-        desc.className = 'set__desc'; desc.textContent = card ? $('.add__desc', card)?.textContent || '' : '';
-        if (mini) li.append(mini);
-        li.append(name, price, desc);
-        return li;
-      }));
-      // a light passes over the card once when a trade shows its set
-      set.classList.remove('is-new'); void set.offsetWidth; set.classList.add('is-new');
-    }
-    setWas.textContent = cut ? usd(sum) : '';
-    setWas.hidden = !cut;
-    setPrice.textContent = `+${usd(sum - cut)}`;
-    setSave.textContent = cut ? `You save ${usd(cut)} a month` : '';
-    setBtn.textContent = all ? 'In your plan' : `Add the ${short} set`;
-    setBtn.setAttribute('aria-pressed', String(all));
-  }
-  if (packBtn) packBtn.addEventListener('click', () => {
-    const items = pack.dataset.keys.split(',').map(box).filter(Boolean);
-    const all = items.every((b) => b.checked);
-    for (const b of items) if (b.checked === all) { b.checked = !all; update(b); }
-  });
-  if (setBtn) setBtn.addEventListener('click', () => {
-    const items = (INDUSTRIES[industry]?.addons || []).map(box).filter(Boolean);
-    const all = items.every((b) => b.checked);
-    for (const b of items) if (b.checked === all) { b.checked = !all; manual.add(b.dataset.key); update(b); }
-  });
-
-  // Choosing an industry switches on its add-ons (and off those it switched on for an earlier choice), marks them,
-  // and dresses the preview. What the visitor switched by hand stays as they left it.
-  const note = $('#industry-note');
-  const edFor = $('#edition-for'), edName = $('#edition-name'), edMade = $('#edition-made');
-  function pickIndustry(key, quiet) {
-    const ind = INDUSTRIES[key];
-    if (!ind || !ON_SALE.includes(key)) return;
-    industry = key;
-    // The edition card: its name, who it is for, and what it adds (written out in the page for an edition on sale;
-    // otherwise the edition's one line).
-    if (edName) editionName(edName);
-    if (edFor) edFor.textContent = `For ${ind.name}`;
-    let written = false;
-    for (const el of $$('#edition [data-for]')) { el.hidden = el.dataset.for !== key; written ||= !el.hidden; }
-    if (edMade) { edMade.hidden = written; edMade.textContent = written ? '' : `Made for ${ind.name}: ${ind.made || 'the core, ready for any business.'}`; }
-    for (const b of boxes) {
-      const k = b.dataset.key, rec = ind.addons.includes(k);
-      b.closest('.add')?.classList.toggle('is-rec', rec);
-      if (!AUTO_ON || manual.has(k) || 'once' in b.dataset || 'quoted' in b.dataset) continue;
-      if (b.checked !== rec) { b.checked = rec; update(b); }
-    }
-    dress();
-    if (app && !calm && !quiet) { app.classList.remove('is-preset'); void app.offsetWidth; app.classList.add('is-preset'); }
-    if (note) {
-      const picked = ind.addons.map((k) => box(k)?.dataset.name).filter(Boolean);
-      // The edition's name is the moment: the visitor's kind of business becomes a product of its own.
-      const title = document.createElement('strong');
-      title.className = 'step__edition';
-      editionName(title);
-      // An edition is the whole platform shaped for one trade (docs/19); the add-ons it suggests come second.
-      note.replaceChildren(title, document.createTextNode(ind.made
-        ? ` Made for ${ind.name}: ${ind.made}${AUTO_ON && picked.length ? ` Switched on for you: ${picked.join(', ')}.` : ''}`
-        : ' The core, ready for any business. Add what you need below.'));
-    }
-    update(null);
-  }
-  // The trade picker, built from ON_SALE when more than one edition is on sale (it was in the page until 2026-12-11).
-  const eds = $('#eds');
-  if (eds && ON_SALE.length > 1) {
-    eds.replaceChildren(...ON_SALE.filter((k) => INDUSTRIES[k]).map((k) => {
-      const label = document.createElement('label'), input = document.createElement('input'), who = document.createElement('span');
-      label.className = 'ed'; input.type = 'radio'; input.name = 'industry'; input.value = k; input.checked = k === industry;
-      who.className = 'ed__who'; who.textContent = INDUSTRIES[k].name.charAt(0).toUpperCase() + INDUSTRIES[k].name.slice(1);
-      label.append(input, who);
-      return label;
-    }));
-    eds.hidden = false;
-  }
-  for (const r of $$('.eds input[name="industry"]')) r.addEventListener('change', () => pickIndustry(r.value));
-
-  // Ticking a card on a wide screen: its small widget flies into the app and becomes the real one (a view transition;
-  // without one, or for people who asked for less motion, the widget simply appears). A monthly add-on's widget is
-  // already in the app, marked "add-on": the card's picture flies onto it, and it stays lit as "in your plan".
-  const wide = window.matchMedia('(min-width: 1021px)');
-  function fly(b) {
-    const card = b.closest('.add');
-    if (!card) return false;
-    const mini = $('.add__mini', card), w = $(`.w--add[data-show="${b.dataset.key}"], .w--ao[data-addon="${b.dataset.key}"]`);
-    if (!b.checked || calm || !wide.matches || !document.startViewTransition || !mini || !w || b.dataset.key === 'brand') return false;
-    const r = w.closest('.app')?.getBoundingClientRect();
-    if (!r || r.bottom < 0 || r.top > innerHeight) return false;
-    mini.style.viewTransitionName = 'addon-fly';
-    document.documentElement.classList.add('vt-fly');
-    const vt = document.startViewTransition(() => { mini.style.viewTransitionName = ''; w.classList.add('is-flown'); update(b); w.style.viewTransitionName = 'addon-fly'; });
-    vt.ready.catch(() => {});
-    vt.finished.catch(() => {}).finally(() => { w.style.viewTransitionName = ''; w.classList.remove('is-flown'); document.documentElement.classList.remove('vt-fly'); });
-    return true;
-  }
-  for (const b of boxes) b.addEventListener('change', () => { manual.add(b.dataset.key); if (!fly(b)) update(b); });
-  // Choosing Ōto Help unchooses Pro without an event of Pro's own: update as Pro's change, so its sign in the app goes.
-  if (otoHelp && otoPro) otoHelp.addEventListener('change', () => { manual.add('otopro'); update(otoPro); });
-
-  // The core lists six parts and folds the other sixteen.
-  const coreMore = $('#core-more');
-  const featsAll = $('#feats-all'), featsLabel = coreMore?.textContent;
-  if (coreMore && featsAll) coreMore.addEventListener('click', () => {
-    const open = featsAll.hidden;
-    featsAll.hidden = !open;
-    coreMore.setAttribute('aria-expanded', String(open));
-    coreMore.textContent = open ? 'Show fewer' : featsLabel;
-    if (!open) coreMore.closest('.feats')?.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
-  });
-
-  // The plan line by line opens from the bar; a click elsewhere or Escape closes it.
-  const more = $('#bar-more');
-  if (more) {
-    document.addEventListener('click', (e) => { if (more.open && !more.contains(e.target)) more.open = false; });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && more.open) { more.open = false; $('summary', more)?.focus(); } });
-  }
-  for (const b of bills) b.addEventListener('click', () => {
-    yearly = b.dataset.bill === 'year';
-    for (const x of bills) { const on = x.dataset.bill === b.dataset.bill; x.classList.toggle('is-on', on); x.setAttribute('aria-pressed', String(on)); }
-    update(null);
-  });
-  narrow.addEventListener('change', () => update(null));
-  pickIndustry(industry, true);
-
-  // What the visitor wrote about their own feature travels with the plan.
-  const customText = $('#custom-text'), customField = $('#custom-field');
-  if (customText && customField) customText.addEventListener('input', () => { customField.value = customText.value.trim().slice(0, 600); });
-
-  // A link can carry an industry and a plan: ?industry=consulting&plan=brand,film&bill=month (for ads and for a plan sent on).
-  // Yearly is the default since stage 3; a link from before it, with bill=year, still opens yearly.
-  // The plan in a link is exact: what it lists is on. Only the cards on the page are read, so a key of an add-on not on
-  // sale (an older link's co or lead) is ignored, and an industry not on sale opens the edition that is (2026-12-11).
-  // An older link's flows (Client flows) opens Client Portal, which takes it in, as the platform reads it (SITE_ADDONS).
-  const LINK_KEYS = { flows: 'portal' };
-  const q = new URLSearchParams(location.search);
-  const askedIndustry = q.get('industry');
-  if (askedIndustry && ON_SALE.includes(askedIndustry) && askedIndustry !== industry) { const r = $(`.eds input[value="${askedIndustry}"]`); if (r) r.checked = true; pickIndustry(askedIndustry); }
-  const asked = q.get('plan');
-  if (asked) {
-    const want = new Set(asked.split(',').map((k) => k.trim()).map((k) => LINK_KEYS[k] || k));
-    for (const b of boxes) if (b.checked !== want.has(b.dataset.key)) { b.checked = want.has(b.dataset.key); manual.add(b.dataset.key); update(b); }
-  }
-  if (q.get('bill') === 'month') $('.billing button[data-bill="month"]')?.click();
-
-  // A plan can be sent: the link rebuilds it here (two owners usually decide together; research/configurator-ux-2026-12-04).
-  const copy = $('#plan-copy');
-  if (copy) copy.addEventListener('click', async () => {
-    const u = new URL(location.href);
-    u.search = ''; u.hash = 'configure';
-    if (industry) u.searchParams.set('industry', industry);
-    const keys = boxes.filter((b) => b.checked).map((b) => b.dataset.key);
-    if (keys.length) u.searchParams.set('plan', keys.join(','));
-    u.searchParams.set('bill', yearly ? 'year' : 'month');
-    try { await navigator.clipboard.writeText(u.href); copy.textContent = 'Link copied'; }
-    catch { window.prompt('Copy this link:', u.href); }
-    setTimeout(() => { copy.textContent = 'Copy a link to this plan'; }, 2200);
-  });
-}
-
-// ---- the films: the add-on's example (data-watch with no value) and Ōto at work (data-watch="oto-dialog", 2026-12-06) ----
+// ---- the film: Ōto (data-watch="oto-dialog"; the short cut since 2026-12-14) ----
 for (const filmDialog of $$('.film-dialog')) {
   const v = $('video', filmDialog);
   for (const b of $$('[data-watch]').filter((x) => (x.dataset.watch || 'film-dialog') === filmDialog.id)) b.addEventListener('click', () => {
@@ -1485,7 +972,7 @@ if (brief) {
   show(brief.elements.kind.value ? 1 : 0, false);
 }
 
-// ---- the free-demo form ----
+// ---- the free-call form (a free demo until 2026-12-14; the same route, the same booking) ----
 // On this computer it sends nothing. Online it goes to our own inbox route when the page was built with one ("intake"),
 // otherwise as a letter in the visitor's own email ("mail"); if the route does not answer, the letter is the way out.
 const form = $('.ea-form[data-mode]');
@@ -1528,33 +1015,32 @@ if (form) {
   // A calendar file for the visitor's own calendar, made here: nothing is fetched for it.
   const calendarLink = (start, minutes, link) => {
     const stamp = (t) => new Date(t).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''), t = Date.parse(start);
-    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//NoTI//Demo//EN', 'BEGIN:VEVENT', `UID:${t}-${Math.random().toString(36).slice(2)}@withnoti.com`, `DTSTAMP:${stamp(Date.now())}`, `DTSTART:${stamp(t)}`, `DTEND:${stamp(t + minutes * 60000)}`,
-      'SUMMARY:Free demo with NōTI', ...(link ? [`URL:${link}`, `LOCATION:${link}`] : []), 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
+    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//NoTI//Call//EN', 'BEGIN:VEVENT', `UID:${t}-${Math.random().toString(36).slice(2)}@withnoti.com`, `DTSTAMP:${stamp(Date.now())}`, `DTSTART:${stamp(t)}`, `DTEND:${stamp(t + minutes * 60000)}`,
+      'SUMMARY:Free call with NōTI', ...(link ? [`URL:${link}`, `LOCATION:${link}`] : []), 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
     const a = document.createElement('a');
-    a.className = 'ea-done__cal'; a.textContent = 'Add it to your calendar'; a.download = 'noti-demo.ics';
+    a.className = 'ea-done__cal'; a.textContent = 'Add it to your calendar'; a.download = 'noti-call.ics';
     a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
     return a;
   };
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const value = (name) => (form.elements[name]?.value ?? '').trim();
-    const plan = ($('#form-plan')?.textContent ?? '').replace(/^Your plan[^:]*:\s*/, '').trim();
-    const wanted = $('.config input[data-quoted]')?.checked ? (value('custom_feature') || 'not described yet') : '';
+    // what the request is for, as HQ's inbox shows it (the server's kind stays 'early-access', so the call still becomes a client in HQ)
+    const plan = form.dataset.plan || 'Custom build: free call';
     if (picking && !chosen) { say('Pick a time, or choose "None of these work for me".'); return; }
-    const answers = { request: 'Free demo call' };
+    const answers = { request: 'Free call about a custom build' };
     if (picking && chosen) answers.times = `${longName.format(new Date(chosen))} (${zone || 'visitor\'s clock'})`;
     else if (value('times')) answers.times = value('times');
     if (value('timezone')) answers.timezone = value('timezone');
-    if (value('industry')) answers.industry = value('industry');
-    if (wanted) answers.custom_feature = wanted;
+    if (value('pain')) answers.pain = value('pain');
     const data = {
       kind: 'early-access', contact: { name: value('name'), email: value('email'), company: value('business'), site: '' },
       answers, plan, consent: true, consent_text: ($('.check span', form)?.textContent ?? '').trim().replace(/\s+/g, ' '), hp: value('hp'),
       ...(picking && chosen ? { slot: chosen } : {}),
     };
-    const text = ['Free demo request', '', `Name: ${data.contact.name}`, `Business: ${data.contact.company}`, `Work email: ${data.contact.email}`,
-      `When: ${answers.times || 'not said'}${answers.timezone ? ` (${answers.timezone})` : ''}`, `Plan: ${plan}`, ...(wanted ? [`Custom feature to quote: ${wanted}`] : []), '', `Agreed to: ${data.consent_text}`].join('\n');
-    const byMail = () => { window.location.href = `mailto:${form.dataset.mail}?subject=${encodeURIComponent(`Free demo: ${data.contact.company}`)}&body=${encodeURIComponent(text)}`; };
+    const text = ['Free call request', '', `Name: ${data.contact.name}`, `Business: ${data.contact.company}`, `Work email: ${data.contact.email}`,
+      `When: ${answers.times || 'not said'}${answers.timezone ? ` (${answers.timezone})` : ''}`, `For: ${plan}`, ...(answers.pain ? [`What costs the most time: ${answers.pain}`] : []), '', `Agreed to: ${data.consent_text}`].join('\n');
+    const byMail = () => { window.location.href = `mailto:${form.dataset.mail}?subject=${encodeURIComponent(`Free call: ${data.contact.company}`)}&body=${encodeURIComponent(text)}`; };
     const first = data.contact.name.split(/\s+/)[0];
     if (form.dataset.mode === 'intake') {
       button.disabled = true; button.textContent = 'Sending';
@@ -1585,373 +1071,226 @@ if (form) {
         let cal = null; try { cal = calendarLink(got.call.start, minutes, link); } catch { /* the booking stands without the calendar file */ }
         return done(`Thank you${first ? `, ${first}` : ''}. Your call is booked.`, `${longName.format(new Date(start))}, your time, for ${minutes} minutes.${ref ? ` Your reference is ${ref}.` : ''}`, cal ? [join, cal] : [join]);
       }
-      return done(`Thank you${first ? `, ${first}` : ''}. Your demo is requested.`, `${ref ? `Your reference is ${ref}. ` : ''}We email you within two working days with a time that suits you.`);
+      return done(`Thank you${first ? `, ${first}` : ''}. Your call is requested.`, `${ref ? `Your reference is ${ref}. ` : ''}We email you within two working days with a time that suits you.`);
     }
     if (form.dataset.mode === 'mail') { byMail(); if (note) note.hidden = false; return; }
     if (note) note.hidden = false;
   });
 }
 
-// ---- each add-on at work (2026-12-06; Wiktor: "for each addon on the website lets have an animation of what it does so
-// that the viewer understand its use"). A small window beside the card plays a short scene of the add-on's job in the app's
-// own pieces, rests on its last frame and plays again, only while it is open. With a mouse it opens on hover (after a
-// moment) or keyboard focus and is never on the card, so the click that ticks it still lands. On a touch screen the card's
-// picture becomes a "See it work" button. Claims follow docs/16 (the add-on menu) and docs/22: Ōto drafts and holds, and
-// nothing reaches a client before the owner's yes. Names and figures are example data, and the window says so.
-(() => {
-  const cards = $$('.step--adds .add, .step--once .add');
-  if (!cards.length) return;
-  const tick = '<svg class="dm-tick" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7"/><path d="M5 8.3l2 2 4-4.3"/></svg>';
-  const gate = (text, d) => `<span class="dm-chip dm-chip--gate${d === undefined ? '' : ' dm-a'}"${d === undefined ? '' : ` style="--d:${d}"`}><span class="dm-dot"></span>${text}</span>`;
-  const oto = (gear, moods, extra = '') => `<span class="dm-oto ${extra}" data-gear="${gear}" data-moods="${moods}"></span>`;
-  const SCENES = {
-    lead: {
-      len: 5.6,
-      cap: 'Answers your website chat and enquiry email at any hour. It says it is AI, quotes only from your price book, and holds the call time until you say yes.',
-      html: `<div class="dm-col">
-        <p class="dm-s dm-a" style="--d:0;align-self:flex-end">Website chat · 01:37</p>
-        <p class="dm-bub dm-bub--me dm-a" style="--d:.25">Do you do brand refreshes?</p>
-        <div class="dm-row" style="align-items:flex-end">${oto('headset', '0:listening,1.0:working,2.1:rest,4.6:yes', 'dm-a" style="--d:.8')}
-          <div class="dm-stack" style="flex:1;justify-items:start;align-items:end"><span class="dm-dots dm-mid" style="--d:1.0;--e:1.9"><i></i><i></i><i></i></span>
-          <p class="dm-bub dm-a" style="--d:2.0;max-width:94%">I&rsquo;m <span class="wm">Ōto</span>, an AI assistant. Yes: brand identity is <b>$6,800</b>, from the price book. A call on Thu at 10:00?</p></div></div>
-        <p class="dm-bub dm-bub--me dm-a" style="--d:3.4">Thu at 10:00 works.</p>
-        <div class="dm-card dm-row dm-slide" style="--d:4.4"><span class="dm-t">Call · Thu 10:00 · Dana</span><span class="dm-sp"></span>${gate('Held for your yes')}</div>
-      </div>`,
-    },
-    offerfilm: {
-      len: 5.6,
-      cap: 'Your approved offer becomes a short film in your brand, with the price from your price book and an AI voice that says it is AI. It goes to the client after your yes.',
-      html: `<div class="dm-col">
-        <div class="dm-row dm-a" style="--d:0"><span class="dm-k">Offer · Northline Coffee</span><span class="dm-chip dm-chip--ok"><span class="dm-dot dm-dot--ok"></span>Approved</span><span class="dm-sp"></span>${oto('clapper', '0:working,4.3:yes')}</div>
-        <div class="dm-film dm-pop" style="--d:.5">
-          <p class="dm-film__title dm-type" style="--d:1.3;--t:.9;--n:25">A new brand for Northline</p>
-          <p class="dm-film__fig dm-a" style="--d:2.2">$18,400<span>from the price book</span></p>
-          <span class="dm-film__ai dm-a" style="--d:2.8">AI voice</span>
-          <i class="dm-film__play dm-pop" style="--d:3.9"></i>
-          <span class="dm-film__bar"><i class="dm-grow" style="--d:.6;animation-duration:3.2s"></i></span>
-        </div>
-        <div class="dm-stack"><p class="dm-s dm-mid" style="--d:.6;--e:3.7">Making the film from the offer</p>${gate('Film ready. Yours to approve', 3.9)}</div>
-      </div>`,
-    },
-    visuals: {
-      len: 5.4,
-      cap: 'A photo or a sketch in, three concept images for the offer out in about a minute. Each is marked as an AI visualisation.',
-      html: `<div class="dm-col">
-        <div class="dm-row" style="align-items:stretch;gap:10px;flex:1">
-          <div class="dm-card dm-a" style="--d:0;width:104px;flex:none;display:flex;flex-direction:column;gap:7px"><span class="dm-k">Your sketch</span>
-            <div class="dm-scanbox" style="margin:auto 0"><svg class="dm-sketch" viewBox="0 0 100 74" aria-hidden="true">
-              <path class="dm-draw" pathLength="1" style="--d:.15;--t:1" d="M6 68H94M14 68V32H86V68"/>
-              <path class="dm-draw" pathLength="1" style="--d:.5;--t:.9" d="M9 32l8-11h66l8 11M9 32q4 6 8 0q4 6 8 0q4 6 8 0q4 6 8 0q4 6 8 0q4 6 8 0q4 6 8 0q4 6 8 0q4 6 8 0q4 6 8 0"/>
-              <path class="dm-draw" pathLength="1" style="--d:.9;--t:.7" d="M44 68V46H56V68M20 44H37V58H20ZM63 44H80V58H63Z"/>
-            </svg><i class="dm-scanline dm-scan" style="--d:1.3"></i></div></div>
-          <div class="dm-col" style="flex:1;gap:7px;min-width:0;justify-content:center">
-            <div class="dm-row dm-a" style="--d:1.2;gap:6px">${oto('', '0:reading,1.4:working,3.6:pleased')}<span class="dm-k">Three concepts</span></div>
-            <div class="dm-vis"><figure class="dm-vi dm-pop" style="--d:2.0"><svg viewBox="0 0 64 88" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="dmv1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7E6C8"/><stop offset="1" stop-color="#E6C391"/></linearGradient></defs><rect width="64" height="88" fill="url(#dmv1)"/><rect y="72" width="64" height="16" fill="#B4916A"/><rect x="8" y="40" width="48" height="32" fill="#F4F5FB"/><rect x="18" y="23" width="28" height="7" rx="1.5" fill="#14231C"/><path d="M5 40l5-9h44l5 9z" fill="#1F5A45"/><path d="M15 31h6l-1.5 9h-6.5zM27 31h5v9h-6zM38 31h5l1.5 9h-6zM49 31h5l3.5 9h-6.5z" fill="#F4F5FB"/><rect x="12" y="46" width="13" height="12" rx="1" fill="#2A3EF4" opacity=".3"/><rect x="39" y="46" width="13" height="12" rx="1" fill="#2A3EF4" opacity=".3"/><rect x="28" y="50" width="8" height="22" rx="1" fill="#14231C"/></svg><figcaption>AI</figcaption></figure><figure class="dm-vi dm-pop" style="--d:2.4"><svg viewBox="0 0 64 88" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="dmv2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A3EF4"/><stop offset="1" stop-color="#0E0F28"/></linearGradient></defs><rect width="64" height="88" fill="url(#dmv2)"/><rect y="72" width="64" height="16" fill="#0B0C22"/><rect x="8" y="40" width="48" height="32" fill="#1C2350"/><rect x="18" y="23" width="28" height="7" rx="1.5" fill="#C08A3E"/><path d="M5 40l5-9h44l5 9z" fill="#C08A3E"/><path d="M15 31h6l-1.5 9h-6.5zM27 31h5v9h-6zM38 31h5l1.5 9h-6zM49 31h5l3.5 9h-6.5z" fill="#14231C"/><rect x="12" y="46" width="13" height="12" rx="1" fill="#FFD58A" opacity=".95"/><rect x="39" y="46" width="13" height="12" rx="1" fill="#FFD58A" opacity=".95"/><rect x="28" y="50" width="8" height="22" rx="1" fill="#0B0C22"/></svg><figcaption>AI</figcaption></figure><figure class="dm-vi dm-pop" style="--d:2.8"><svg viewBox="0 0 64 88" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="dmv3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9C3FF"/><stop offset="1" stop-color="#6E7CFF"/></linearGradient></defs><rect width="64" height="88" fill="url(#dmv3)"/><rect y="72" width="64" height="16" fill="#2B2E52"/><rect x="8" y="40" width="48" height="32" fill="#22243F"/><rect x="18" y="23" width="28" height="7" rx="1.5" fill="#F4F5FB"/><path d="M5 40l5-9h44l5 9z" fill="#E4E5F2"/><path d="M15 31h6l-1.5 9h-6.5zM27 31h5v9h-6zM38 31h5l1.5 9h-6zM49 31h5l3.5 9h-6.5z" fill="#8E9BFF"/><rect x="12" y="46" width="13" height="12" rx="1" fill="#B9F0FF" opacity=".85"/><rect x="39" y="46" width="13" height="12" rx="1" fill="#B9F0FF" opacity=".85"/><rect x="28" y="50" width="8" height="22" rx="1" fill="#0E0F28"/></svg><figcaption>AI</figcaption></figure></div>
-            <p class="dm-s dm-a" style="--d:3.1">Each marked as an AI visualisation</p>
-          </div></div>
-        <div class="dm-card dm-row dm-slide" style="--d:3.8"><span class="dm-t">Added to the offer · Northline Coffee</span><span class="dm-sp"></span>${tick}</div>
-      </div>`,
-    },
-    forecast: {
-      len: 5.4,
-      cap: 'Cash for the next 90 days from your pipeline, invoices and retainers, and a warning before a job goes over budget.',
-      html: `<div class="dm-col" style="gap:6px">
-        <div class="dm-row dm-a" style="--d:0;align-items:flex-start"><div><p class="dm-k">Cash, next 90 days</p><p class="dm-big" style="margin-top:3px"><span class="cur">$</span><span data-dm-n="48200" data-dm-d=".3" data-dm-ms="1400">48,200</span></p></div><span class="dm-sp"></span>${oto('visor', '0:reading,3.0:concerned,4.4:rest')}</div>
-        <svg class="dm-chart" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="dm-grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A5BFF" stop-opacity=".45"/><stop offset="1" stop-color="#4A5BFF" stop-opacity="0"/></linearGradient></defs>
-          <path class="dm-area dm-a" style="--d:1.4" d="M0 50C40 46 60 34 100 36S160 24 200 26S260 12 300 14V60H0Z"/>
-          <path class="dm-line dm-draw" pathLength="1" style="--d:.3;--t:1.4" d="M0 50C40 46 60 34 100 36S160 24 200 26S260 12 300 14"/></svg>
-        <div class="dm-row dm-s dm-a" style="--d:1.2"><span>30 days</span><span class="dm-sp"></span><span>60</span><span class="dm-sp"></span><span>90</span></div>
-        <div class="dm-row dm-a" style="--d:1.9;gap:5px"><span class="dm-s">From</span><span class="dm-chip">Pipeline</span><span class="dm-chip">Invoices</span><span class="dm-chip">Retainers</span></div>
-        <div class="dm-card dm-row dm-slide" style="--d:3.0"><span class="dm-dot dm-dot--ember"></span><div style="min-width:0"><p class="dm-t">Harbor &amp; Pine is heading over budget</p><p class="dm-s">82% of the budget spent, 60% of the work done</p></div></div>
-      </div>`,
-    },
-    co: {
-      len: 5.6,
-      cap: 'Spots extra work in client messages, and time running past the offer, and drafts the change order. You send it.',
-      html: `<div class="dm-col">
-        <div class="dm-card dm-a" style="--d:0"><div class="dm-row"><span class="dm-k">Dana · Northline Coffee</span><span class="dm-sp"></span><span class="dm-s">Message</span></div>
-          <p class="dm-t" style="margin-top:3px">Could you <span class="dm-hl" style="--d:1.0">also add a menu page</span>?</p></div>
-        <div class="dm-row dm-a" style="--d:1.1">${oto('monocle', '0:reading,1.0:caught,2.2:working,4.3:yes')}<span class="dm-chip dm-chip--blue">Not in the signed offer</span></div>
-        <div class="dm-card dm-slide" style="--d:2.1"><div class="dm-row"><span class="dm-k">Change order · Menu page</span><span class="dm-sp"></span><span class="dm-big" style="font-size:22px"><span class="cur">$</span><span data-dm-n="450" data-dm-d="2.4" data-dm-ms="700">450</span></span></div>
-          <div class="dm-row" style="margin-top:4px"><span class="dm-chip dm-chip--blue">Price book</span><span class="dm-sp"></span><span class="dm-s dm-a" style="--d:3.1">Extras on this project: 3 · $1,350</span></div></div>
-        ${gate('Drafted. Waits for your yes', 4.2)}
-      </div>`,
-    },
-    cap: {
-      len: 5.6,
-      cap: 'Each person&rsquo;s booked work against their hours, weeks ahead, and a proposed plan for next month.',
-      html: `<div class="dm-col">
-        <div class="dm-row dm-a" style="--d:0"><span class="dm-k">Next month · booked against hours</span><span class="dm-sp"></span>${oto('', '0:reading,2.6:thinking,3.7:yes')}</div>
-        <div class="dm-capr dm-a" style="--d:.15"><span class="dm-t">Ana</span><div class="dm-bar"><i class="dm-grow" style="--d:.3;width:86%"></i></div><span class="dm-s">86%</span></div>
-        <div class="dm-capr dm-a" style="--d:.3"><span class="dm-t">Leo</span><div class="dm-bar"><i class="dm-grow" style="--d:.45;width:52%"></i></div><span class="dm-s">52%</span></div>
-        <div class="dm-capr dm-a" style="--d:.45"><span class="dm-t">Sam</span><div class="dm-bar dm-bar--split"><i class="dm-grow" style="--d:.6;width:30%"></i><i class="dm-prop dm-grow" style="--d:3.0;width:14%"></i></div><span class="dm-stack"><span class="dm-s dm-old" style="--e:3.0">30%</span><span class="dm-s dm-a" style="--d:3.1;color:#fff">44%</span></span></div>
-        <div class="dm-card dm-row dm-slide" style="--d:1.7"><span class="dm-t">New: Northline menu page</span><span class="dm-sp"></span><span class="dm-s">12 hours</span></div>
-        <div class="dm-row dm-a" style="--d:3.5;gap:6px"><span class="dm-chip dm-chip--blue">Proposed: Sam</span>${gate('Waits for your yes')}</div>
-      </div>`,
-    },
-    portal: {
-      len: 6.2,
-      cap: 'On top of the student&rsquo;s room: a journey you design, step by step (the agreement, the first payment, a few questions, a booked call), then your plan on video to comment on at any moment and approve, round after round.',
-      html: `<div class="dm-paper dm-col dm-a" style="--d:0;padding:10px 11px;gap:7px">
-        <div class="dm-row"><span class="dm-brand"><i></i>Summit Mentoring</span><span class="dm-sp"></span><span class="dm-s">For Nina Holt · onboarding</span></div>
-        <div class="dm-pips"><i class="is-done"></i><i class="is-done"></i><i class="is-done"></i><i class="is-done"></i><i class="is-done dm-grow" style="--d:4.1"></i><i></i></div>
-        <p class="dm-s">Signed, paid, call booked · Step 5: your plan</p>
-        <div class="dm-row" style="align-items:stretch;gap:8px">
-          <figure class="dm-proof"><span class="dm-s">Round 1 · video</span><div class="dm-ofilm" style="width:auto;height:70px"><span class="dm-s">90-day plan</span><i class="dm-film__play"></i></div><span class="dm-pin dm-pop" style="--d:.9"></span><span class="dm-note dm-a" style="--d:1.2">0:04 · Goal 2 on referrals?</span></figure>
-          <figure class="dm-proof dm-slide" style="--d:2.4"><span class="dm-s">Round 2 · video</span><div class="dm-ofilm" style="width:auto;height:70px"><span class="dm-s">90-day plan</span><i class="dm-film__play"></i></div></figure>
-        </div>
-        <div class="dm-row"><span class="dm-approve dm-press" style="--d:3.6">Approve</span><span class="dm-sp"></span><span class="dm-stack" style="justify-items:end"><span class="dm-s dm-old" style="--e:3.8">Versions side by side</span><span class="dm-chip dm-chip--okl dm-a" style="--d:3.9">Approved by Nina · recorded</span></span></div>
-      </div>`,
-    },
-    reviews: {
-      len: 5.8,
-      cap: 'After every project, a request for a review at the client&rsquo;s happiest moment, and the referrals they send. Each request waits for your yes.',
-      html: `<div class="dm-col">
-        <div class="dm-row dm-a" style="--d:0"><span class="dm-k">Northline Coffee · work approved</span><span class="dm-sp"></span><span class="dm-chip dm-chip--ok"><span class="dm-dot dm-dot--ok"></span>Approved</span></div>
-        <div class="dm-card dm-a" style="--d:.5"><div class="dm-row">${oto('pen', '0:working,2.1:yes,3.3:pleased')}<span class="dm-k">Drafted for you</span><span class="dm-sp"></span><span class="dm-stack" style="justify-items:end">${gate('Waits for your yes').replace('dm-chip--gate"', 'dm-chip--gate dm-mid" style="--d:2.1;--e:3.1"')}<span class="dm-chip dm-chip--blue dm-a" style="--d:3.2">Sent after your yes</span></span></div>
-          <p class="dm-t dm-a" style="--d:1.0;margin-top:5px">Dana, would you share a few words about the new brand?</p></div>
-        <div class="dm-card dm-row dm-slide" style="--d:4.0"><span class="dm-stars">★★★★★</span><span class="dm-t">&ldquo;Calm, clear and on budget.&rdquo;</span></div>
-        <div class="dm-row dm-a" style="--d:4.7"><span class="dm-big" style="font-size:22px">4.9</span><span class="dm-s">average</span><span class="dm-sp"></span><span class="dm-chip">2 referrals · rewards tracked</span></div>
-      </div>`,
-    },
-    white: {
-      len: 5.2,
-      cap: 'Your domain and sending address, and your brand on offers, the client&rsquo;s page and messages. Our name is gone.',
-      html: `<div class="dm-col">
-        <div class="dm-stack"><span class="dm-url dm-old" style="--e:1.0">app.withnoti.com/ridgeway</span><span class="dm-url dm-a" style="--d:1.0;color:#fff"><span class="dm-type" style="--d:1.05;--t:.8;--n:25">portal.ridgewaystudio.com</span></span></div>
-        <div class="dm-paper" style="padding:10px 11px">
-          <div class="dm-row"><span class="dm-stack"><span class="dm-k dm-old" style="--e:1.8">Client page</span><span class="dm-brand dm-a" style="--d:1.9"><i></i>Ridgeway Studio</span></span><span class="dm-sp"></span><span class="dm-s">For Dana · Northline Coffee</span></div>
-          <div class="dm-row" style="margin-top:8px;gap:7px"><span class="dm-t" style="color:#0E0F28">Offer · Brand and website</span><span class="dm-sp"></span><span class="dm-stack"><span class="dm-approve dm-old" style="--e:2.4">Accept</span><span class="dm-approve dm-a" style="--d:2.5;background:#1F5A45;border-radius:999px">Accept</span></span></div>
-        </div>
-        <div class="dm-card dm-row dm-a" style="--d:3.0"><span class="dm-s">From</span><span class="dm-t">hello@ridgewaystudio.com</span><span class="dm-sp"></span>${tick}</div>
-        <p class="dm-s dm-a" style="--d:3.6">Offers, the client&rsquo;s page and messages, in your brand</p>
-      </div>`,
-    },
-    support: {
-      len: 4.8,
-      cap: 'A named person at NōTI who answers you the same day.',
-      html: `<div class="dm-col">
-        <div class="dm-row dm-a" style="--d:0"><b class="dm-ini">M</b><div><p class="dm-t">Maya</p><p class="dm-s">Your contact at <span class="wm">NōTI</span></p></div><span class="dm-sp"></span><span class="dm-chip dm-chip--ok dm-a" style="--d:3.2"><span class="dm-dot dm-dot--ok"></span>Same day</span></div>
-        <p class="dm-bub dm-bub--me dm-a" style="--d:.5">Can we bring in last year&rsquo;s invoices?</p>
-        <div class="dm-stack" style="justify-items:start"><span class="dm-dots dm-mid" style="--d:1.2;--e:2.1"><i></i><i></i><i></i></span><p class="dm-bub dm-a" style="--d:2.2">Yes. I&rsquo;ll walk you through it today at 15:00.</p></div>
-        <div class="dm-card dm-row dm-slide" style="--d:3.7"><span class="dm-k">Today 15:00</span><span class="dm-t">Importing invoices, with Maya</span><span class="dm-sp"></span>${tick}</div>
-      </div>`,
-    },
-    booking: {
-      len: 5.8,
-      cap: 'An application first, then the right closer&rsquo;s calendar: routing rules, round robin across the floor with the lead&rsquo;s own closer first, reminders that wait for your yes, a no-show back on the floor, and the show rate.',
-      html: `<div class="dm-col">
-        <div class="dm-card dm-a" style="--d:0"><div class="dm-row"><span class="dm-k">Apply for the programme</span><span class="dm-sp"></span><span class="dm-s">Routing form</span></div>
-          <p class="dm-t" style="margin-top:3px">Earning from coaching now? <span class="dm-hl" style="--d:.8">Yes, $6k a month</span></p></div>
-        <div class="dm-row dm-a" style="--d:1.3;gap:5px;flex-wrap:wrap"><span class="dm-chip dm-chip--blue">Sales call · 45 min</span><span class="dm-chip">Round robin</span><span class="dm-chip">His own closer first</span></div>
-        <div class="dm-row dm-a" style="--d:2.1;gap:5px"><span class="dm-s">Ola is free</span><span class="dm-sp"></span><span class="dm-chip">Tue 10:00</span><span class="dm-stack"><span class="dm-chip dm-old" style="--e:2.9">Tue 14:30</span><span class="dm-chip dm-chip--ok dm-a" style="--d:2.9"><span class="dm-dot dm-dot--ok"></span>Tue 14:30</span></span></div>
-        <div class="dm-card dm-row dm-slide" style="--d:3.4"><span class="dm-t">Booked · Sam Ortiz with Ola</span><span class="dm-sp"></span>${tick}</div>
-        <div class="dm-row dm-a" style="--d:4.3;gap:5px">${gate('Reminders wait for your yes')}<span class="dm-sp"></span><span class="dm-chip">Show rate 82%</span></div>
-      </div>`,
-    },
-    payments: {
-      len: 6.6,
-      cap: 'Each instalment charged on its day to the card the student saved with consent, after your yes or automatically. A failed one is retried on your schedule, its reminder waits for your yes, the board shows who owes what, and the closer&rsquo;s commission follows the money.',
-      html: `<div class="dm-col">
-        <div class="dm-row dm-a" style="--d:0"><span class="dm-k">Leah Novak · 3 instalments</span><span class="dm-sp"></span><span class="dm-chip">Card on file · consent kept</span></div>
-        <div class="dm-card dm-row dm-a" style="--d:.4"><span class="dm-t">1 of 3 · $1,600</span><span class="dm-sp"></span><span class="dm-chip dm-chip--ok"><span class="dm-dot dm-dot--ok"></span>Paid</span></div>
-        <div class="dm-card dm-row dm-a" style="--d:1.0"><span class="dm-t">2 of 3 · $1,600</span><span class="dm-sp"></span><span class="dm-stack" style="justify-items:end"><span class="dm-chip dm-old" style="--e:2.2"><span class="dm-dot dm-dot--ember"></span>Declined</span><span class="dm-chip dm-chip--blue dm-mid" style="--d:2.2;--e:4.3">Next try tomorrow</span><span class="dm-chip dm-chip--ok dm-a" style="--d:4.3"><span class="dm-dot dm-dot--ok"></span>Recovered on the retry</span></span></div>
-        <div class="dm-row dm-a" style="--d:2.8">${oto('pen', '2.8:working,3.6:yes,4.3:pleased')}<span class="dm-s">Reminder to Leah, drafted</span><span class="dm-sp"></span>${gate('Waits for your yes')}</div>
-        <div class="dm-row dm-a" style="--d:4.9;gap:5px;flex-wrap:wrap"><span class="dm-chip">Owed $9,600</span><span class="dm-chip">In recovery 1</span><span class="dm-chip">Recovered $1,600</span><span class="dm-chip dm-chip--blue">Ola&rsquo;s commission +$160</span></div>
-      </div>`,
-    },
-    brand: {
-      len: 5.4,
-      cap: 'Your logo, two colours and a typeface on every screen, agreement and student page. Set once.',
-      html: `<div class="dm-row" style="height:100%;align-items:center;gap:10px">
-        <div class="dm-card dm-col dm-a" style="--d:0;width:112px;flex:none;gap:9px;height:auto"><span class="dm-k">Brand form</span>
-          <div class="dm-row dm-pop" style="--d:.3"><i class="dm-logo-mark"></i><span class="dm-s">Logo</span></div>
-          <div class="dm-row" style="gap:5px"><i class="dm-sw dm-pop" style="--d:.8;background:#1F5A45"></i><i class="dm-sw dm-pop" style="--d:1.05;background:#C08A3E"></i><span class="dm-s">Colours</span></div>
-          <div class="dm-row dm-pop" style="--d:1.35"><span class="dm-aa">Aa</span><span class="dm-s">Typeface</span></div></div>
-        <div class="dm-col" style="flex:1;min-width:0;height:auto">
-          <div class="dm-stack">
-            <div class="dm-offer dm-offer--noti"><p class="dm-offer__h">Enrolment · Sam Ortiz</p><p class="dm-ln"><span>12-week programme</span><span>$4,800</span></p><p class="dm-ln"><span>Today, 1 of 3</span><span>$1,600</span></p><p class="dm-ln"><span>Community access</span><span>Included</span></p><span class="dm-offer__btn">Sign</span></div>
-            <div class="dm-offer dm-offer--brand dm-wipe" style="--d:2.0"><p class="dm-offer__h"><span class="dm-brand"><i></i>Summit Mentoring</span></p><p class="dm-ln"><span>12-week programme</span><span>$4,800</span></p><p class="dm-ln"><span>Today, 1 of 3</span><span>$1,600</span></p><p class="dm-ln"><span>Community access</span><span>Included</span></p><span class="dm-offer__btn">Sign</span></div>
-          </div>
-          <p class="dm-s dm-a" style="--d:3.2;white-space:normal">Every screen, agreement and student page</p></div>
-      </div>`,
-    },
-    film: {
-      len: 5.6,
-      cap: 'A short film in your brand that welcomes each new student and shows how the programme goes.',
-      html: `<div class="dm-col">
-        <div class="dm-thread dm-a" style="--d:0"><span class="is-done"><i></i>Paid</span><span class="is-ok"><i></i>Signed</span><span><i></i>Onboarding</span></div>
-        <div class="dm-paper dm-slide" style="--d:.7;padding:9px 10px">
-          <div class="dm-row"><span class="dm-brand"><i></i>Summit Mentoring</span><span class="dm-sp"></span><span class="dm-s">Welcome, Sam</span></div>
-          <div class="dm-row" style="gap:10px;margin-top:8px;align-items:stretch">
-            <div class="dm-ofilm"><span class="dm-s">Your 12 weeks</span><i class="dm-film__play dm-pop" style="--d:1.3"></i><span class="dm-film__bar"><i class="dm-grow" style="--d:1.7;animation-duration:3s"></i></span></div>
-            <div class="dm-col" style="gap:6px;justify-content:center;min-width:0">
-              <div class="dm-row dm-a" style="--d:2.1;gap:6px">${tick}<span class="dm-t" style="color:#0E0F28">Community</span></div>
-              <div class="dm-row dm-a" style="--d:2.8;gap:6px">${tick}<span class="dm-t" style="color:#0E0F28">Course</span></div>
-              <div class="dm-row dm-a" style="--d:3.5;gap:6px">${tick}<span class="dm-t" style="color:#0E0F28">First call</span></div></div></div></div>
-        <span class="dm-chip dm-chip--blue dm-a" style="--d:4.2;align-self:flex-start">Plays for every new student who signs</span>
-      </div>`,
-    },
-    move: {
-      len: 5,
-      cap: 'We move your data in from a spreadsheet export and one old tool. Importing it yourself stays free.',
-      html: `<div class="dm-row" style="height:100%;gap:6px">
-        <div class="dm-col" style="width:122px;flex:none;gap:8px;justify-content:center">
-          <div class="dm-card dm-a" style="--d:0"><p class="dm-t">students.csv</p><p class="dm-s">Spreadsheet export</p></div>
-          <div class="dm-card dm-a" style="--d:.3"><p class="dm-t">Your old CRM</p><p class="dm-s">Leads and notes</p></div></div>
-        <div class="dm-pipe" aria-hidden="true"><i class="dm-flow" style="--d:.8;top:30px"></i><i class="dm-flow" style="--d:1.1;top:52px"></i><i class="dm-flow" style="--d:1.4;top:74px"></i><i class="dm-flow" style="--d:1.7;top:40px"></i><i class="dm-flow" style="--d:2.0;top:64px"></i><i class="dm-flow" style="--d:2.3;top:86px"></i></div>
-        <div class="dm-card dm-col dm-a" style="--d:.5;flex:1;gap:5px;min-width:0;height:auto;align-self:center"><span class="dm-k">In <span class="wm">NōTI</span></span>
-          <div class="dm-row"><span class="dm-t">Students</span><span class="dm-sp"></span><span class="dm-big" style="font-size:20px" data-dm-n="214" data-dm-d="1.0" data-dm-ms="1500">214</span></div>
-          <div class="dm-row"><span class="dm-t">Leads</span><span class="dm-sp"></span><span class="dm-big" style="font-size:20px" data-dm-n="137" data-dm-d="1.3" data-dm-ms="1300">137</span></div>
-          <div class="dm-row"><span class="dm-t">Programmes</span><span class="dm-sp"></span><span class="dm-big" style="font-size:20px" data-dm-n="3" data-dm-d="1.6" data-dm-ms="900">3</span></div>
-          <div class="dm-row dm-a" style="--d:3.0;gap:6px;margin-top:3px">${tick}<span class="dm-s">Moved in by us</span></div></div>
-      </div>`,
-    },
-    training: {
-      len: 5,
-      cap: 'Two live sessions: your closers and team on the daily work, then owners on prices, approvals and reports. Both recorded and kept in your workspace.',
-      html: `<div class="dm-col">
-        <div class="dm-card dm-a" style="--d:0"><div class="dm-row"><span class="dm-k">Session 1 · 60 min</span><span class="dm-sp"></span><span class="dm-stack" style="justify-items:end"><span class="dm-chip dm-chip--blue dm-old" style="--e:2.2"><span class="dm-dot"></span>Live</span><span class="dm-chip dm-chip--ok dm-a" style="--d:2.3">Recorded</span></span></div>
-          <p class="dm-t" style="margin-top:3px">Closers and the team: the daily work</p><div class="dm-ava" style="margin-top:6px"><i>A</i><i>L</i><i>S</i><i>M</i><i>J</i><i>+3</i></div></div>
-        <div class="dm-card dm-a" style="--d:1.0"><div class="dm-row"><span class="dm-k">Session 2 · 60 min</span><span class="dm-sp"></span><span class="dm-stack" style="justify-items:end"><span class="dm-chip dm-chip--blue dm-old" style="--e:2.9"><span class="dm-dot"></span>Live</span><span class="dm-chip dm-chip--ok dm-a" style="--d:3.0">Recorded</span></span></div>
-          <p class="dm-t" style="margin-top:3px">Owners and admins: price book, approvals, reports</p></div>
-        <span class="dm-chip dm-a" style="--d:3.6;align-self:flex-start">Kept in your workspace for new people</span>
-      </div>`,
-    },
-    custom: {
-      len: 5,
-      cap: 'Describe it. You get a fixed price, and nothing is built before your yes.',
-      html: `<div class="dm-col">
-        <div class="dm-card dm-a" style="--d:0"><p class="dm-k">What should it do?</p><p class="dm-t dm-a" style="--d:.4;margin-top:4px">A weekly check-in form for every student, with the answers on their coach’s list.</p></div>
-        <div class="dm-thread" style="margin-top:4px"><span class="is-done dm-a" style="--d:1.3"><i></i>Described</span><span class="is-done dm-a" style="--d:2.0"><i></i>Fixed price</span><span class="is-gate dm-a" style="--d:2.7"><i></i>Your yes</span><span class="dm-a" style="--d:3.2"><i></i>Built</span></div>
-        <div class="dm-card dm-row dm-slide" style="--d:2.2"><div><p class="dm-k">Quote</p><p class="dm-t">A fixed price, in writing</p></div><span class="dm-sp"></span>${gate('Waits for your yes', 2.8)}</div>
-      </div>`,
-    },
+// ---- connected (2026-12-14): the tools around the platform, one event at a time ----
+// Without this script the marks read as a wall (the page's own order: the eight most used first). With it they stand on
+// rings around the platform, each with a wire to it, and one event plays at a time while the section is on screen: the
+// tool lights, a pulse runs in (or out, after your yes), Ōto's face follows, and the platform's log keeps the line. Every
+// name, time and figure is example data. With less motion asked for, the rings and the first log stand still.
+const hub = $('[data-hub]');
+if (hub) {
+  const wires = $('.hub__wires', hub), core = $('.hub__core', hub), log = $('.hub__log', hub);
+  const tiles = $$('.hub__tools li', hub), hubOto = $('.hub-oto', hub), status = $('[data-hub="status"]', hub);
+  const byTool = Object.fromEntries(tiles.map((li) => [li.dataset.tool, li]));
+  const nameOf = (t) => byTool[t]?.textContent.trim() ?? t;
+  // the tool, which way the work goes, whether it waited for a person's yes, Ōto's face after it, and the line the log keeps
+  const EVENTS = [
+    { t: 'gmail', dir: 'in', mood: 'reading', doing: 'Reading Gmail', line: 'New enquiry from Lena Hart. Added as a lead.' },
+    { t: 'hubspot', dir: 'in', mood: 'reading', doing: 'Checking HubSpot', line: 'Lena’s company was already in HubSpot. Notes merged.' },
+    { t: 'googlecalendar', dir: 'in', mood: 'pleased', doing: 'Booking the call', line: 'Lena booked a call: Thursday, 10:00.' },
+    { t: 'zoom', dir: 'out', mood: 'working', doing: 'Adding the meeting link', line: 'Meeting link added to Thursday’s call.' },
+    { t: 'gmail', dir: 'out', gate: true, mood: 'pleased', doing: 'Drafting the offer', line: 'Offer for Lena Hart sent from your Gmail.' },
+    { t: 'stripe', dir: 'in', mood: 'pleased', doing: 'Reading Stripe', line: 'Deposit paid: $1,600. Invoice 0042 marked paid.' },
+    { t: 'quickbooks', dir: 'out', mood: 'working', doing: 'Updating your books', line: 'Invoice 0042 recorded in QuickBooks.' },
+    { t: 'googledrive', dir: 'out', mood: 'working', doing: 'Filing the agreement', line: 'Signed agreement saved to Lena’s folder.' },
+    { t: 'whatsapp', dir: 'in', mood: 'listening', doing: 'Hearing your voice note', line: 'Your voice note: Lena’s kickoff moves to Monday. Updated.' },
+    { t: 'instagram', dir: 'in', mood: 'alert', doing: 'A new lead', line: 'A lead from your Instagram ad, consent kept.' },
+    { t: 'xero', dir: 'in', mood: 'thinking', doing: 'Planning your cash', line: 'A supplier bill in Xero, due Friday. Added to the cash plan.' },
+    { t: 'notion', dir: 'out', mood: 'working', doing: 'Writing to Notion', line: 'Kickoff notes filed in Notion.' },
+    { t: 'shopify', dir: 'in', mood: 'reading', doing: 'Reading Shopify', line: 'Order #1046 paid. Client record updated.' },
+    { t: 'calendly', dir: 'in', mood: 'pleased', doing: 'Reading Calendly', line: 'Kai booked a discovery call through Calendly.' },
+  ].filter((e) => byTool[e.t]);
+  const ease = (t) => (t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+  let paths = [], cx = 0, cy = 0;
+
+  // two rings on a wide screen (the eight most used close in), one on a narrow one; the wires bend a little on their way in
+  // n angles that lie at equal distances along an ellipse, starting at its top
+  function evenly(rx, ry, n) {
+    const steps = 720, len = [0];
+    let prev = [0, -ry];
+    for (let j = 1; j <= steps; j++) {
+      const a = (j / steps) * Math.PI * 2 - Math.PI / 2, q = [Math.cos(a) * rx, Math.sin(a) * ry];
+      len.push(len[j - 1] + Math.hypot(q[0] - prev[0], q[1] - prev[1]));
+      prev = q;
+    }
+    const out = [];
+    for (let i = 0, j = 0; i < n; i++) {
+      const want = (i / n) * len[steps];
+      while (j < steps && len[j + 1] < want) j++;
+      out.push((j / steps) * Math.PI * 2 - Math.PI / 2);
+    }
+    return out;
+  }
+  // The rings are measured from the platform card, so no mark ever sits on it, and the stage takes the height they need.
+  function layout() {
+    const W = hub.clientWidth, narrow = W < 720;
+    if (!W) return;
+    hub.classList.toggle('is-narrow', narrow);
+    const cw = core.offsetWidth, ch = core.offsetHeight;
+    let H, rings;
+    if (narrow) {
+      H = Math.max(Math.round(W * 1.6), ch + 2 * 96);
+      rings = [[tiles.length, 0.43 * W, H / 2 - 26, 0]];
+    } else {
+      const ry1 = ch / 2 + 64, rx1 = Math.max(0.3 * W, cw / 2 + 76), ry2 = ry1 + 94, rx2 = Math.max(0.465 * W, rx1 + 96);
+      H = Math.round(2 * (ry2 + 36));
+      rings = [[8, rx1, ry1, Math.PI / 8], [tiles.length - 8, rx2, ry2, 0]];
+    }
+    hub.style.height = `${H}px`;
+    cx = W / 2; cy = H / 2;
+    let k = 0;
+    const pts = [];
+    for (const [n, rx, ry, turn] of rings) {
+      const at = narrow ? evenly(rx, ry, n) : null;   // a tall ring spaced by angle bunches its marks at the top and bottom
+      for (let i = 0; i < n && k < tiles.length; i++, k++) {
+        const a = at ? at[i] : (i / n) * Math.PI * 2 - Math.PI / 2 + turn;
+        const x = cx + Math.cos(a) * rx, y = cy + Math.sin(a) * ry;
+        pts.push([x, y]);
+        tiles[k].style.setProperty('--x', `${((x / W) * 100).toFixed(2)}%`);
+        tiles[k].style.setProperty('--y', `${((y / H) * 100).toFixed(2)}%`);
+        tiles[k].style.setProperty('--d', `${(k * 0.37) % 4}s`);
+      }
+    }
+    wires.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    wires.replaceChildren();
+    paths = pts.map(([x, y]) => {
+      const mx = (x + cx) / 2 + (y - cy) * 0.14, my = (y + cy) / 2 - (x - cx) * 0.14;
+      const p = document.createElementNS(OTO_NS, 'path');
+      p.setAttribute('d', `M${x.toFixed(1)} ${y.toFixed(1)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${cx.toFixed(1)} ${cy.toFixed(1)}`);
+      wires.append(p);
+      return p;
+    });
+  }
+  hub.classList.add('is-ready');
+  layout();
+  new ResizeObserver(() => layout()).observe(hub);
+
+  // a pulse along one wire: in, from the tool to the platform; out, from the platform to the tool
+  let frame = 0;
+  const pulse = (i, dir, ms = 760) => new Promise((done) => {
+    const p = paths[i];
+    if (!p) return done();
+    const L = p.getTotalLength(), dot = document.createElementNS(OTO_NS, 'circle');
+    dot.setAttribute('r', '3.4'); dot.setAttribute('class', `hub__pulse${dir === 'out' ? ' is-out' : ''}`);
+    wires.append(dot); p.classList.add('is-lit');
+    const t0 = performance.now();
+    const step = (now) => {
+      const k = Math.min(1, (now - t0) / ms), at = p.getPointAtLength((dir === 'in' ? ease(k) : 1 - ease(k)) * L);
+      dot.setAttribute('cx', at.x.toFixed(1)); dot.setAttribute('cy', at.y.toFixed(1));
+      if (k < 1) frame = requestAnimationFrame(step);
+      else { dot.remove(); setTimeout(() => p.classList.remove('is-lit'), 420); done(); }
+    };
+    frame = requestAnimationFrame(step);
+  });
+
+  let minutes = 10 * 60 + 2, n = 0, live = false, busy = false, timer = 0;
+  const clock = () => { minutes += 3 + (n % 3); return `${String(Math.floor(minutes / 60) % 24).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`; };
+  const wait = (ms) => new Promise((r) => { timer = setTimeout(r, ms); });
+  function keep(ev) {
+    const li = document.createElement('li'), mark = document.createElementNS(OTO_NS, 'svg'), use = document.createElementNS(OTO_NS, 'use');
+    mark.setAttribute('class', 'ic'); mark.setAttribute('viewBox', '0 0 24 24'); mark.setAttribute('aria-hidden', 'true');
+    use.setAttribute('href', `#ic-${ev.t}`); mark.append(use);
+    const p = document.createElement('p'), b = document.createElement('b'), span = document.createElement('span'), time = document.createElement('time');
+    b.textContent = nameOf(ev.t); span.textContent = ev.line; time.textContent = clock();
+    p.append(b, span);
+    if (ev.gate) { const em = document.createElement('em'), dot = document.createElement('i'); em.className = 'hub__yes'; dot.className = 'gate-dot'; em.append(dot, 'After your yes'); p.append(em); }
+    li.className = 'is-new'; li.append(mark, p, time);
+    log.prepend(li);
+    while (log.children.length > 3) log.lastElementChild.remove();
+    requestAnimationFrame(() => requestAnimationFrame(() => li.classList.remove('is-new')));
+  }
+  async function fire() {
+    const ev = EVENTS[n % EVENTS.length]; n += 1;
+    const tile = byTool[ev.t], i = tiles.indexOf(tile);
+    tile.classList.add('is-lit');
+    otoMood(hubOto, ev.dir === 'in' ? 'reading' : 'working'); status.textContent = ev.doing;
+    if (ev.gate) {
+      otoGear(hubOto, 'pen'); await wait(700); if (!live) return;
+      core.classList.add('is-gate'); otoGear(hubOto, ''); otoMood(hubOto, 'yes'); status.textContent = 'Waiting for your yes';
+      await wait(1300); if (!live) return;
+      core.classList.remove('is-gate'); status.textContent = 'Approved by you. Sending';
+    }
+    await pulse(i, ev.dir);
+    keep(ev); otoMood(hubOto, ev.mood);
+    await wait(650);
+    tile.classList.remove('is-lit');
+  }
+  async function run() {
+    if (busy) return;
+    busy = true;
+    while (live) { await fire(); if (live) await wait(900); }
+    busy = false;
+  }
+  function stop() { live = false; clearTimeout(timer); cancelAnimationFrame(frame); core.classList.remove('is-gate'); for (const t of tiles) t.classList.remove('is-lit'); for (const p of paths) p.classList.remove('is-lit'); $$('.hub__pulse', wires).forEach((d) => d.remove()); otoMood(hubOto, 'rest'); busy = false; }
+  if (!calm) {
+    let seen = false;
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen && !document.hidden) { if (!live) { live = true; run(); } } else stop(); }, { threshold: 0.25 }).observe(hub);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else if (seen && !live) { live = true; run(); } });
+  }
+}
+
+// ---- Ōto's day (2026-12-14): his face follows the moment in the middle of the screen (or under the pointer) ----
+const day = $('[data-day]');
+if (day) {
+  const items = $$('.day__item', day), dayOto = $('.day-oto', day), doing = $('[data-day="doing"]', day);
+  const show = (li) => {
+    if (!li || li.classList.contains('is-on')) return;
+    for (const x of items) x.classList.toggle('is-on', x === li);
+    otoMood(dayOto, li.dataset.mood); otoGear(dayOto, li.dataset.gear || '');
+    doing.textContent = li.dataset.doing;
+    day.classList.toggle('is-gate', li.classList.contains('is-gate'));
   };
+  day.classList.add('is-live');
+  show(items[0]);
+  const dayIo = new IntersectionObserver((entries) => { for (const e of entries) if (e.isIntersecting) show(e.target); }, { rootMargin: '-46% 0px -46% 0px' });
+  for (const li of items) dayIo.observe(li);
+  for (const li of items) li.addEventListener('pointerenter', () => show(li));
+}
 
-  const hoverable = window.matchMedia('(hover: hover) and (pointer: fine)');
-  const win = document.createElement('div');
-  win.className = 'dm';
-  win.innerHTML = '<div class="dm__h"><span class="dm__name"></span><span class="dm__ex">Example data</span><button type="button" class="dm__x" aria-label="Close"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div><div class="dm__stage" aria-hidden="true"></div><p class="dm__cap" id="dm-cap"></p>';
-  document.body.append(win);
-  const stage = $('.dm__stage', win), capEl = $('.dm__cap', win), nameEl = $('.dm__name', win);
-  let cur = null, touch = false, timers = [], hoverT = 0, raf = 0, seeBtn = null, hold = null;
-  const later = (s, fn) => timers.push(setTimeout(fn, s * 1000));
-  const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
+// ---- how it works: the line runs through the four steps once they are on screen ----
+const steps = $('.steps');
+if (steps) {
+  if (calm) steps.classList.add('is-in');
+  else new IntersectionObserver(([e], io) => { if (e.isIntersecting) { steps.classList.add('is-in'); io.disconnect(); } }, { threshold: 0.35 }).observe(steps);
+}
 
-  function play(scene) {
-    clearTimers();
-    const otos = $$('svg.oto', stage);
-    const moods = otos.map((svg) => (svg.dataset.moods || '').split(',').filter(Boolean).map((m) => { const [at, mood] = m.split(':'); return [Number(at), mood]; }));
-    if (calm) { stage.classList.add('is-calm'); return; }
-    stage.classList.remove('is-play', 'is-reset');
-    void stage.offsetWidth;
-    stage.classList.add('is-play');
-    otos.forEach((svg, i) => moods[i].forEach(([at, mood]) => (at <= 0 ? otoMood(svg, mood) : later(at, () => otoMood(svg, mood)))));
-    for (const el of $$('[data-dm-n]', stage)) countUp(el, Number(el.dataset.dmN), { ms: Number(el.dataset.dmMs || 1200), delay: Number(el.dataset.dmD || 0) * 1000 });
-    // it rests on its last frame, then plays again
-    later(scene.len + 2.8, () => { stage.classList.add('is-reset'); later(0.32, () => play(scene)); });
+// ---- what we build (2026-12-14, evening): each part plays while it is on screen, and the cash line reads under the pointer ----
+const parts = $$('.mods .pt');
+if (parts.length) {
+  if (calm || !('IntersectionObserver' in window)) parts.forEach((pt) => pt.classList.add('is-in'));
+  else {
+    parts.forEach((pt) => pt.classList.add('is-pre'));
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        e.target.classList.toggle('is-run', e.isIntersecting);
+        if (e.isIntersecting) e.target.classList.add('is-in');
+      }
+    }, { threshold: 0.35 });
+    parts.forEach((pt) => io.observe(pt));
   }
-  function place() {
-    if (!cur) return;
-    const r = cur.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = window.innerHeight;
-    if (r.bottom < 0 || r.top > vh) { close(); return; }
-    const w = win.offsetWidth, h = win.offsetHeight, g = 14, m = 12;
-    let x, y;
-    if (vw - r.right - g - m >= w) { x = r.right + g; y = r.top + r.height / 2 - h / 2; win.style.transformOrigin = '0 50%'; }
-    else if (r.left - g - m >= w) { x = r.left - g - w; y = r.top + r.height / 2 - h / 2; win.style.transformOrigin = '100% 50%'; }
-    else {
-      x = Math.min(Math.max(m, r.left), vw - w - m);
-      const below = r.bottom + g + h <= vh - m;
-      y = below || r.top - g - h < m ? r.bottom + g : r.top - g - h;
-      win.style.transformOrigin = below ? '50% 0' : '50% 100%';
-    }
-    y = Math.min(Math.max(m, y), vh - h - m);
-    win.style.left = `${Math.round(x)}px`;
-    win.style.top = `${Math.round(y)}px`;
-  }
-  const follow = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(place); };
-  function open(card, { viaTouch = false, btn = null } = {}) {
-    const input = $('input', card), scene = SCENES[input?.dataset.key];
-    if (!scene) return;
-    if (cur === card && touch === viaTouch) return;
-    if (cur) close(true);
-    cur = card; touch = viaTouch; seeBtn = btn;
-    nameEl.textContent = input.dataset.name || '';
-    capEl.innerHTML = scene.cap;
-    stage.className = 'dm__stage';
-    stage.innerHTML = scene.html;
-    for (const slot of $$('.dm-oto', stage)) {
-      // with less motion asked for he is drawn in his last mood, so not even his features move
-      const last = (slot.dataset.moods || '').split(',').filter(Boolean).at(-1)?.split(':')[1];
-      const svg = otoSvg({ mood: calm && last ? last : 'rest', gear: slot.dataset.gear || '' });
-      svg.dataset.moods = slot.dataset.moods || '';
-      for (const c of slot.classList) if (c !== 'dm-oto') svg.classList.add(c);
-      if (slot.getAttribute('style')) svg.setAttribute('style', slot.getAttribute('style'));
-      slot.replaceWith(svg);
-    }
-    win.classList.toggle('is-touch', touch);
-    win.setAttribute('role', touch ? 'dialog' : 'tooltip');
-    if (touch) { win.setAttribute('aria-label', `${input.dataset.name}: how it works`); btn?.setAttribute('aria-expanded', 'true'); }
-    else { win.removeAttribute('aria-label'); input.setAttribute('aria-describedby', 'dm-cap'); }
-    place();
-    win.classList.add('is-open');
-    play(scene);
-    window.addEventListener('scroll', follow, { passive: true });
-    window.addEventListener('resize', follow);
-  }
-  function close(swap = false, quick = false) {
-    if (!cur) return;
-    $('input', cur)?.removeAttribute('aria-describedby');
-    seeBtn?.setAttribute('aria-expanded', 'false');
-    cur = null; seeBtn = null; clearTimers();
-    window.removeEventListener('scroll', follow);
-    window.removeEventListener('resize', follow);
-    if (swap) return;
-    if (quick) { win.style.transition = 'none'; requestAnimationFrame(() => requestAnimationFrame(() => { win.style.transition = ''; })); }
-    win.classList.remove('is-open');
-    later(0.36, () => stage.classList.remove('is-play'));
-  }
-
-  for (const card of cards) {
-    const input = $('input', card);
-    if (!SCENES[input?.dataset.key]) continue;
-    // with a mouse: hover for a moment, or keyboard focus
-    card.addEventListener('pointerenter', (e) => {
-      if (e.pointerType !== 'mouse' || !hoverable.matches || hold === card) return;
-      clearTimeout(hoverT);
-      hoverT = setTimeout(() => open(card), cur && !touch ? 90 : 250);
+  // the chart's 13 points: x every 50 of 600, y of 160 (as drawn in the page); cash by week, read from the same line
+  const money = $('.pt-money');
+  if (money) {
+    const ys = [128, 120, 124, 108, 112, 96, 100, 82, 86, 66, 70, 52, 44];
+    const tip = $('.pt-money__tip', money), chart = $('.pt-money__chart', money);
+    const cash = (y) => Math.round((48200 * (160 - y)) / (160 - 44) / 100) * 100;
+    money.addEventListener('pointermove', (e) => {
+      const r = chart.getBoundingClientRect(), m = money.getBoundingClientRect();
+      const f = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+      const w = Math.round(f * 12);
+      const x = r.left - m.left + (w / 12) * r.width;
+      const y = r.top - m.top + (ys[w] / 160) * r.height;
+      money.style.setProperty('--dx', `${x}px`);
+      money.style.setProperty('--dy', `${y}px`);
+      tip.textContent = w === 0 ? `Today: $${cash(ys[0]).toLocaleString('en-US')}` : `Week ${w}: $${cash(ys[w]).toLocaleString('en-US')}`;
+      money.classList.add('is-hover');
     });
-    card.addEventListener('pointerleave', (e) => {
-      if (e.pointerType !== 'mouse') return;
-      // ticking runs a view transition, which takes the pointer from the card while it stays where it was: not a leave
-      const r = card.getBoundingClientRect();
-      if (e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom) return;
-      clearTimeout(hoverT);
-      if (hold === card) hold = null;
-      if (cur === card && !touch) close();
-    });
-    input.addEventListener('focus', () => { if (input.matches(':focus-visible')) open(card); });
-    // (a click on the card's label blurs and refocuses its box; the pointer still on the card keeps the window)
-    input.addEventListener('blur', () => { if (cur === card && !touch && !card.matches(':hover')) close(); });
-    // ticked: the window steps aside at once (before the page's own transition takes its picture), so the add-on is
-    // seen flying into the app; it opens again only after the pointer has left the card
-    input.addEventListener('change', () => { clearTimeout(hoverT); if (input.checked && cur === card && !touch) { hold = card; close(false, true); } }, true);
-    // on a touch screen: the card's picture is the button
-    const cell = document.createElement('div');
-    cell.className = 'add-cell';
-    card.before(cell);
-    cell.append(card);
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'add__see';
-    btn.setAttribute('aria-expanded', 'false');
-    btn.setAttribute('aria-label', `See ${input.dataset.name} at work`);
-    btn.innerHTML = '<span>See it work</span>';
-    btn.addEventListener('click', () => { if (cur === card) close(); else open(card, { viaTouch: true, btn }); });
-    cell.append(btn);
+    money.addEventListener('pointerleave', () => money.classList.remove('is-hover'));
   }
-  $('.dm__x', win).addEventListener('click', () => close());
-  document.addEventListener('pointerdown', (e) => { if (cur && touch && !win.contains(e.target) && !e.target.closest?.('.add__see')) close(); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && cur) close(); });
-})();
+}
