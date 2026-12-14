@@ -123,14 +123,19 @@ function setThread(el, status) {
 }
 
 // ---- the hero: the platform at work, as one story on a loop (in the app's look since 2026-12-06) ----
-// The interface is there from the first frame. Then one client goes through it: the call, the offer and the founder's
-// yes given with the Seal, the client's acceptance on her phone, the deposit, the kickoff, and a question asked at the end.
+// The interface is there from the first frame. Then one student goes through it (2026-12-11, NōTI Practice): a lead from a
+// webinar ad offered to a closer, her call from her own phone and her voice note, the enrolment agreement and the yes given
+// with the Seal, the student's signature on his phone, the first instalment, his enrolment starting, and a question at the end.
 // Ōto's face shows what he is doing; the Thread on the deal shows where it stands.
 const plane = $('.cluster__plane');
 if (plane) {
   const q = (sel) => $(sel, plane);
   const node = (n) => q(`.pc-run li[data-node="${n}"]`);
   const call = q('.pc-call'), prop = q('.pc-prop'), phone = q('.pc-phone'), pay = q('.pc-pay'), toast = q('.pc-toast'), ask = q('.pc-ask'), app = q('.pc-app');
+  // Booking and Payments (in Practice since 2026-12-14) and the Client Portal add-on at work beside the core (2026-12-12): Booking's round robin, Payments' recovery and commission, and
+  // the student's journey (Client Portal) on his phone once he is enrolled; each is marked with its name in the page
+  const book = q('.pc-book'), coll = q('.pc-coll');
+  const addon = (el, fn) => { if (el) fn(el); };
   const deal = q('.pc-deal--hero');
   const dealThread = q('[data-hero-thread]');
   const runOto = q('.run-oto'), callOto = q('.call-oto'), propOto = q('.prop-oto'), askOto = q('.ask-oto');
@@ -143,7 +148,7 @@ if (plane) {
   const kpi = (name) => q(`[data-kpi="${name}"]`);
   const fmt = (n) => Math.round(n).toLocaleString('en-US');
   const say = (key, value) => { const el = q(`[data-t="${key}"]`); if (el) el.textContent = value; };
-  const STATES = ['is-live', 'is-done', 'is-busy', 'is-in', 'is-chips', 'is-priced', 'is-gate', 'is-aim', 'is-pressed', 'is-sent', 'is-signed', 'is-paid', 'is-hot', 'is-answered', 'is-dim', 'is-lit'];
+  const STATES = ['is-live', 'is-note', 'is-done', 'is-busy', 'is-in', 'is-chips', 'is-priced', 'is-gate', 'is-aim', 'is-pressed', 'is-sent', 'is-signed', 'is-paid', 'is-hot', 'is-answered', 'is-dim', 'is-lit', 'is-booked', 'is-recovered', 'is-journey'];
   let timers = [];
   let frames = [];
   let runs = 127;
@@ -191,48 +196,66 @@ if (plane) {
 
   function finalState() { // for people who asked for no motion: the scene as it stands at the end
     reset();
-    call.classList.add('is-done', 'is-chips'); lines.forEach((l) => l.classList.add('is-in')); say('call', 'Call ended'); say('clock', '24:10');
-    prop.classList.add('is-done', 'is-sent', 'is-priced'); say('trace', 'Sent to Dana'); say('gate', 'Approved by you'); say('btn', 'Sent');
-    phone.classList.add('is-live', 'is-signed', 'is-paid'); say('sign', 'Accepted'); say('due', 'Paid');
-    pay.classList.add('is-live'); say('pay', 'Deposit paid'); say('receipt', 'Receipt sent');
+    call.classList.add('is-done', 'is-chips'); lines.forEach((l) => l.classList.add('is-in')); say('call', 'Sold by Ola'); say('clock', '24:10');
+    prop.classList.add('is-done', 'is-sent', 'is-priced'); say('trace', 'Sent to Sam'); say('gate', 'Approved by you'); say('btn', 'Sent');
+    phone.classList.add('is-live', 'is-signed', 'is-paid'); say('sign', 'Signed'); say('due', 'Paid');
+    pay.classList.add('is-live'); say('pay', 'Instalment 1 of 3 paid'); say('receipt', 'Receipt sent');
     toast.classList.add('is-live');
-    done(1, '3 goals found'); done(2, '2 options'); done(3, 'Approved'); done(4, 'Accepted'); done(5, 'Paid'); done(6, 'Booked');
-    oto('done', 'Done. Kickoff on Monday', 'flag');
+    addon(book, (b) => b.classList.add('is-live', 'is-booked')); say('bk', 'Kai · Thu 10:00');
+    addon(coll, (c) => c.classList.add('is-live', 'is-recovered'));
+    if (q('.pc-phone__journey')) phone.classList.add('is-journey');
+    done(1, 'Taken in 40 s'); done(2, 'Sold'); done(3, 'Approved'); done(4, 'Signed'); done(5, 'Paid'); done(6, 'Started');
+    oto('done', 'Sam is enrolled', 'flag');
     for (const el of $$('[data-count]', plane)) el.textContent = fmt(Number(el.dataset.count));
-    say('runs', 132); say('delta', '5 invoices'); bars.slice(18, 23).forEach((bar) => bar.classList.add('is-lit'));
+    say('runs', 132); say('delta', '10 instalments this month'); bars.slice(18, 23).forEach((bar) => bar.classList.add('is-lit'));
     move(4, 'accepted');
   }
 
   function play() {
     reset();
-    // 1. the call: Ōto listens and takes notes, and a deal appears on the board
-    later(700, () => { call.classList.add('is-live'); say('call', 'Live call'); say('clock', '12:41'); busy(1, 'Taking notes'); oto('listening', 'Listening to the call', 'headset'); otoState(callOto, 'listening'); otoGear(callOto, 'headset'); });
-    later(1400, () => lines[0].classList.add('is-in'));
-    later(2200, () => lines[1].classList.add('is-in'));
-    later(2900, () => call.classList.add('is-chips'));
-    later(3500, () => { call.classList.remove('is-live'); call.classList.add('is-done'); say('call', 'Call ended'); say('clock', '24:10'); otoState(callOto, 'done'); oto('pleased', 'Notes taken: 3 goals', ''); done(1, '3 goals found'); move(0, 'deal'); ran(); });
-    // 2. the offer: drafted, priced, and held until a person gives the yes
-    later(4200, () => { prop.classList.add('is-live'); busy(2, 'Drafting'); oto('thinking', 'Drafting the offer', 'pen'); otoState(propOto, 'thinking'); otoGear(propOto, 'pen'); say('trace', 'Reading the call notes'); });
-    later(5000, () => say('trace', 'Matching 2 past projects'));
-    later(5800, () => { prop.classList.add('is-priced'); otoState(propOto, 'working'); oto('working'); say('trace', 'Pricing two options'); });
-    later(6600, () => { prop.classList.add('is-gate'); app.classList.add('is-gate'); otoState(propOto, 'yes'); otoGear(propOto, ''); oto('yes', 'Ready for your yes', ''); say('trace', 'Ōto read it: all in order'); say('gate', 'Hold to approve'); done(2, '2 options'); busy(3, 'Waiting for you'); move(0, 'draft'); say('wait', 1); kpi('wait').classList.add('is-hot'); });
+    // 1. a lead from the webinar ad is offered to one closer for two minutes; she takes it and calls from her own phone
+    //    (NōTI does not dial or record calls); after the call she types a note, and Ōto reads it (NōTI has no voice notes)
+    later(700, () => { call.classList.add('is-live'); say('call', 'Offered to Ola'); say('clock', '2:00'); busy(1, 'Offered to Ola'); oto('alert', 'New lead from the webinar ad', ''); otoState(callOto, 'alert'); move(0, 'deal'); });
+    later(1300, () => { say('call', 'Ola took it'); say('clock', '0:40'); done(1, 'Taken in 40 s'); busy(2, 'On her phone'); oto('rest', 'Ola is calling from her phone', ''); otoState(callOto, 'rest'); ran(); });
+    later(1900, () => { say('call', 'On a call'); say('clock', '12:41'); });
+    // Booking, meanwhile: another applicant qualifies on the routing form and is booked by round robin
+    later(2000, () => addon(book, (b) => { b.classList.add('is-live'); say('bk', 'Applied · a fit'); }));
+    later(2800, () => say('bk', 'Round robin · Kai'));
+    later(3600, () => addon(book, (b) => { b.classList.add('is-booked'); say('bk', 'Kai · Thu 10:00'); }));
+    later(2500, () => { call.classList.add('is-note'); say('call', 'Ola’s call note'); say('clock', 'typed'); oto('reading', 'Reading Ola’s note', 'monocle'); otoState(callOto, 'reading'); otoGear(callOto, 'monocle'); });
+    later(2900, () => lines[0].classList.add('is-in'));
+    later(3200, () => lines[1].classList.add('is-in'));
+    later(3600, () => { call.classList.remove('is-live', 'is-note'); call.classList.add('is-done', 'is-chips'); say('call', 'Sold by Ola'); say('clock', '24:10'); otoState(callOto, 'done'); otoGear(callOto, ''); oto('pleased', 'Sold: the 12-week programme', ''); done(2, 'Sold'); ran(); });
+    // 2. the enrolment agreement: drafted, priced, and held until a person gives the yes
+    later(4200, () => { prop.classList.add('is-live'); busy(3, 'Drafting'); oto('thinking', 'Drafting the agreement', 'pen'); otoState(propOto, 'thinking'); otoGear(propOto, 'pen'); say('trace', 'Reading Ola’s notes'); });
+    later(5000, () => say('trace', 'Matching the programme'));
+    // Payments, meanwhile: a failed instalment of another student is retried and recovered
+    later(5400, () => addon(coll, (c) => c.classList.add('is-live')));
+    later(6600, () => addon(coll, (c) => c.classList.add('is-recovered')));
+    later(5800, () => { prop.classList.add('is-priced'); otoState(propOto, 'working'); oto('working'); say('trace', 'Pricing two ways to pay'); });
+    later(6600, () => { prop.classList.add('is-gate'); app.classList.add('is-gate'); otoState(propOto, 'yes'); otoGear(propOto, ''); oto('yes', 'Ready for your yes', ''); say('trace', 'Ōto read it: all in order'); say('gate', 'Hold to approve'); busy(3, 'Waiting for you'); move(0, 'draft'); say('wait', 1); kpi('wait').classList.add('is-hot'); });
     later(7200, () => prop.classList.add('is-aim'));
     later(7900, () => { prop.classList.add('is-pressed'); say('gate', 'Keep holding'); hold(850); });
-    later(8750, () => { prop.classList.remove('is-pressed', 'is-gate'); prop.classList.add('is-done'); app.classList.remove('is-gate'); say('gate', 'Sealed · approved by you'); say('btn', 'Approved'); done(3, 'Approved'); say('wait', 0); kpi('wait').classList.remove('is-hot'); otoState(propOto, 'pleased'); oto('working', 'Sending it to Dana', 'plane'); move(0, 'approved'); });
-    later(9700, () => { prop.classList.remove('is-live', 'is-aim'); prop.classList.add('is-sent'); say('trace', 'Sent to Dana'); say('btn', 'Sent'); say('gate', 'Approved by you'); move(1, 'sent'); oto('working', 'Following up with Dana', 'plane'); ran(); });
-    // 3. she accepts on her own page, on her phone
-    later(10200, () => { phone.classList.add('is-live'); say('sign', 'Accept · $18,400'); busy(4, 'Following up'); });
-    later(11800, () => { phone.classList.add('is-signed'); say('sign', 'Accepted'); done(4, 'Accepted'); oto('alert', 'Dana accepted', ''); move(2, 'accepted'); ran(); });
-    // 4. the deposit
-    later(12300, () => { busy(5, 'Collecting'); oto('working', 'Collecting the deposit', 'card'); });
-    later(12900, () => { phone.classList.add('is-paid'); say('due', 'Paid'); pay.classList.add('is-live'); say('pay', 'Deposit paid'); say('receipt', 'Receipt sent'); count($('[data-count]', pay), 900); });
-    later(13500, () => { const tile = kpi('collected'); tile.classList.add('is-hot'); count($('[data-count]', tile), 1100); say('delta', '+$5,520 just now'); done(5, 'Paid'); oto('pleased', 'Deposit in: $5,520', 'card'); move(3, 'accepted'); ran(); });
+    later(8750, () => { prop.classList.remove('is-pressed', 'is-gate'); prop.classList.add('is-done'); app.classList.remove('is-gate'); say('gate', 'Sealed · approved by you'); say('btn', 'Approved'); done(3, 'Approved'); say('wait', 0); kpi('wait').classList.remove('is-hot'); otoState(propOto, 'pleased'); oto('working', 'Sent to Sam on your yes', 'plane'); move(0, 'approved'); });
+    later(9700, () => { prop.classList.remove('is-live', 'is-aim'); prop.classList.add('is-sent'); say('trace', 'Sent to Sam'); say('btn', 'Sent'); say('gate', 'Approved by you'); move(1, 'sent'); busy(4, 'With Sam'); oto('rest', 'Waiting for Sam to sign', ''); ran(); });
+    // 3. he signs on his own page, on his phone
+    later(10200, () => { phone.classList.add('is-live'); say('sign', 'Sign · $4,800'); });
+    later(11800, () => { phone.classList.add('is-signed'); say('sign', 'Signed'); done(4, 'Signed'); oto('alert', 'Sam signed', ''); move(2, 'accepted'); ran(); });
+    // 4. the first of three instalments, paid by card from his invoice
+    later(12300, () => { busy(5, 'Due on signing'); oto('working', 'Instalment 1 of 3 is due', 'card'); });
+    later(12900, () => { phone.classList.add('is-paid'); say('due', 'Paid'); pay.classList.add('is-live'); say('pay', 'Instalment 1 of 3 paid'); say('receipt', 'Receipt sent'); count($('[data-count]', pay), 900); });
+    later(13500, () => { const tile = kpi('collected'); tile.classList.add('is-hot'); count($('[data-count]', tile), 1100); say('delta', '+$1,600 just now'); done(5, 'Paid'); oto('pleased', 'Instalment 1 in: $1,600', 'card'); move(3, 'accepted'); ran(); });
+    // Payments: the closer's commission follows the money collected (10% of $1,600 in the example)
+    later(13700, () => addon(coll, (c) => { c.classList.add('is-hot'); count($('[data-count]', c), 900); }));
+    later(15400, () => addon(coll, (c) => c.classList.remove('is-hot')));
     later(15200, () => kpi('collected').classList.remove('is-hot'));
-    // 5. the kickoff
-    later(14500, () => { busy(6, 'Setting up'); oto('working', 'Setting up the kickoff', 'flag'); });
-    later(15500, () => { toast.classList.add('is-live'); done(6, 'Booked'); oto('done', 'Done. Kickoff on Monday', 'flag'); move(4, 'accepted'); ran(); });
+    // 5. the sale starts his enrolment: paid and signed, then the community invite, course access and the onboarding call
+    later(14500, () => { busy(6, 'Starting'); oto('working', 'Starting Sam’s enrolment', 'flag'); });
+    later(15500, () => { toast.classList.add('is-live'); done(6, 'Started'); oto('done', 'Sam is enrolled', 'flag'); move(4, 'accepted'); ran(); });
+    // Client Portal: his phone turns to his own journey, step 3 of 6
+    later(16400, () => { if (q('.pc-phone__journey')) phone.classList.add('is-journey'); });
     later(17900, () => toast.classList.remove('is-live'));
-    // 6. a question, answered by Ōto from this client's own record, word by word
+    // 6. a question, answered by Ōto from this student's own record, word by word
     later(17500, () => { app.classList.add('is-dim'); ask.classList.add('is-live'); otoState(askOto, 'listening'); type(typed, 1300); });
     later(19000, () => { otoState(askOto, 'reading'); otoGear(askOto, 'monocle'); });
     later(19600, () => { ask.classList.add('is-answered'); otoState(askOto, 'pleased'); otoGear(askOto, ''); says(answer, answer.dataset.answer); });
@@ -389,10 +412,10 @@ if (pocket) {
   }, { threshold: 0.35 }).observe(pocket);
 }
 
-// ---- the live preview: four screens of the app, in its own look and motion (rebuilt 2026-12-06) ----
-// One client goes the whole way: Today says what waits; the pipeline holds the deal; the proposal is approved with the
-// Seal (press and hold) and goes out; the client accepts it on her own page. Each screen follows what happened on the
-// others. Every name and figure is invented.
+// ---- the live preview: four screens of the app, in its own look and motion (rebuilt 2026-12-06; a mentor's, 2026-12-11) ----
+// One student goes the whole way: Today says what waits; the sales floor holds the sale; the enrolment agreement is approved
+// with the Seal (press and hold) and goes out; the student accepts it on his own page. Each screen follows what happened on
+// the others. Every name and figure is invented.
 const sheet = $('.sheet');
 if (sheet) {
   const tabs = $$('[role="tab"]', sheet);
@@ -402,7 +425,9 @@ if (sheet) {
   const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
   let state = 'draft';
   let chosen = 'b';
-  const OPTS = { a: ['Brand refresh', 14200], b: ['Brand refresh and website', 18400] };
+  // two ways to pay for the same programme: [name, total, payments]; the first payment is due on signing
+  const OPTS = { a: ['Paid in full', 4500, 1], b: ['Three instalments', 4800, 3] };
+  const firstPay = (o) => Math.round(OPTS[o][1] / OPTS[o][2]);
 
   function placeLight() {
     const on = tabs.find((t) => t.getAttribute('aria-selected') === 'true');
@@ -448,12 +473,12 @@ if (sheet) {
   // ---- what each screen shows in each state: before the yes, sent, and signed ----
   function story() {
     const pick = OPTS[chosen][1];
-    if (state === 'draft') return { brief: 'One thing waits for your yes. $26,400 is with clients. I can draft offers for the 2 deals that have none. $12,600 was signed in the last 30 days.', oto: 'yes',
-      path: [[64200, 6, 'deal'], [18400, 1, 'draft'], [8200, 1, 'offer'], [26400, 2, 'offer'], [12600, 2, 'offer']] };
-    if (state === 'sent') return { brief: 'Nothing waits for your yes. $44,800 is with clients. I can draft offers for the 2 deals that have none. $12,600 was signed in the last 30 days.', oto: 'rest',
-      path: [[64200, 6, 'deal'], [0, 0, 'draft'], [8200, 1, 'offer'], [44800, 3, 'offer'], [12600, 2, 'offer']] };
-    return { brief: `Nothing waits for your yes. Northline Coffee signed ${usd(pick)} and paid the ${usd(pick * 0.3)} deposit. Kickoff is booked for Monday 10:00.`, oto: 'done',
-      path: [[45800, 5, 'deal'], [0, 0, 'draft'], [8200, 1, 'offer'], [26400, 2, 'offer'], [12600 + pick, 3, 'offer']] };
+    if (state === 'draft') return { brief: 'One thing waits for your yes. $14,400 is with students to sign. 2 new leads are with your closers. $14,400 was signed in the last 30 days.', oto: 'yes',
+      path: [[33600, 6, 'deal'], [4800, 1, 'draft'], [4800, 1, 'agreement'], [14400, 2, 'agreement'], [14400, 2, 'agreement']] };
+    if (state === 'sent') return { brief: 'Nothing waits for your yes. $19,200 is with students to sign. 2 new leads are with your closers. $14,400 was signed in the last 30 days.', oto: 'rest',
+      path: [[33600, 6, 'deal'], [0, 0, 'draft'], [4800, 1, 'agreement'], [19200, 3, 'agreement'], [14400, 2, 'agreement']] };
+    return { brief: `Nothing waits for your yes. Sam Ortiz signed ${usd(pick)} and paid ${usd(firstPay(chosen))}. His enrolment has started.`, oto: 'done',
+      path: [[28800, 5, 'deal'], [0, 0, 'draft'], [4800, 1, 'agreement'], [14400, 2, 'agreement'], [14400 + pick, 3, 'agreement']] };
   }
   function speak() {
     const s = story();
@@ -491,26 +516,27 @@ if (sheet) {
     card.classList.remove('is-landed'); void card.offsetWidth; card.classList.add('is-landed');
     sums({ animate: true });
   }
-  const northline = $('[data-deal="northline"]', sheet);
-  function northlineAs(status) {
-    if (!northline) return;
-    setThread($('.thread', northline), status);
-    const next = $('.deal-next', northline);
-    const [text, cls, col] = { draft: ['Offer waiting for your yes', 'is-gate', 'call'], sent: ['With the client · just now', '', 'sent'], accepted: ['Signed and won · deposit paid', 'is-signed', 'won'] }[status];
+  const sam = $('[data-deal="sam"]', sheet);
+  function samAs(status) {
+    if (!sam) return;
+    setThread($('.thread', sam), status);
+    const next = $('.deal-next', sam);
+    const [text, cls, col] = { draft: ['Agreement waiting for your yes', 'is-gate', 'call'], sent: ['With the student · just now', '', 'sent'], accepted: ['Signed and enrolled · first payment in', 'is-signed', 'won'] }[status];
     next.textContent = text;
     next.className = `deal-next${cls ? ` ${cls}` : ''}`;
-    // the deal is worth the largest option until she signs one
+    // the deal is worth the largest option until he signs one
     const v = status === 'accepted' ? OPTS[chosen][1] : OPTS.b[1];
-    const changed = Number(northline.dataset.v) !== v;
-    northline.dataset.v = String(v);
-    $('.fig', northline).textContent = `$${v.toLocaleString('en-US')}`;
-    if (northline.parentElement !== $('.col-b', colOf(col))) land(northline, colOf(col));
+    const changed = Number(sam.dataset.v) !== v;
+    sam.dataset.v = String(v);
+    $('.fig', sam).textContent = `$${v.toLocaleString('en-US')}`;
+    if (sam.parentElement !== $('.col-b', colOf(col))) land(sam, colOf(col));
     else if (changed) sums();
   }
 
   // ---- the state of the story, drawn on every screen at once ----
   function render() {
     sheet.dataset.state = state;
+    sheet.dataset.opt = chosen;
     const s = story();
     $$('.oto.dock-oto, .oto.brief-oto', sheet).forEach((o) => otoState(o, s.oto));
     $$('.station', sheet).forEach((st, i) => {
@@ -528,17 +554,17 @@ if (sheet) {
       const i = steps.indexOf(li.dataset.step);
       li.className = i < at ? 'is-done' : i === at ? `is-now${state === 'draft' ? ' k-draft' : state === 'signed' ? ' k-accepted' : ''}` : '';
     });
-    northlineAs({ draft: 'draft', sent: 'sent', signed: 'accepted' }[state]);
+    samAs({ draft: 'draft', sent: 'sent', signed: 'accepted' }[state]);
     $$('[data-opt-name]', sheet).forEach((el) => { el.textContent = OPTS[chosen][0]; });
     $$('[data-opt-total]', sheet).forEach((el) => { el.textContent = OPTS[chosen][1].toLocaleString('en-US'); });
-    $$('[data-deposit]', sheet).forEach((el) => { el.textContent = Math.round(OPTS[chosen][1] * 0.3).toLocaleString('en-US'); });
+    $$('[data-deposit]', sheet).forEach((el) => { el.textContent = firstPay(chosen).toLocaleString('en-US'); });
     $$('.doc-opt', sheet).forEach((o) => {
       const on = o.dataset.opt === chosen;
       o.classList.toggle('is-chosen', on);
       const b = $('.choose', o);
       if (b) { b.classList.toggle('is-on', on); b.textContent = on ? 'Chosen' : 'Choose this option'; }
     });
-    // the "Accepted" stamp sits on the option she chose
+    // the "Accepted" stamp sits on the option he chose
     const stamp = $('.doc .stamp', sheet);
     const chosenCard = $(`.doc-opt[data-opt="${chosen}"]`, sheet);
     if (stamp && chosenCard && stamp.parentElement !== chosenCard) chosenCard.append(stamp);
@@ -573,7 +599,7 @@ if (sheet) {
     const finish = () => {
       sealed = true;
       seal.classList.remove('is-holding'); seal.classList.add('is-sealed'); set(1);
-      setTimeout(() => { state = 'sent'; render(); toast('Sent to Dana Whitfield'); }, calm ? 0 : 950);
+      setTimeout(() => { state = 'sent'; render(); toast('Sent to Sam Ortiz'); }, calm ? 0 : 950);
     };
     const tick = (now) => { if (sealed) return; const p = Math.min(1, (now - t0) / HOLD); set(p); if (p >= 1) finish(); else raf = requestAnimationFrame(tick); };
     const start = () => { if (sealed || seal.classList.contains('is-holding')) return; t0 = performance.now(); seal.classList.add('is-holding'); raf = requestAnimationFrame(tick); };
@@ -592,7 +618,7 @@ if (sheet) {
     });
   }
 
-  // ---- the client's page: she chooses an option, ticks the sentence, accepts ----
+  // ---- the student's page: he chooses how to pay, ticks the sentence, accepts ----
   for (const b of $$('.doc .choose', sheet)) b.addEventListener('click', () => { chosen = b.closest('.doc-opt').dataset.opt; render(); });
   const agree = $('[data-agree]', sheet), err = $('[data-err]', sheet);
   if (agree) agree.addEventListener('change', () => { if (agree.checked && err) err.hidden = true; });
@@ -611,10 +637,10 @@ if (sheet) {
     d.addEventListener('keydown', (e) => {
       const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
       if (step) { const i = cols.indexOf(d.closest('.col')); const to = cols[i + step]; if (to) { e.preventDefault(); land(d, to); d.focus(); } return; }
-      if (e.key === 'Enter' && d === northline) show('proposal', { focus: true });
+      if (e.key === 'Enter' && d === sam) show('proposal', { focus: true });
     });
   }
-  if (northline) northline.addEventListener('click', () => show('proposal', { focus: true }));
+  if (sam) sam.addEventListener('click', () => show('proposal', { focus: true }));
   for (const c of cols) {
     c.addEventListener('dragover', (e) => { if (!dragged) return; e.preventDefault(); e.dataTransfer.dropEffect = 'move'; c.classList.add('is-over'); });
     c.addEventListener('dragleave', (e) => { if (!c.contains(e.relatedTarget)) c.classList.remove('is-over'); });
@@ -646,25 +672,160 @@ if (sheet) {
   }
 }
 
+// ---- the rest, by name (2026-12-13): the tools a mentor with five closers pays for today fold into one app ----
+// Wiktor's task "website emphasise one app replacing a lot". The cards start apart (a tool, a login and a bill for every
+// job), then fold into NōTI Practice while the counts fall: logins and bills to one, hand-offs to none, the month's bill
+// to NōTI's. The page holds the folded state, so without the script, or for a person who asked for less motion, it reads
+// as the end of the story. The figures follow the configurator's billing switch: restPrices is called from its update()
+// with NōTI's price for Practice and every add-on on sale, computed there by the founders' rules (ten months for a year,
+// 10% off three or more add-ons), and with the configurator's own comparison total as a check.
+let restPrices = null, restKeys = [];
+const restStack = $('.rest__stack');
+if (restStack) {
+  const tally = $('.rest__tally');
+  const rows = $$('.rest__row', restStack);
+  const figs = rows.map((r) => $('.rest__fig s', r));
+  const one = (k) => $(`[data-rest="${k}"]`);
+  const all = (k) => $$(`[data-rest="${k}"]`);
+  const again = $('.rest__again', restStack);
+  const usd = (v) => `$${Math.round(v).toLocaleString('en-US')}`;
+  const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+  const n = rows.length;
+  const addonNames = [...new Set(rows.map((r) => r.dataset.addonName).filter(Boolean))];
+  restKeys = [...new Set(rows.map((r) => r.dataset.addonKey).filter(Boolean))];
+  const list = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`);
+  rows.forEach((r, i) => r.style.setProperty('--i', i));
+  restStack.style.setProperty('--n', n);
+  const counts = [[one('logins'), 1, 'Login', 'Logins'], [one('bills'), 1, 'Bill', 'Bills'], [one('hands'), 0, 'Hand-off between tools', 'Hand-offs between tools']];
+  const fig = { tools: 0, noti: 0 };
+  let phase = 'one';
+  const kOf = (el) => el.closest('.rest__count').querySelector('.rest__k');
+  function words() {
+    for (const el of all('tools-n')) el.textContent = n;
+    for (const el of all('hand-n')) el.textContent = n - 1;
+    one('tools-word').textContent = WORDS[n] ?? n;
+    one('with').textContent = addonNames.length ? `with ${list(addonNames)}` : '';
+    const src = one('src-addons');
+    if (src && !addonNames.length) src.textContent = '';
+  }
+  function draw() { // the figures as the current phase shows them
+    const apart = phase === 'apart';
+    counts.forEach(([el, after, single, plural], i) => {
+      const v = apart ? (i === 2 ? n - 1 : n) : after;
+      el.textContent = v; kOf(el).textContent = v === 1 ? single : plural;
+    });
+    one('tools').textContent = fig.tools.toLocaleString('en-US');
+    one('noti').textContent = fig.noti.toLocaleString('en-US');
+  }
+  restPrices = ({ yearly, noti, notiYear, core, check }) => {
+    const bill = yearly ? 'year' : 'month';
+    let tools = 0;
+    for (const s of figs) { const v = Number(s.dataset[bill]); tools += v; s.textContent = usd(v); }
+    if (check !== undefined && check !== tools) console.warn(`The rest, by name: its tools add up to ${tools}, the configurator's comparison to ${check}.`);
+    fig.tools = tools; fig.noti = noti;
+    one('per').textContent = yearly ? 'a month, billed yearly' : 'a month';
+    one('foot').textContent = yearly ? 'List prices a month, billed yearly.' : 'List prices a month, billed monthly.';
+    // the month's saving as shown; the year's from the year's totals (NōTI's year is ten months when paid yearly)
+    one('keep').textContent = `${usd(tools - noti)} a month`;
+    one('keep-year').textContent = `${usd(tools * 12 - notiYear)} a year`;
+    const split = one('split');
+    if (split) split.textContent = addonNames.length ? `${usd(core)} for Practice, ${usd(noti - core)} for the ${addonNames.length === 1 ? 'add-on' : `${WORDS[addonNames.length].toLowerCase()} add-ons`}${addonNames.length >= 3 ? ' (10% off)' : ''}` : (split.dataset.none ?? '');
+    draw();
+  };
+  words();
+  // "Build this plan" takes the plan the section priced into the configurator: the visitor's click ticks those add-ons
+  // (nothing is ticked before it), so the configurator's total is the one they just read.
+  $('[data-rest-plan]')?.addEventListener('click', () => {
+    for (const key of restKeys) {
+      const b = $(`.config input[type="checkbox"][data-key="${key}"]`);
+      if (b && !b.checked) { b.checked = true; b.dispatchEvent(new Event('change')); }
+    }
+  });
+
+  if (!calm && 'IntersectionObserver' in window) {
+    const timers = [];
+    const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+    const setPhase = (p) => { phase = p; restStack.dataset.state = p; tally.dataset.state = p; };
+    function fold() {
+      setPhase('one');
+      counts.forEach(([el, after, single, plural], i) => {
+        const from = i === 2 ? n - 1 : n;
+        countUp(el, after, { from, ms: 700, delay: 380 + i * 120 });
+        later(() => { kOf(el).textContent = after === 1 ? single : plural; }, 700 + i * 120);
+      });
+      countUp(one('noti'), fig.noti, { from: fig.tools, ms: 1300, delay: 560 });
+      later(() => { restStack.classList.add('is-lit'); if (again) again.hidden = false; }, 1500);
+    }
+    function play({ first = false } = {}) {
+      timers.splice(0).forEach(clearTimeout);
+      restStack.classList.remove('is-lit');
+      setPhase('apart');
+      draw();
+      if (first) {
+        for (const [el, , , plural] of counts) kOf(el).textContent = plural;
+        counts.forEach(([el], i) => countUp(el, i === 2 ? n - 1 : n, { from: 0, ms: 700, delay: i * 120 }));
+        countUp(one('tools'), fig.tools, { from: 0, ms: 1000 });
+      }
+      later(fold, first ? 1900 : 1700);
+    }
+    // apart until it is seen, then it plays once; "Play it again" replays it
+    setPhase('apart');
+    draw();
+    const seen = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      seen.disconnect();
+      play({ first: true });
+    }, { threshold: 0.45 });
+    seen.observe(restStack);
+    again?.addEventListener('click', () => { again.hidden = true; play(); });
+  }
+}
+
 // ---- the configurator ----
+// What is on sale. Founders, 2026-12-11: only NōTI Practice is ready to sell, at one price with the core inside it, and a
+// monthly add-on goes on the site only once it passes the readiness rule (docs/16: its parity list, an independent review,
+// merged). Booking and Payments passed on 2026-12-11 (noti-platform wave 6, merged). Client Portal ($149, replacing Moxo and
+// Frame.io; its card is the old Client flows block, renamed to the platform's own site key 'portal': noti-platform's
+// SITE_ADDONS maps portal to addon.client_portal, and an older link's flows to the same through the add-on that takes it
+// in) is proposed on the branch preview/client-portal of 2026-12-12,
+// after a demo walk of noti-platform at 84b4bc8 found its parity rows working apart from what waits on a go-live key
+// (portal-review/demo-check.md); a founder's yes puts it on sale. Profit is never on this site.
+// ON_SALE lists the editions the configurator offers: with one, it opens as that edition and shows no trade picker; with
+// more, the picker comes back and builds itself from this list. ADDONS_ON_SALE lists the add-on keys whose cards, preview
+// widgets, scenes and the bundle return: build.mjs reads this very line and leaves every other add-on's marked markup
+// (<!-- addon:key --> ... <!-- /addon:key -->) out of the built page, and the "Add what you need" step with it while the
+// list is empty. A key here needs its card in index.html, which is still there, marked.
+const ON_SALE = ['consulting'];
+// Booking and Payments are in NōTI Practice since 2026-12-14 (Wiktor: "yes to all four, go ahead"; docs/08), so they are
+// no longer add-ons: their parts of the page are Practice's own and unmarked.
+const ADDONS_ON_SALE = ['portal'];
 // Four steps on the left (trade, core, add-ons, one-off set-up), the app on the right that changes as the visitor
 // chooses, and a bar with the total, the plan line by line and the ask, riding at the bottom of the screen while the
 // configurator is on it (redesign of 2026-12-04, research/configurator-ux-2026-12-04/). Each add-on card carries a
 // small copy of the widget it adds; on a wide screen the widget flies from the card into the app.
-// The price list is in the page (data-price on each add-on, data-once on one-off work, data-instead on what the same
-// job costs bought from a known tool for a team of 10). Two rules live here, both a founders' decision: three or more
-// add-ons take BUNDLE_OFF off the add-ons, and a year paid up front costs YEAR_MONTHS months.
-const boxes = $$('.config input[type="checkbox"][data-key]');
+// The price list is in the page (data-price on each add-on, data-once on one-off work, data-instead-year and
+// data-instead-month on what the same job costs bought from a known tool for 5 closers, at each billing; data-instead-note
+// for a tool named but not counted, as Moxo, which publishes no price). Two rules live here, both a founders' decision:
+// three or more add-ons take BUNDLE_OFF off the add-ons, and a year paid up front costs YEAR_MONTHS months.
+// Ōto Pro (2026-12-14) is a radio with a price: it counts as a monthly add-on; Ōto Help, its pair, has no key and no price.
+const boxes = $$('.config input[data-key]:is([type="checkbox"], [type="radio"])');
 if (boxes.length) {
-  const CORE = 399, BUNDLE_AT = 3, BUNDLE_OFF = 0.10, YEAR_MONTHS = 10;
+  // The edition's own price a month, core included: the page carries it (data-list-price, which build.mjs also reads for
+  // llms.txt and the search engines' data). NōTI Practice $499 (Wiktor, 2026-12-11, replacing the core's $399).
+  const CORE = Number($('[data-list-price]')?.dataset.listPrice) || 499, BUNDLE_AT = 3, BUNDLE_OFF = 0.10, YEAR_MONTHS = 10;
   // Picking a trade offers its set of add-ons as one click; it does not switch them on by itself. Wiktor asked on 2026-12-03
   // for the switch-on; both research strands of 2026-12-04 (research/configurator-ux-2026-12-04/) found that a pre-loaded
   // paid choice lowers buying from visitors not yet committed, while a set the buyer picks leads to richer plans.
   // true brings his first version back.
   const AUTO_ON = false;
-  const CORE_INSTEAD = 845; // HubSpot, DocuSign, Calendly, Asana and Harvest for a team of 10 (the core card lists them; Harvest
-  // since time and profit moved into the core, Wiktor's decision 8 of 2026-12-04). QuickBooks left on
-  // 2026-12-03 on Wiktor's question ("isnt that an accounting software"): NōTI works with accounting, it does not replace it.
+  // What NōTI Practice replaces for a mentor with 5 closers, at the same billing as the price beside it, read on the vendors'
+  // pricing pages on 2026-12-11 (research/saas-addons-2026-12-11/): Close Growth for 5 users ($99 a user yearly, $109
+  // monthly), Typeform Plus ($56 yearly, $79 monthly) and PandaDoc Starter, one seat ($19 yearly, $35 monthly). Only tools
+  // whose job NōTI does: no dialler (NōTI does not dial or record calls), no accounting, no course host (since 2026-12-14 Calendly and SamCart too: Booking and Payments are in Practice).
+  // The page lists the same three with both figures (data-year, data-month on .core__tools s).
+  // Since 2026-12-14 Practice includes Booking and Payments, so Calendly Teams for 5 seats ($80 yearly, $100 monthly) and
+  // SamCart Pro ($149 yearly, $199 monthly) are counted here too: $799 and $958.
+  const CORE_INSTEAD = { year: 799, month: 958 };
   const totalEl = $('#total');
   const sumEl = $('.bar__total');
   const line = $('#plan-line');
@@ -683,23 +844,29 @@ if (boxes.length) {
   const rcDue = $('#rc-due'), yearSaves = $$('.billing__save');
   const pack = $('#launch-pack'), packBtn = $('#pack-btn'), packWas = $('#pack-was'), packSave = $('#pack-save');
   const corePrice = $('#core-price'), corePer = $('#core-per'), corePerson = $('#core-person');
+  const coreCount = $$('.step--core .feat, .step--core .feats__group li').length;
+  const insteadSum = $('#instead-sum'), insteadNow = $('#instead-now'), insteadTools = $$('.core__tools s[data-year], .add__rep s[data-year]');
   const set = $('#ed-set'), setBtn = $('#set-btn'), setName = $('#set-name'), setItems = $('#set-items'), setPrice = $('#set-price');
   const setWas = $('#set-was'), setSave = $('#set-save'), setFor = $('#set-for');
   const usd = (v) => `$${v.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
   const box = (key) => boxes.find((b) => b.dataset.key === key);
+  const monthlyBoxes = boxes.filter((b) => Number(b.dataset.price) > 0 && !('once' in b.dataset) && !('quoted' in b.dataset));
+  // Ōto: Help is included and chosen until the visitor picks Pro (Wiktor, 2026-12-14); one of the two is always chosen.
+  const otoHelp = $('.config input[name="oto"][value="help"]'), otoPro = box('otopro');
+  const otoProPrice = $('#oto-pro-price');
 
   // Each kind of business is an edition: the whole platform shaped for one trade, with its own words, records and
   // numbers on Today (docs/19, Wiktor's direction of 2026-12-04). Named in the buyer's own word (docs/16). The add-ons
   // it suggests are only a start: every add-on stays on the list, and the visitor can switch any of them on or off.
   const INDUSTRIES = {
-    agency: { edition: 'NōTI Studio', name: 'agencies and studios', who: 'Your agency', example: 'Ridgeway Studio', slug: 'youragency', addons: ['co', 'flows', 'forecast'], // Forecast instead of Films: Wiktor, 2026-12-04 about 21:17 UTC (docs/08)
+    agency: { edition: 'NōTI Studio', name: 'agencies and studios', who: 'Your agency', example: 'Ridgeway Studio', slug: 'youragency', addons: ['co', 'portal', 'forecast'], // Forecast instead of Films: Wiktor, 2026-12-04 about 21:17 UTC (docs/08)
       made: 'jobs with their rounds counted, retainers month by month, and rights released when the final invoice is paid.',
       nav: ['Today', 'Pipeline', 'Proposals', 'Jobs', 'Clients', 'Money', 'Reports'],
       w: [['Over scope, unbilled', '$2,850', 'Extra rounds on 3 jobs'], ['Margin by client', '$94/h', 'Target $110/h'], ['Owed', '$12,400', '$3,100 overdue']] },
-    consulting: { edition: 'NōTI Practice', name: 'online mentors and coaches', who: 'Your programme', example: 'Ridgeway Mentoring', slug: 'yourprogramme', addons: ['lead', 'flows', 'reviews'],
-      made: 'applications qualified and booked onto sales calls, programmes paid in full or in parts, students onboarded and checked in on, renewals and testimonials in one place.',
-      nav: ['Today', 'Applications', 'Sales calls', 'Students', 'Programmes', 'Money', 'Reports'],
-      w: [['New applications', '23', '11 qualified'], ['Cash collected', '$38,500', 'This month'], ['Owed', '$22,000', '$2,400 overdue']] },
+    consulting: { edition: 'NōTI Practice', name: 'online mentors and coaches with a sales team', who: 'Your programme', example: 'Summit Mentoring', slug: 'yourprogramme', addons: [],
+      made: 'a sales floor that hands each lead to one closer at a time, enrolments from the first payment to the onboarding call, and renewals before a programme ends.',
+      nav: ['Today', 'Applications', 'Sales floor', 'Students', 'Programmes', 'Money', 'Reports'],
+      w: [['Speed to lead', '1:40', '92% within 5 minutes'], ['Cash collected', '$38,400', 'This month'], ['Not onboarded', '3', 'Paid, a step missing']] },
     trades: { edition: 'NōTI Field', name: 'trades and home services', who: 'Your company', example: 'Ridgeway Builders', slug: 'yourcompany', addons: ['co', 'cap', 'lead', 'reviews'],
       made: 'jobs at each site, payments by stage, and a job sheet on the phone that works without signal.',
       nav: ['Today', 'Enquiries', 'Quotes', 'Jobs', 'Schedule', 'Sites', 'Money'],
@@ -708,7 +875,7 @@ if (boxes.length) {
       made: 'fees by work stage, a drawing register, and permit deadlines on the same page as the money.',
       nav: ['Today', 'Enquiries', 'Fee proposals', 'Projects', 'Drawings', 'Clients', 'Money'],
       w: [['Earned, not invoiced', '$22,600', 'Stage 3 at 60%'], ['Fee at risk', '$8,900', 'Hours ahead of progress'], ['Owed', '$38,200', '41 days on average']] },
-    events: { edition: 'NōTI Host', name: 'venues, caterers and planners', who: 'Your company', example: 'Ridgeway Events', slug: 'yourevents', addons: ['flows', 'co', 'lead'],
+    events: { edition: 'NōTI Host', name: 'venues, caterers and planners', who: 'Your company', example: 'Ridgeway Events', slug: 'yourevents', addons: ['portal', 'co', 'lead'],
       made: 'date holds that expire, guest counts with minimums, and event sheets for the kitchen, bar and floor.',
       nav: ['Today', 'Enquiries', 'Holds', 'Events', 'Suppliers', 'Clients', 'Money'],
       w: [['Enquiries waiting', '4', 'Median reply 22 min'], ['Booked, 12 months', '$412,000', '$96,000 on hold'], ['Due in 30 days', '$12,400', '$2,100 overdue']] },
@@ -720,7 +887,7 @@ if (boxes.length) {
       nav: ['Today', 'Pipeline', 'Proposals', 'Projects', 'Clients', 'Money', 'Reports'],
       w: [['Needs you', '2', 'A proposal, a question'], ['Pipeline', '$64,200', '5 open deals'], ['Unpaid', '$3,100', 'Reminder sent']] },
   };
-  let industry = null;
+  let industry = ON_SALE[0];
   const manual = new Set(); // add-ons the visitor switched themselves: a later industry choice leaves them alone
   let yearly = true; // the yearly price first (stage 3, Wiktor, 2026-12-04 about 21:28 UTC; docs/16)
   let shown = CORE;
@@ -767,7 +934,7 @@ if (boxes.length) {
     dot: '<circle cx="12" cy="12" r="3"/>',
   };
   const NAV_ICONS = { Today: 'today', Pipeline: 'pipeline', Enquiries: 'pipeline', Applications: 'pipeline', Proposals: 'doc', Quotes: 'doc', 'Fee proposals': 'doc',
-    'Sales calls': 'phone', Holds: 'clock', Jobs: 'folder', Projects: 'folder', Programmes: 'folder', Events: 'folder', Clients: 'people', Students: 'people',
+    'Sales calls': 'phone', 'Sales floor': 'phone', Holds: 'clock', Jobs: 'folder', Projects: 'folder', Programmes: 'folder', Events: 'folder', Clients: 'people', Students: 'people',
     Money: 'money', Reports: 'chart', Schedule: 'calendar', Sites: 'pin', Drawings: 'layers', Suppliers: 'box', Bays: 'bays', Cars: 'car' };
   function navIcon(word) {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -779,7 +946,7 @@ if (boxes.length) {
   // Every name and figure is invented.
   const NEXT = {
     agency: ['proposal', 'Tuesday’s call', 'Northline Coffee: brand refresh', 18400],
-    consulting: ['enrolment offer', 'her application and call', 'Sam Ortiz: 12-week programme', 4800],
+    consulting: ['enrolment agreement', 'the application and Ola’s notes', 'Sam Ortiz: 12-week programme', 4800],
     trades: ['quote', 'Tuesday’s site visit', 'Hale kitchen: full refit', 24600],
     architecture: ['fee proposal', 'the brief and the site survey', 'Linden House: stages 2 to 4', 38000],
     events: ['offer', 'Saturday’s viewing', 'Moreno wedding: 120 guests', 21400],
@@ -790,7 +957,7 @@ if (boxes.length) {
   // The preview: its name, address and opening screen follow the industry and the brand switch.
   const branded = () => Boolean(box('brand')?.checked);
   function dress() {
-    const ind = INDUSTRIES[industry] || INDUSTRIES.agency;
+    const ind = INDUSTRIES[industry] || INDUSTRIES[ON_SALE[0]];
     const slug = branded() ? ind.example.toLowerCase().replace(/[^a-z]+/g, '') : ind.slug;
     const name = branded() ? ind.example : ind.who;
     const brandName = $('#brand-name'), logo = $('.app__logo');
@@ -804,7 +971,7 @@ if (boxes.length) {
       if (i === 0) { const gate = document.createElement('b'); gate.className = 'app__gate'; gate.textContent = '1'; parts.push(gate); }
       li.replaceChildren(...parts);
     });
-    const [noun, from, what, fig] = NEXT[industry] || NEXT.agency;
+    const [noun, from, what, fig] = NEXT[industry] || NEXT[ON_SALE[0]];
     const brief = $('[data-app-brief]');
     const said = `One ${noun} waits for your yes. I drafted it from ${from} and checked every figure.`;
     if (brief && brief.dataset.said !== said) { brief.dataset.said = said; says(brief, said); }
@@ -818,6 +985,7 @@ if (boxes.length) {
       if (big.startsWith('$')) { const c = document.createElement('span'); c.className = 'cur'; c.textContent = '$'; b.append(c, big.slice(1)); } else b.textContent = big;
       $('.w__sub', w).textContent = sub;
     });
+    for (const w of $$('.w[data-edition]')) w.hidden = w.dataset.edition !== industry;
     const title = $('.app__title');
     if (title) title.textContent = branded() ? title.dataset.brand : title.dataset.plain;
   }
@@ -845,7 +1013,7 @@ if (boxes.length) {
   }
 
   // One line of the itemised plan: a name and a figure (a saving is shown as a minus).
-  function row(name, figure, cls) {
+  function row(name, figure, cls) { // cls: is-save (a saving), is-part (a part of the edition, its figure "Included")
     const li = document.createElement('li');
     if (cls) li.className = cls;
     const n = document.createElement('span'); n.textContent = name;
@@ -855,6 +1023,7 @@ if (boxes.length) {
   }
 
   function update(changed) {
+    if (otoHelp && otoPro && !otoPro.checked) otoHelp.checked = true;
     const on = boxes.filter((b) => b.checked);
     // A custom feature is quoted by us, and one-off work (the brand design, the film, the training) is paid once:
     // none of them has a monthly price, so none is counted as an add-on.
@@ -873,7 +1042,8 @@ if (boxes.length) {
     const off = n >= BUNDLE_AT ? Math.round(addons * BUNDLE_OFF) : 0;
     const monthly = CORE + addons - off;
     const perMonth = yearly ? Math.round(monthly * YEAR_MONTHS / 12) : monthly;
-    const instead = CORE_INSTEAD + on.reduce((sum, b) => sum + Number(b.dataset.instead || 0), 0);
+    const insteadOf = (b) => Number(b.dataset[yearly ? 'insteadYear' : 'insteadMonth'] ?? b.dataset.instead ?? 0);
+    const instead = CORE_INSTEAD[yearly ? 'year' : 'month'] + on.reduce((sum, b) => sum + insteadOf(b), 0);
 
     if (changed) {
       const key = changed.dataset.key;
@@ -884,6 +1054,14 @@ if (boxes.length) {
       if (key === 'film') filmWidget(changed.checked);
     }
     count(perMonth);
+    // The monthly add-ons on sale are always in the preview, each marked "add-on" (2026-12-12, Wiktor: "full with addons
+    // ... the full potential of the product"); a ticked one lights up and says "in your plan". Nothing is ticked for the
+    // visitor, and the price above counts only what is ticked.
+    for (const el of $$('[data-addon]')) {
+      const was = el.classList.contains('is-in'), now = !!box(el.dataset.addon)?.checked;
+      el.classList.toggle('is-in', now);
+      if (now && !was && changed && changed.dataset.key === el.dataset.addon && !el.classList.contains('is-flown')) { el.classList.remove('is-arrived'); void el.offsetWidth; el.classList.add('is-arrived'); }
+    }
     // The empty places in the preview fill up as add-ons arrive.
     const filled = $$('.w--add.is-on').length;
     $$('.w--ghost').forEach((g, i) => g.classList.toggle('is-gone', i < filled));
@@ -891,12 +1069,15 @@ if (boxes.length) {
 
     // the bar
     edNames.forEach(editionName);
-    line.textContent = (n === 0 ? 'The core' : `The core + ${n} add-on${n === 1 ? '' : 's'}`) + (quoted ? ' + a custom feature' : '') + (yearly ? `, ${usd(monthly * YEAR_MONTHS)} a year` : '');
+    // The plan is the edition (NōTI Practice, named above the line); the line says what it holds and what it costs.
+    // Ōto Pro is named on the line (it counts towards the three-add-on rule like any monthly add-on)
+    const pro = Boolean(otoPro?.checked), others = n - (pro ? 1 : 0);
+    line.textContent = 'Sales floor, Booking, Payments and core' + (others ? ` + ${others} add-on${others === 1 ? '' : 's'}` : '') + (pro ? ' + Ōto Pro' : '') + (quoted ? ' + a custom feature' : '') + (yearly ? `, ${usd(monthly * YEAR_MONTHS)} a year` : `, ${usd(monthly)} a month`);
     if (onceLine) { onceLine.hidden = !onceSum; onceLine.textContent = onceSum ? `+ ${usd(onceSum)} once` : ''; }
     const left = BUNDLE_AT - n;
-    bundle.classList.toggle('is-won', left <= 0);
+    bundle?.classList.toggle('is-won', left <= 0);
     // A phone's bar has room for about 24 characters beside "Line by line", so it gets the short form.
-    bundle.textContent = narrow.matches
+    if (bundle) bundle.textContent = narrow.matches
       ? (left <= 0 ? `10% off: −${usd(off)} a month` : left === 3 ? '3 add-ons: 10% off' : `Add ${left} more: 10% off`)
       : left <= 0 ? `Add-ons 10% off: you save ${usd(off)} a month`
       : left === 1 ? 'One more add-on: 10% off all'
@@ -905,7 +1086,9 @@ if (boxes.length) {
 
     // the plan, line by line
     if (rcLines) {
-      const lines = [row('The core', usd(CORE))];
+      const ed = (INDUSTRIES[industry] || INDUSTRIES[ON_SALE[0]]).edition;
+      const lines = [row(`${ed}, a month`, usd(CORE)), row('Sales floor and enrolments', 'Included', 'is-part'), row('Booking and Payments', 'Included', 'is-part'), row(`The core, all ${coreCount} features`, 'Included', 'is-part')];
+      if (otoHelp && !otoPro?.checked) lines.push(row('Ōto Help', 'Included', 'is-part'));
       for (const b of priced) lines.push(row(b.dataset.name, usd(Number(b.dataset.price))));
       if (off) lines.push(row(`${n} add-ons together: 10% off`, `−${usd(off)}`, 'is-save'));
       if (yearly) lines.push(row('Paid yearly: 2 months free', `−${usd(monthly - perMonth)}`, 'is-save'));
@@ -927,6 +1110,27 @@ if (boxes.length) {
       corePrice.textContent = c;
       corePer.textContent = yearly ? 'a month,\nbilled yearly' : 'a month';
       if (corePerson) corePerson.textContent = `Under ${usd(Math.floor(c / 15) + 1)} a person.`;
+      // the comparison beside it, at the same billing
+      const bill = yearly ? 'year' : 'month';
+      for (const t of insteadTools) t.textContent = usd(Number(t.dataset[bill]));
+      // each add-on card's own price at that billing too, so it stands beside its struck tool like for like
+      // (yearly: ten months over twelve, to the cent: $99 is $82.50 a month billed yearly)
+      for (const b of monthlyBoxes) {
+        const price = b.closest('.add')?.querySelector('.add__price');
+        const v = Number(b.dataset.price) * (yearly ? YEAR_MONTHS / 12 : 1);
+        if (price) price.textContent = Number.isInteger(v) ? usd(v) : `$${v.toFixed(2)}`;
+      }
+      for (const li of $$('.core__tools li[data-tool]')) li.hidden = !box(li.dataset.tool)?.checked;
+      // Ōto Pro's card follows the same billing as the add-on cards
+      if (otoPro && otoProPrice) {
+        const v = Number(otoPro.dataset.price) * (yearly ? YEAR_MONTHS / 12 : 1);
+        const fig = document.createElement('b'), per = document.createElement('small');
+        fig.textContent = Number.isInteger(v) ? usd(v) : `$${v.toFixed(2)}`;
+        per.textContent = yearly ? 'a month, billed yearly' : 'a month';
+        otoProPrice.replaceChildren(fig, per);
+      }
+      if (insteadSum) insteadSum.textContent = `${usd(instead)} a month`;
+      if (insteadNow) insteadNow.textContent = usd(perMonth);
     }
     if (pack) {
       packWas.textContent = usd(packFull);
@@ -936,15 +1140,31 @@ if (boxes.length) {
       packBtn.setAttribute('aria-pressed', String(packOn));
     }
     showSet();
-    if (insteadLine) { insteadLine.textContent = 'The same tools bought separately: '; const s = document.createElement('s'); s.textContent = `${usd(Math.round(instead))} a month`; insteadLine.append(s); }
+    // Only priced tools are counted; a tool named with no published price (Moxo, on Client Portal's card) says so here.
+    if (insteadLine) {
+      insteadLine.textContent = 'The same tools bought separately: '; const s = document.createElement('s'); s.textContent = `${usd(Math.round(instead))} a month`; insteadLine.append(s);
+      const notes = on.map((b) => b.dataset.insteadNote).filter(Boolean);
+      insteadLine.append(notes.length ? `. ${notes.join('. ')}.` : '');
+    }
+    // The rest, by name: the same jobs bought apart, against NōTI Practice with the add-ons its rows name, at this billing.
+    if (restPrices) {
+      const restBoxes = monthlyBoxes.filter((b) => restKeys.includes(b.dataset.key));
+      const allAdd = restBoxes.reduce((sum, b) => sum + Number(b.dataset.price), 0);
+      const allOff = restBoxes.length >= BUNDLE_AT ? Math.round(allAdd * BUNDLE_OFF) : 0;
+      const allMonthly = CORE + allAdd - allOff;
+      restPrices({ yearly, noti: yearly ? Math.round(allMonthly * YEAR_MONTHS / 12) : allMonthly, notiYear: yearly ? allMonthly * YEAR_MONTHS : allMonthly * 12,
+        core: yearly ? Math.round(CORE * YEAR_MONTHS / 12) : CORE, check: CORE_INSTEAD[yearly ? 'year' : 'month'] + restBoxes.reduce((sum, b) => sum + insteadOf(b), 0) });
+    }
 
     const onceNames = [...(packOn ? ['the launch package'] : []), ...onceRest.map((b) => b.dataset.name.toLowerCase())];
     const onceText = onceSum ? `${onceNames.join(' and ')}, ${usd(onceSum)} once` : '';
     const names = priced.map((b) => b.dataset.name);
     const terms = yearly ? `${usd(monthly * YEAR_MONTHS)} a year` : `${usd(monthly)} a month`;
     const ed = industry ? INDUSTRIES[industry].edition : 'NōTI';
-    if (formPlan) formPlan.textContent = (n === 0 ? `Your plan: ${ed}, the core. ${terms}` : `Your plan: ${ed}, the core + ${names.join(', ')}. ${terms}`) + (onceSum ? `. Plus ${onceText}` : '') + (quoted ? '. Plus a custom feature, quoted separately' : '');
-    if (planField) planField.value = ['core', ...on.map((b) => b.dataset.key), yearly ? 'yearly' : 'monthly'].join(',');
+    // "Your plan: NōTI Practice, $4,990 a year" (the founders' wording, 2026-12-11); the form sends this line as the plan.
+    const listed = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0];
+    if (formPlan) formPlan.textContent = (n === 0 ? `Your plan: ${ed}, ${terms}` : `Your plan: ${ed} with ${listed}, ${terms}`) + (onceSum ? `. Plus ${onceText}` : '') + (quoted ? '. Plus a custom feature, quoted separately' : '');
+    if (planField) planField.value = [ed.replace('NōTI ', '').toLowerCase(), ...on.map((b) => b.dataset.key), yearly ? 'yearly' : 'monthly'].join(',');
     if (industryField) industryField.value = industry || '';
   }
 
@@ -999,10 +1219,18 @@ if (boxes.length) {
   // Choosing an industry switches on its add-ons (and off those it switched on for an earlier choice), marks them,
   // and dresses the preview. What the visitor switched by hand stays as they left it.
   const note = $('#industry-note');
-  function pickIndustry(key) {
+  const edFor = $('#edition-for'), edName = $('#edition-name'), edMade = $('#edition-made');
+  function pickIndustry(key, quiet) {
     const ind = INDUSTRIES[key];
-    if (!ind) return;
+    if (!ind || !ON_SALE.includes(key)) return;
     industry = key;
+    // The edition card: its name, who it is for, and what it adds (written out in the page for an edition on sale;
+    // otherwise the edition's one line).
+    if (edName) editionName(edName);
+    if (edFor) edFor.textContent = `For ${ind.name}`;
+    let written = false;
+    for (const el of $$('#edition [data-for]')) { el.hidden = el.dataset.for !== key; written ||= !el.hidden; }
+    if (edMade) { edMade.hidden = written; edMade.textContent = written ? '' : `Made for ${ind.name}: ${ind.made || 'the core, ready for any business.'}`; }
     for (const b of boxes) {
       const k = b.dataset.key, rec = ind.addons.includes(k);
       b.closest('.add')?.classList.toggle('is-rec', rec);
@@ -1010,7 +1238,7 @@ if (boxes.length) {
       if (b.checked !== rec) { b.checked = rec; update(b); }
     }
     dress();
-    if (app && !calm) { app.classList.remove('is-preset'); void app.offsetWidth; app.classList.add('is-preset'); }
+    if (app && !calm && !quiet) { app.classList.remove('is-preset'); void app.offsetWidth; app.classList.add('is-preset'); }
     if (note) {
       const picked = ind.addons.map((k) => box(k)?.dataset.name).filter(Boolean);
       // The edition's name is the moment: the visitor's kind of business becomes a product of its own.
@@ -1024,13 +1252,28 @@ if (boxes.length) {
     }
     update(null);
   }
+  // The trade picker, built from ON_SALE when more than one edition is on sale (it was in the page until 2026-12-11).
+  const eds = $('#eds');
+  if (eds && ON_SALE.length > 1) {
+    eds.replaceChildren(...ON_SALE.filter((k) => INDUSTRIES[k]).map((k) => {
+      const label = document.createElement('label'), input = document.createElement('input'), who = document.createElement('span');
+      label.className = 'ed'; input.type = 'radio'; input.name = 'industry'; input.value = k; input.checked = k === industry;
+      who.className = 'ed__who'; who.textContent = INDUSTRIES[k].name.charAt(0).toUpperCase() + INDUSTRIES[k].name.slice(1);
+      label.append(input, who);
+      return label;
+    }));
+    eds.hidden = false;
+  }
   for (const r of $$('.eds input[name="industry"]')) r.addEventListener('change', () => pickIndustry(r.value));
 
   // Ticking a card on a wide screen: its small widget flies into the app and becomes the real one (a view transition;
-  // without one, or for people who asked for less motion, the widget simply appears).
+  // without one, or for people who asked for less motion, the widget simply appears). A monthly add-on's widget is
+  // already in the app, marked "add-on": the card's picture flies onto it, and it stays lit as "in your plan".
   const wide = window.matchMedia('(min-width: 1021px)');
   function fly(b) {
-    const mini = $('.add__mini', b.closest('.add')), w = $(`.w--add[data-show="${b.dataset.key}"]`);
+    const card = b.closest('.add');
+    if (!card) return false;
+    const mini = $('.add__mini', card), w = $(`.w--add[data-show="${b.dataset.key}"], .w--ao[data-addon="${b.dataset.key}"]`);
     if (!b.checked || calm || !wide.matches || !document.startViewTransition || !mini || !w || b.dataset.key === 'brand') return false;
     const r = w.closest('.app')?.getBoundingClientRect();
     if (!r || r.bottom < 0 || r.top > innerHeight) return false;
@@ -1042,8 +1285,10 @@ if (boxes.length) {
     return true;
   }
   for (const b of boxes) b.addEventListener('change', () => { manual.add(b.dataset.key); if (!fly(b)) update(b); });
+  // Choosing Ōto Help unchooses Pro without an event of Pro's own: update as Pro's change, so its sign in the app goes.
+  if (otoHelp && otoPro) otoHelp.addEventListener('change', () => { manual.add('otopro'); update(otoPro); });
 
-  // The core lists six parts and folds the other seven.
+  // The core lists six parts and folds the other sixteen.
   const coreMore = $('#core-more');
   const featsAll = $('#feats-all'), featsLabel = coreMore?.textContent;
   if (coreMore && featsAll) coreMore.addEventListener('click', () => {
@@ -1066,21 +1311,24 @@ if (boxes.length) {
     update(null);
   });
   narrow.addEventListener('change', () => update(null));
-  update(null);
+  pickIndustry(industry, true);
 
   // What the visitor wrote about their own feature travels with the plan.
   const customText = $('#custom-text'), customField = $('#custom-field');
   if (customText && customField) customText.addEventListener('input', () => { customField.value = customText.value.trim().slice(0, 600); });
 
-  // A link can carry an industry and a plan: ?industry=trades&plan=co,lead&bill=month (for ads and for a plan sent on).
+  // A link can carry an industry and a plan: ?industry=consulting&plan=brand,film&bill=month (for ads and for a plan sent on).
   // Yearly is the default since stage 3; a link from before it, with bill=year, still opens yearly.
-  // The plan in a link is exact: what it lists is on, and an edition's suggestion it leaves out stays off.
+  // The plan in a link is exact: what it lists is on. Only the cards on the page are read, so a key of an add-on not on
+  // sale (an older link's co or lead) is ignored, and an industry not on sale opens the edition that is (2026-12-11).
+  // An older link's flows (Client flows) opens Client Portal, which takes it in, as the platform reads it (SITE_ADDONS).
+  const LINK_KEYS = { flows: 'portal' };
   const q = new URLSearchParams(location.search);
   const askedIndustry = q.get('industry');
-  if (askedIndustry && INDUSTRIES[askedIndustry]) { const r = $(`.eds input[value="${askedIndustry}"]`); if (r) r.checked = true; pickIndustry(askedIndustry); }
+  if (askedIndustry && ON_SALE.includes(askedIndustry) && askedIndustry !== industry) { const r = $(`.eds input[value="${askedIndustry}"]`); if (r) r.checked = true; pickIndustry(askedIndustry); }
   const asked = q.get('plan');
   if (asked) {
-    const want = new Set(asked.split(',').map((k) => k.trim()));
+    const want = new Set(asked.split(',').map((k) => k.trim()).map((k) => LINK_KEYS[k] || k));
     for (const b of boxes) if (b.checked !== want.has(b.dataset.key)) { b.checked = want.has(b.dataset.key); manual.add(b.dataset.key); update(b); }
   }
   if (q.get('bill') === 'month') $('.billing button[data-bill="month"]')?.click();
@@ -1441,18 +1689,18 @@ if (form) {
         <div class="dm-row dm-a" style="--d:3.5;gap:6px"><span class="dm-chip dm-chip--blue">Proposed: Sam</span>${gate('Waits for your yes')}</div>
       </div>`,
     },
-    flows: {
-      len: 6,
-      cap: 'One guided journey for each client: forms, files, signatures, then review rounds with comments and versions until they approve.',
+    portal: {
+      len: 6.2,
+      cap: 'On top of the student&rsquo;s room: a journey you design, step by step (the agreement, the first payment, a few questions, a booked call), then your plan on video to comment on at any moment and approve, round after round.',
       html: `<div class="dm-paper dm-col dm-a" style="--d:0;padding:10px 11px;gap:7px">
-        <div class="dm-row"><span class="dm-brand"><i></i>Ridgeway Studio</span><span class="dm-sp"></span><span class="dm-s">For Dana · Northline Coffee</span></div>
+        <div class="dm-row"><span class="dm-brand"><i></i>Summit Mentoring</span><span class="dm-sp"></span><span class="dm-s">For Nina Holt · onboarding</span></div>
         <div class="dm-pips"><i class="is-done"></i><i class="is-done"></i><i class="is-done"></i><i class="is-done"></i><i class="is-done dm-grow" style="--d:4.1"></i><i></i></div>
-        <p class="dm-s">Brief, files, kickoff and signature done · Step 5: review</p>
+        <p class="dm-s">Signed, paid, call booked · Step 5: your plan</p>
         <div class="dm-row" style="align-items:stretch;gap:8px">
-          <figure class="dm-proof"><span class="dm-s">Round 1</span><div class="dm-art" style="--s:18px;--y:38%"></div><span class="dm-pin dm-pop" style="--d:.9"></span><span class="dm-note dm-a" style="--d:1.2">Larger logo, please</span></figure>
-          <figure class="dm-proof dm-slide" style="--d:2.4"><span class="dm-s">Round 2</span><div class="dm-art" style="--s:34px"></div></figure>
+          <figure class="dm-proof"><span class="dm-s">Round 1 · video</span><div class="dm-ofilm" style="width:auto;height:70px"><span class="dm-s">90-day plan</span><i class="dm-film__play"></i></div><span class="dm-pin dm-pop" style="--d:.9"></span><span class="dm-note dm-a" style="--d:1.2">0:04 · Goal 2 on referrals?</span></figure>
+          <figure class="dm-proof dm-slide" style="--d:2.4"><span class="dm-s">Round 2 · video</span><div class="dm-ofilm" style="width:auto;height:70px"><span class="dm-s">90-day plan</span><i class="dm-film__play"></i></div></figure>
         </div>
-        <div class="dm-row"><span class="dm-approve dm-press" style="--d:3.6">Approve</span><span class="dm-sp"></span><span class="dm-stack" style="justify-items:end"><span class="dm-s dm-old" style="--e:3.8">Versions side by side</span><span class="dm-chip dm-chip--okl dm-a" style="--d:3.9">Approved by Dana · recorded</span></span></div>
+        <div class="dm-row"><span class="dm-approve dm-press" style="--d:3.6">Approve</span><span class="dm-sp"></span><span class="dm-stack" style="justify-items:end"><span class="dm-s dm-old" style="--e:3.8">Versions side by side</span><span class="dm-chip dm-chip--okl dm-a" style="--d:3.9">Approved by Nina · recorded</span></span></div>
       </div>`,
     },
     reviews: {
@@ -1489,9 +1737,32 @@ if (form) {
         <div class="dm-card dm-row dm-slide" style="--d:3.7"><span class="dm-k">Today 15:00</span><span class="dm-t">Importing invoices, with Maya</span><span class="dm-sp"></span>${tick}</div>
       </div>`,
     },
+    booking: {
+      len: 5.8,
+      cap: 'An application first, then the right closer&rsquo;s calendar: routing rules, round robin across the floor with the lead&rsquo;s own closer first, reminders that wait for your yes, a no-show back on the floor, and the show rate.',
+      html: `<div class="dm-col">
+        <div class="dm-card dm-a" style="--d:0"><div class="dm-row"><span class="dm-k">Apply for the programme</span><span class="dm-sp"></span><span class="dm-s">Routing form</span></div>
+          <p class="dm-t" style="margin-top:3px">Earning from coaching now? <span class="dm-hl" style="--d:.8">Yes, $6k a month</span></p></div>
+        <div class="dm-row dm-a" style="--d:1.3;gap:5px;flex-wrap:wrap"><span class="dm-chip dm-chip--blue">Sales call · 45 min</span><span class="dm-chip">Round robin</span><span class="dm-chip">His own closer first</span></div>
+        <div class="dm-row dm-a" style="--d:2.1;gap:5px"><span class="dm-s">Ola is free</span><span class="dm-sp"></span><span class="dm-chip">Tue 10:00</span><span class="dm-stack"><span class="dm-chip dm-old" style="--e:2.9">Tue 14:30</span><span class="dm-chip dm-chip--ok dm-a" style="--d:2.9"><span class="dm-dot dm-dot--ok"></span>Tue 14:30</span></span></div>
+        <div class="dm-card dm-row dm-slide" style="--d:3.4"><span class="dm-t">Booked · Sam Ortiz with Ola</span><span class="dm-sp"></span>${tick}</div>
+        <div class="dm-row dm-a" style="--d:4.3;gap:5px">${gate('Reminders wait for your yes')}<span class="dm-sp"></span><span class="dm-chip">Show rate 82%</span></div>
+      </div>`,
+    },
+    payments: {
+      len: 6.6,
+      cap: 'Each instalment charged on its day to the card the student saved with consent, after your yes or automatically. A failed one is retried on your schedule, its reminder waits for your yes, the board shows who owes what, and the closer&rsquo;s commission follows the money.',
+      html: `<div class="dm-col">
+        <div class="dm-row dm-a" style="--d:0"><span class="dm-k">Leah Novak · 3 instalments</span><span class="dm-sp"></span><span class="dm-chip">Card on file · consent kept</span></div>
+        <div class="dm-card dm-row dm-a" style="--d:.4"><span class="dm-t">1 of 3 · $1,600</span><span class="dm-sp"></span><span class="dm-chip dm-chip--ok"><span class="dm-dot dm-dot--ok"></span>Paid</span></div>
+        <div class="dm-card dm-row dm-a" style="--d:1.0"><span class="dm-t">2 of 3 · $1,600</span><span class="dm-sp"></span><span class="dm-stack" style="justify-items:end"><span class="dm-chip dm-old" style="--e:2.2"><span class="dm-dot dm-dot--ember"></span>Declined</span><span class="dm-chip dm-chip--blue dm-mid" style="--d:2.2;--e:4.3">Next try tomorrow</span><span class="dm-chip dm-chip--ok dm-a" style="--d:4.3"><span class="dm-dot dm-dot--ok"></span>Recovered on the retry</span></span></div>
+        <div class="dm-row dm-a" style="--d:2.8">${oto('pen', '2.8:working,3.6:yes,4.3:pleased')}<span class="dm-s">Reminder to Leah, drafted</span><span class="dm-sp"></span>${gate('Waits for your yes')}</div>
+        <div class="dm-row dm-a" style="--d:4.9;gap:5px;flex-wrap:wrap"><span class="dm-chip">Owed $9,600</span><span class="dm-chip">In recovery 1</span><span class="dm-chip">Recovered $1,600</span><span class="dm-chip dm-chip--blue">Ola&rsquo;s commission +$160</span></div>
+      </div>`,
+    },
     brand: {
       len: 5.4,
-      cap: 'Your logo, two colours and a typeface on every screen, offer, client page and email. Set once.',
+      cap: 'Your logo, two colours and a typeface on every screen, agreement and student page. Set once.',
       html: `<div class="dm-row" style="height:100%;align-items:center;gap:10px">
         <div class="dm-card dm-col dm-a" style="--d:0;width:112px;flex:none;gap:9px;height:auto"><span class="dm-k">Brand form</span>
           <div class="dm-row dm-pop" style="--d:.3"><i class="dm-logo-mark"></i><span class="dm-s">Logo</span></div>
@@ -1499,26 +1770,26 @@ if (form) {
           <div class="dm-row dm-pop" style="--d:1.35"><span class="dm-aa">Aa</span><span class="dm-s">Typeface</span></div></div>
         <div class="dm-col" style="flex:1;min-width:0;height:auto">
           <div class="dm-stack">
-            <div class="dm-offer dm-offer--noti"><p class="dm-offer__h">Offer · Northline Coffee</p><p class="dm-ln"><span>Brand identity</span><span>$6,800</span></p><p class="dm-ln"><span>Website, 8 pages</span><span>$9,200</span></p><p class="dm-ln"><span>Photography day</span><span>$1,900</span></p><span class="dm-offer__btn">Accept</span></div>
-            <div class="dm-offer dm-offer--brand dm-wipe" style="--d:2.0"><p class="dm-offer__h"><span class="dm-brand"><i></i>Ridgeway Studio</span></p><p class="dm-ln"><span>Brand identity</span><span>$6,800</span></p><p class="dm-ln"><span>Website, 8 pages</span><span>$9,200</span></p><p class="dm-ln"><span>Photography day</span><span>$1,900</span></p><span class="dm-offer__btn">Accept</span></div>
+            <div class="dm-offer dm-offer--noti"><p class="dm-offer__h">Enrolment · Sam Ortiz</p><p class="dm-ln"><span>12-week programme</span><span>$4,800</span></p><p class="dm-ln"><span>Today, 1 of 3</span><span>$1,600</span></p><p class="dm-ln"><span>Community access</span><span>Included</span></p><span class="dm-offer__btn">Sign</span></div>
+            <div class="dm-offer dm-offer--brand dm-wipe" style="--d:2.0"><p class="dm-offer__h"><span class="dm-brand"><i></i>Summit Mentoring</span></p><p class="dm-ln"><span>12-week programme</span><span>$4,800</span></p><p class="dm-ln"><span>Today, 1 of 3</span><span>$1,600</span></p><p class="dm-ln"><span>Community access</span><span>Included</span></p><span class="dm-offer__btn">Sign</span></div>
           </div>
-          <p class="dm-s dm-a" style="--d:3.2;white-space:normal">Every screen, offer, client page and email</p></div>
+          <p class="dm-s dm-a" style="--d:3.2;white-space:normal">Every screen, agreement and student page</p></div>
       </div>`,
     },
     film: {
       len: 5.6,
-      cap: 'A short film in your brand that welcomes each new client and shows how working with you goes.',
+      cap: 'A short film in your brand that welcomes each new student and shows how the programme goes.',
       html: `<div class="dm-col">
-        <div class="dm-thread dm-a" style="--d:0"><span class="is-done"><i></i>Offer</span><span class="is-ok"><i></i>Signed</span><span><i></i>Kickoff</span></div>
+        <div class="dm-thread dm-a" style="--d:0"><span class="is-done"><i></i>Paid</span><span class="is-ok"><i></i>Signed</span><span><i></i>Onboarding</span></div>
         <div class="dm-paper dm-slide" style="--d:.7;padding:9px 10px">
-          <div class="dm-row"><span class="dm-brand"><i></i>Ridgeway Studio</span><span class="dm-sp"></span><span class="dm-s">Welcome, Dana</span></div>
+          <div class="dm-row"><span class="dm-brand"><i></i>Summit Mentoring</span><span class="dm-sp"></span><span class="dm-s">Welcome, Sam</span></div>
           <div class="dm-row" style="gap:10px;margin-top:8px;align-items:stretch">
-            <div class="dm-ofilm"><span class="dm-s">Working with us</span><i class="dm-film__play dm-pop" style="--d:1.3"></i><span class="dm-film__bar"><i class="dm-grow" style="--d:1.7;animation-duration:3s"></i></span></div>
+            <div class="dm-ofilm"><span class="dm-s">Your 12 weeks</span><i class="dm-film__play dm-pop" style="--d:1.3"></i><span class="dm-film__bar"><i class="dm-grow" style="--d:1.7;animation-duration:3s"></i></span></div>
             <div class="dm-col" style="gap:6px;justify-content:center;min-width:0">
-              <div class="dm-row dm-a" style="--d:2.1;gap:6px">${tick}<span class="dm-t" style="color:#0E0F28">Kickoff</span></div>
-              <div class="dm-row dm-a" style="--d:2.8;gap:6px">${tick}<span class="dm-t" style="color:#0E0F28">Reviews</span></div>
-              <div class="dm-row dm-a" style="--d:3.5;gap:6px">${tick}<span class="dm-t" style="color:#0E0F28">Launch</span></div></div></div></div>
-        <span class="dm-chip dm-chip--blue dm-a" style="--d:4.2;align-self:flex-start">Plays for every new client who signs</span>
+              <div class="dm-row dm-a" style="--d:2.1;gap:6px">${tick}<span class="dm-t" style="color:#0E0F28">Community</span></div>
+              <div class="dm-row dm-a" style="--d:2.8;gap:6px">${tick}<span class="dm-t" style="color:#0E0F28">Course</span></div>
+              <div class="dm-row dm-a" style="--d:3.5;gap:6px">${tick}<span class="dm-t" style="color:#0E0F28">First call</span></div></div></div></div>
+        <span class="dm-chip dm-chip--blue dm-a" style="--d:4.2;align-self:flex-start">Plays for every new student who signs</span>
       </div>`,
     },
     move: {
@@ -1526,22 +1797,22 @@ if (form) {
       cap: 'We move your data in from a spreadsheet export and one old tool. Importing it yourself stays free.',
       html: `<div class="dm-row" style="height:100%;gap:6px">
         <div class="dm-col" style="width:122px;flex:none;gap:8px;justify-content:center">
-          <div class="dm-card dm-a" style="--d:0"><p class="dm-t">clients.csv</p><p class="dm-s">Spreadsheet export</p></div>
-          <div class="dm-card dm-a" style="--d:.3"><p class="dm-t">Your old tool</p><p class="dm-s">Deals and notes</p></div></div>
+          <div class="dm-card dm-a" style="--d:0"><p class="dm-t">students.csv</p><p class="dm-s">Spreadsheet export</p></div>
+          <div class="dm-card dm-a" style="--d:.3"><p class="dm-t">Your old CRM</p><p class="dm-s">Leads and notes</p></div></div>
         <div class="dm-pipe" aria-hidden="true"><i class="dm-flow" style="--d:.8;top:30px"></i><i class="dm-flow" style="--d:1.1;top:52px"></i><i class="dm-flow" style="--d:1.4;top:74px"></i><i class="dm-flow" style="--d:1.7;top:40px"></i><i class="dm-flow" style="--d:2.0;top:64px"></i><i class="dm-flow" style="--d:2.3;top:86px"></i></div>
         <div class="dm-card dm-col dm-a" style="--d:.5;flex:1;gap:5px;min-width:0;height:auto;align-self:center"><span class="dm-k">In <span class="wm">NōTI</span></span>
-          <div class="dm-row"><span class="dm-t">Clients</span><span class="dm-sp"></span><span class="dm-big" style="font-size:20px" data-dm-n="214" data-dm-d="1.0" data-dm-ms="1500">214</span></div>
-          <div class="dm-row"><span class="dm-t">Deals</span><span class="dm-sp"></span><span class="dm-big" style="font-size:20px" data-dm-n="37" data-dm-d="1.3" data-dm-ms="1300">37</span></div>
-          <div class="dm-row"><span class="dm-t">Services</span><span class="dm-sp"></span><span class="dm-big" style="font-size:20px" data-dm-n="18" data-dm-d="1.6" data-dm-ms="1100">18</span></div>
+          <div class="dm-row"><span class="dm-t">Students</span><span class="dm-sp"></span><span class="dm-big" style="font-size:20px" data-dm-n="214" data-dm-d="1.0" data-dm-ms="1500">214</span></div>
+          <div class="dm-row"><span class="dm-t">Leads</span><span class="dm-sp"></span><span class="dm-big" style="font-size:20px" data-dm-n="137" data-dm-d="1.3" data-dm-ms="1300">137</span></div>
+          <div class="dm-row"><span class="dm-t">Programmes</span><span class="dm-sp"></span><span class="dm-big" style="font-size:20px" data-dm-n="3" data-dm-d="1.6" data-dm-ms="900">3</span></div>
           <div class="dm-row dm-a" style="--d:3.0;gap:6px;margin-top:3px">${tick}<span class="dm-s">Moved in by us</span></div></div>
       </div>`,
     },
     training: {
       len: 5,
-      cap: 'Two live sessions shaped to your trade: the whole team on the daily work, then owners on prices, approvals and reports. Both recorded and kept in your workspace.',
+      cap: 'Two live sessions: your closers and team on the daily work, then owners on prices, approvals and reports. Both recorded and kept in your workspace.',
       html: `<div class="dm-col">
         <div class="dm-card dm-a" style="--d:0"><div class="dm-row"><span class="dm-k">Session 1 · 60 min</span><span class="dm-sp"></span><span class="dm-stack" style="justify-items:end"><span class="dm-chip dm-chip--blue dm-old" style="--e:2.2"><span class="dm-dot"></span>Live</span><span class="dm-chip dm-chip--ok dm-a" style="--d:2.3">Recorded</span></span></div>
-          <p class="dm-t" style="margin-top:3px">The whole team: the daily work</p><div class="dm-ava" style="margin-top:6px"><i>A</i><i>L</i><i>S</i><i>M</i><i>J</i><i>+3</i></div></div>
+          <p class="dm-t" style="margin-top:3px">Closers and the team: the daily work</p><div class="dm-ava" style="margin-top:6px"><i>A</i><i>L</i><i>S</i><i>M</i><i>J</i><i>+3</i></div></div>
         <div class="dm-card dm-a" style="--d:1.0"><div class="dm-row"><span class="dm-k">Session 2 · 60 min</span><span class="dm-sp"></span><span class="dm-stack" style="justify-items:end"><span class="dm-chip dm-chip--blue dm-old" style="--e:2.9"><span class="dm-dot"></span>Live</span><span class="dm-chip dm-chip--ok dm-a" style="--d:3.0">Recorded</span></span></div>
           <p class="dm-t" style="margin-top:3px">Owners and admins: price book, approvals, reports</p></div>
         <span class="dm-chip dm-a" style="--d:3.6;align-self:flex-start">Kept in your workspace for new people</span>
@@ -1551,7 +1822,7 @@ if (form) {
       len: 5,
       cap: 'Describe it. You get a fixed price, and nothing is built before your yes.',
       html: `<div class="dm-col">
-        <div class="dm-card dm-a" style="--d:0"><p class="dm-k">What should it do?</p><p class="dm-t dm-a" style="--d:.4;margin-top:4px">Every approved change order lands in our accounting as a draft invoice.</p></div>
+        <div class="dm-card dm-a" style="--d:0"><p class="dm-k">What should it do?</p><p class="dm-t dm-a" style="--d:.4;margin-top:4px">A weekly check-in form for every student, with the answers on their coach’s list.</p></div>
         <div class="dm-thread" style="margin-top:4px"><span class="is-done dm-a" style="--d:1.3"><i></i>Described</span><span class="is-done dm-a" style="--d:2.0"><i></i>Fixed price</span><span class="is-gate dm-a" style="--d:2.7"><i></i>Your yes</span><span class="dm-a" style="--d:3.2"><i></i>Built</span></div>
         <div class="dm-card dm-row dm-slide" style="--d:2.2"><div><p class="dm-k">Quote</p><p class="dm-t">A fixed price, in writing</p></div><span class="dm-sp"></span>${gate('Waits for your yes', 2.8)}</div>
       </div>`,
